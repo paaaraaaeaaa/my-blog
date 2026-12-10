@@ -1,0 +1,23 @@
+# 12/1 Next.js 실습 실행 결과
+# 환경: Node v24.20.0, next 16.4.6 (my-app), next ^16.4.6 (next-app-skeleton)
+# 실행: 각 폴더에서 npx next dev -p <포트> 로 개발 서버를 켜고 curl 로 "서버가 보낸 HTML" 을 받았다.
+#       (브라우저의 JS 실행 전, 서버 응답 그대로다. 운영 빌드(next build)는 돌리지 않았다.)
+
+## my-app (create-next-app 기본 화면)  GET /
+status=200, <html lang="en">, <title>Create Next App</title>
+HTML 안에 <h1>To get started, edit the ... page.tsx ... file.</h1> 문장이 이미 들어 있음 (1건)
+응답 크기 14,669 bytes
+
+# my-app 폴더 안에 .git 폴더가 있음 (create-next-app 이 git 저장소를 초기화)
+
+## next-app-skeleton
+GET /                              status=200  <title>Next.js 챕터</title>  <h1>Next.js 챕터</h1>
+                                   "이 문장은 서버에서 오전 11:24:50 에 HTML 로 만들어졌습니다." 가 HTML 안에 있음
+GET /routing/posts/1               status=200  <h1>01. 라우팅 시스템</h1> <nav class="tabs"></nav> <h2>Next.js 시작하기</h2>
+                                   <p class="box">Next.js 는 React 프레임워크이다.
+GET /routing/posts/100             status=404  (notFound() 호출)
+GET /routing/abc                   status=404  <h1>404 NOT FOUND</h1><h3>준비가 안 된 페이지 입니다.
+GET /routing/search?keyword=Next   status=200  결과 1건, <a href="/routing/posts/1">Next.js 시작하기
+
+# 참고: 12_React 의 Vite 앱(6일차 run-results)은 같은 방식으로 받았을 때 <div id="root"></div> 만 있었다.
+# 참고: routing/layout.tsx 의 TODO 4(탭 메뉴)는 아직 비어 있어서 <nav class="tabs"></nav> 가 빈 채로 나온다.

@@ -25,13 +25,13 @@
 - id: js
   aliases: [javascript, js, arrow-function, higher-order-function, hoisting, dom, event, spread-syntax, destructuring, async, event-loop, promise, fetch]
 - id: ts
-  aliases: [typescript]
+  aliases: [typescript, ts, generic, union, type-alias]
 - id: react
   aliases: [react, react state, jsx, virtual-dom, component, spa, csr, ssr, react-router, props, state, usestate, iteration]
 - id: vite
   aliases: [vite, npm]
 - id: nextjs
-  aliases: [next.js, nextjs, app router]
+  aliases: [next.js, nextjs, app router, app-router, seo, layout, routing]
 - id: nodejs
   aliases: [nodejs, node.js, nodemailer, smtp]
 - id: postgres

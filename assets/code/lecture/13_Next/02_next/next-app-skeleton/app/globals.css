@@ -1,0 +1,94 @@
+/*
+    전역 CSS
+    app/layout.tsx 에서 import './globals.css' 로 한 번만 불러오면 모든 페이지에 적용된다.
+    (React 수업의 Layout.module.css + Navbar.module.css 를 하나로 합친 것)
+*/
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+    line-height: 1.5;
+}
+
+/* 레이아웃 : 왼쪽 메뉴 + 오른쪽 본문 */
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.content {
+    flex: 1;
+    padding: 20px;
+}
+
+/* 네비게이션 바 */
+.nav {
+    width: 220px;
+    padding: 10px;
+    background-color: #f2f2f2;
+    display: flex;
+    flex-direction: column;
+}
+
+.nav h2 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.nav h4 {
+    margin: 16px 0 4px;
+}
+
+.nav a {
+    padding: 2px 6px;
+    color: #333;
+}
+
+.nav a.active {
+    background-color: orangered;
+    color: white;
+}
+
+/* 챕터 내부 탭 메뉴 (routing/layout.tsx) */
+.tabs {
+    display: flex;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #ddd;
+}
+
+/* 공통 카드 */
+.card {
+    display: inline-block;
+    width: 300px;
+    margin: 10px;
+    padding: 10px;
+    background: powderblue;
+    vertical-align: top;
+}
+
+.box {
+    border: 1px solid orangered;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+.server {
+    border: 2px dashed royalblue;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+.client {
+    border: 2px solid orange;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+.error {
+    color: crimson;
+}

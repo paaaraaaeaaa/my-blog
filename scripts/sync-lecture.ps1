@@ -5,7 +5,8 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sync-lecture.ps1
 #
 # - 복사하는 것: 아래 $ext 확장자의 파일. 이미지·jar·바이너리는 복사하지 않는다.
-# - 건너뛰는 폴더: .git .idea .gradle .claude .github out build node_modules target (경로 어디에 있든)
+# - 건너뛰는 폴더: .git .idea .gradle .claude .github out build node_modules target .next (경로 어디에 있든)
+#   (13_Next 의 document 폴더는 수업 그림·실행 결과를 담은 폴더라 복사하지 않는다. .env 는 확장자 목록에 없어 복사되지 않는다.)
 # - .properties·.yaml·.yml 의 password/secret/token 줄은 값을 ******** 로 가려서 복사한다. 공개 저장소이므로.
 #   (.java 안에 적힌 수업용 로컬 DB 계정은 가리지 않는다. 8일차 글에도 이미 공개된 값이다.)
 # - 복사하지 않는 파일: $skipFiles 에 적은 파일(수업 파일 안에 "블로그에 넣지 않을 것"이라고 적힌 것).
@@ -18,9 +19,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-$courses  = '01_Git', '01_HTML', '02_CSS', '03_JAVA', '04_MySQL', '05_JDBC', '06_Servlet', '07_Spring-Core', '08_Spring-Web-MVC', '09_JPA', '10_Spring-Security', '11_JavaScript', '12_React'
-$ext      = '.java', '.html', '.css', '.sql', '.md', '.xml', '.gradle', '.jsp', '.js', '.txt', '.properties', '.yaml', '.yml'
-$skipDirs = '.git', '.idea', '.gradle', '.claude', '.github', 'out', 'build', 'node_modules', 'target'
+$courses  = '01_Git', '01_HTML', '02_CSS', '03_JAVA', '04_MySQL', '05_JDBC', '06_Servlet', '07_Spring-Core', '08_Spring-Web-MVC', '09_JPA', '10_Spring-Security', '11_JavaScript', '12_React', '13_Next'
+$ext      = '.java', '.html', '.css', '.sql', '.md', '.xml', '.gradle', '.jsp', '.js', '.txt', '.properties', '.yaml', '.yml', '.ts', '.tsx'
+$skipDirs = '.git', '.idea', '.gradle', '.claude', '.github', 'out', 'build', 'node_modules', 'target', '.next'
 $skipFiles = '12_React\data-fetch-app-skeleton\result.txt'
 $maxBytes = 300KB
 $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -51,6 +52,7 @@ try {
       $parts = $rel -split '\\'
       $dirs = if ($parts.Length -gt 1) { $parts[0..($parts.Length - 2)] } else { @() }
       if ($dirs | Where-Object { $skipDirs -contains $_ }) { return }
+      if ($c -eq '13_Next' -and $dirs -contains 'document') { return }
       if ($ext -notcontains $_.Extension.ToLower()) { return }
       if ($skipFiles -contains "$c\$rel") { Write-Host "  excluded: $c\$rel"; return }
       if ($_.Length -gt $maxBytes) { Write-Host "  too large, skipped: $c\$rel"; return }

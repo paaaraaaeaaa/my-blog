@@ -71,3 +71,8 @@
   module: 3
   title: "React"
   desc: "01_intro(createElement로 엘리먼트 만들기, 엘리먼트와 컴포넌트), 02_component(JSX와 Babel, Fragment, 함수형 컴포넌트, 컴포넌트 조립, Vite 프로젝트·React Router·Layout), data-fetch-app-skeleton(props, state, event, 반복 렌더링)"
+
+- dir: "13_Next"
+  module: 3
+  title: "TypeScript / Next.js"
+  desc: "01_typescript(타입 주석·추론, 배열·튜플·객체 타입, any와 unknown, 함수 타입, type 별칭, 유니언·인터섹션, 제네릭), 02_next(create-next-app으로 만든 my-app, next-app-skeleton의 App Router 파일 기반 라우팅·중첩 레이아웃·동적 라우트·searchParams)"
