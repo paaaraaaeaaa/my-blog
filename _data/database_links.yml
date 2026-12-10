@@ -314,6 +314,14 @@
   description: "팀 프로젝트 코드를 권한·동시성·성능·명세 일치 관점에서 검증한 리포트. 권한 검사와 돈 흐름은 서버에서 지켜졌고, 로그인 전 진입점과 도메인 경계에서 개선점 62건을 짚었다."
 
 - category: "아티팩트"
+  title: "차곡 평가 리포트"
+  series: "프로젝트 회고"
+  short: "차곡 평가 리포트"
+  module: 3
+  url: "https://claude.ai/artifact/9YXoxx4BHrz6NzBQiwhVS7"
+  description: "정비소 예약 CRM 차곡을 직접 실행해 도메인·비즈니스·UI/UX·백엔드·프론트·데이터 여섯 영역으로 평가한 리포트. 중복 예약·정비소 격리·상태 전이는 서버와 DB가 막았고, 멱등 키·토큰 무효화·과금과 North Star 지표 등 문제 12건을 짚었다."
+
+- category: "아티팩트"
   title: "JavaScript 이벤트 루프 시각화"
   series: "JavaScript"
   short: "이벤트 루프 시각화"
