@@ -7,7 +7,7 @@ classes: section-page
 
 {%- comment -%}
   Cloud = 모듈별 일차 학습노트 (type: daily).
-  - 모듈 이름: _data/modules.yml (1~6)
+  - 모듈 이름: _data/modules.yml (1~6), 모듈 주제: _data/module_topics.yml
   - 글 front matter의 module 값으로 모듈에 들어간다
   - 문제풀이(type: practice)는 Database 페이지에서 문제별로 모아 보여준다
   스타일: assets/css/site.css "11. Cloud"
@@ -52,7 +52,7 @@ classes: section-page
 <section class="tab-panel module-panel" id="panel-m{{ i }}" data-panel="m{{ i }}" role="tabpanel"{% if i != current %} hidden{% endif %}>
 <div class="module-panel__head">
 <div class="module-panel__titles">
-<span class="module-panel__eyebrow">모듈 {{ i }}</span>
+<span class="module-panel__eyebrow">모듈 {{ i }}{% if site.data.module_topics[key] %} · {{ site.data.module_topics[key] }}{% endif %}</span>
 <h2 class="module-panel__title">{{ site.data.modules[key] | default: "미정" }}</h2>
 </div>
 {%- if mod_posts.size > 0 -%}
@@ -113,15 +113,27 @@ classes: section-page
 <div class="section-head"><h2>학습 달력</h2><span class="section-head__aside">{{ weeks.size }}주 · {{ mod_posts.size }}편</span></div>
 <div class="week-grid" role="list">
 <div class="week-grid__head" aria-hidden="true"><span></span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span></div>
-{%- for w in weeks -%}
-{%- assign first = w.items.first -%}
-{%- assign f_ts = first.date | date: "%s" | plus: 0 -%}
-{%- assign f_u = first.date | date: "%u" | plus: 0 -%}
-{%- assign back = f_u | minus: 1 | times: 86400 -%}
-{%- assign mon_ts = f_ts | minus: back -%}
+{%- comment -%} 첫 글의 주(월요일)부터 오늘이 속한 주까지 돈다. 글이 있는 주, 또는 프로젝트 기간(_data/project_periods.yml)이 걸린 주만 그린다 {%- endcomment -%}
+{%- assign first_ts = mod_posts.first.date | date: "%s" | plus: 0 -%}
+{%- assign first_back = mod_posts.first.date | date: "%u" | plus: 0 | minus: 1 | times: 86400 -%}
+{%- assign first_mon = first_ts | minus: first_back -%}
+{%- assign now_ts = site.time | date: "%s" | plus: 0 -%}
+{%- assign limit_ts = mod_posts.last.date | date: "%s" | plus: 0 -%}
+{%- if now_ts > limit_ts -%}{%- assign limit_ts = now_ts -%}{%- endif -%}
+{%- assign n_weeks = limit_ts | minus: first_mon | divided_by: 604800 | plus: 1 -%}
+{%- assign shown = 0 -%}
+{%- for n in (0..80) -%}
+{%- if n >= n_weeks -%}{%- break -%}{%- endif -%}
+{%- assign mon_ts = n | times: 604800 | plus: first_mon -%}
+{%- assign wk_key = mon_ts | date: "%G-%V" -%}
+{%- assign w = weeks | where: "name", wk_key | first -%}
+{%- assign proj_week = false -%}
+{%- for d in (1..5) -%}{%- assign pd = d | minus: 1 | times: 86400 | plus: mon_ts | date: "%Y-%m-%d" -%}{%- for pp in site.data.project_periods -%}{%- if pp.module == i and pd >= pp.start and pd <= pp.end -%}{%- assign proj_week = true -%}{%- endif -%}{%- endfor -%}{%- endfor -%}
+{%- if w or proj_week -%}
+{%- assign shown = shown | plus: 1 -%}
 {%- assign fri_ts = mon_ts | plus: 345600 -%}
 <div class="week" role="listitem">
-<div class="week__label"><span class="week__n">{{ forloop.index }}주차</span><span class="week__range">{{ mon_ts | date: "%-m.%-d" }}–{{ fri_ts | date: "%-m.%-d" }}</span></div>
+<div class="week__label"><span class="week__n">{{ shown }}주차</span><span class="week__range">{{ mon_ts | date: "%-m.%-d" }}–{{ fri_ts | date: "%-m.%-d" }}</span></div>
 {%- for d in (1..5) -%}
 {%- assign cell_off = d | minus: 1 | times: 86400 -%}
 {%- assign cell_ts = mon_ts | plus: cell_off -%}
@@ -147,6 +159,7 @@ classes: section-page
 {%- endif -%}
 {%- endfor -%}
 </div>
+{%- endif -%}
 {%- endfor -%}
 </div>
 {%- endif -%}
