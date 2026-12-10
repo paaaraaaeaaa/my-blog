@@ -7,7 +7,7 @@ classes: section-page
 
 {%- comment -%}
   Cloud = 모듈별 일차 학습노트 (type: daily).
-  - 모듈 이름: _data/modules.yml (1~6), 모듈 주제: _data/module_topics.yml
+  - 모듈 이름: _data/modules.yml (1~6)
   - 글 front matter의 module 값으로 모듈에 들어간다
   - 문제풀이(type: practice)는 Database 페이지에서 문제별로 모아 보여준다
   스타일: assets/css/site.css "11. Cloud"
@@ -52,7 +52,7 @@ classes: section-page
 <section class="tab-panel module-panel" id="panel-m{{ i }}" data-panel="m{{ i }}" role="tabpanel"{% if i != current %} hidden{% endif %}>
 <div class="module-panel__head">
 <div class="module-panel__titles">
-<span class="module-panel__eyebrow">모듈 {{ i }}{% if site.data.module_topics[key] %} · {{ site.data.module_topics[key] }}{% endif %}</span>
+<span class="module-panel__eyebrow">모듈 {{ i }}</span>
 <h2 class="module-panel__title">{{ site.data.modules[key] | default: "미정" }}</h2>
 </div>
 {%- if mod_posts.size > 0 -%}

@@ -513,7 +513,7 @@ mermaid: true
 | `/project` | 모듈 결과물 회고 | `_posts/Projects/` |
 | `/series` | 결과물의 연동기 한 편 | `_posts/Projects/` (`type: practice`) |
 | `/resource <링크>` | 게임·아티팩트 등 자료 추가 | `_data/database_links.yml`, `_data/database_sections.yml` |
-| `/module` | 모듈 시작·종료 정리 | `_data/now.yml`, `_data/module_schedule.yml`, `_data/modules.yml`, `_data/module_topics.yml` |
+| `/module` | 모듈 시작·종료 정리 | `_data/now.yml`, `_data/module_schedule.yml`, `_data/modules.yml` |
 | `/design <요청>` | 화면·UI 디자인 수정 (다크·라이트 함께) | `assets/css/`, 페이지, `_includes/`, `DESIGN.md` |
 | `post-checker` (에이전트) | 글 커밋 전 규칙 검사, 파일은 고치지 않음 | 읽기만 |
 | `design-guard` (에이전트) | 디자인 변경 커밋 전 검사 (토큰, 두 테마, 반응형, 접근성) | 읽기만 |

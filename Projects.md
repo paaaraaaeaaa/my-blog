@@ -43,7 +43,7 @@ classes: section-page
 <li class="timeline__item is-{{ st }}">
 <span class="timeline__marker" aria-hidden="true"></span>
 <div class="timeline__head">
-<span class="timeline__module">모듈 {{ i }}{% if site.data.module_topics[key] %} · {{ site.data.module_topics[key] }}{% endif %}</span>
+<span class="timeline__module">모듈 {{ i }}</span>
 <span class="timeline__name">{{ site.data.modules[key] | default: "미정" }}</span>
 <span class="timeline__status">{{ st_label }}</span>
 </div>

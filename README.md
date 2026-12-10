@@ -106,8 +106,7 @@ my-blog/
 │   └── Projects/             # 모듈 결과물 + 연동기
 │
 ├── _data/
-│   ├── modules.yml           # 모듈 번호 → 이름
-│   ├── module_topics.yml     # 모듈 번호 → 팀 프로젝트 주제 한 줄
+│   ├── modules.yml           # 모듈 번호 → 이름(그 모듈 팀 프로젝트의 주제)
 │   ├── holidays.yml          # N일차 계산에서 뺄 공휴일
 │   ├── database_links.yml    # Database 자료 목록 (문제 · 게임 · 아티팩트 …)
 │   ├── database_sections.yml # Database 섹션 순서 · 아이콘 · 색
