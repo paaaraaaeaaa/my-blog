@@ -1,0 +1,23 @@
+{
+  // tsconfig.json : TypeScript 컴파일러(tsc)의 설정 파일
+  // npx tsc --init 으로 생성하면 수많은 옵션이 주석과 함께 만들어진다.
+  // 수업에서는 꼭 필요한 옵션만 남겨서 사용한다.
+  "compilerOptions": {
+    /* 어떤 JS 로 변환할 것인가 */
+    "target": "es2022",          // 변환 결과 JS 의 문법 버전
+    "module": "nodenext",        // 모듈 방식 (import / export) - Node.js 기준
+    "moduleDetection": "force",  // 모든 파일을 독립된 모듈로 취급 (파일끼리 변수 이름이 겹쳐도 에러 X)
+
+    /* 입력 / 출력 폴더 */
+    "rootDir": "./",             // .ts 원본 파일 위치 (00_intro, 01_type ... 챕터 폴더)
+    "outDir": "./dist",          // tsc 실행 시 .js 결과물이 생성되는 위치
+
+    /* 타입 검사 */
+    "strict": true,              // 엄격한 타입 검사 (null 체크, 암묵적 any 금지 등) - 항상 켜고 사용한다.
+    "types": ["node"],           // @types/node 의 타입(console, process 등)을 사용
+
+    /* 기타 */
+    "skipLibCheck": true         // node_modules 내부 라이브러리 타입 파일은 검사 생략 (속도 향상)
+  },
+  "exclude": ["node_modules", "dist"]  // 검사 / 변환에서 제외할 폴더 (나머지 .ts 파일은 전부 포함)
+}

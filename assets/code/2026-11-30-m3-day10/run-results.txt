@@ -1,0 +1,41 @@
+# 11/30 TypeScript 실습 실행 결과
+# 환경: Node v24.20.0, typescript 7.0.2 (tsc), tsx (수업 package.json 의 devDependencies)
+# 실행: 수업 폴더를 임시 폴더에 복사한 뒤 npx tsx <파일> / npx tsc --noEmit -p .
+
+## 1. npx tsx 로 각 파일 실행
+### 00_intro/hello.ts
+js 방식의 문제 : 1020
+ts 의 장점 :  30
+### 01_type/01_basic-type.ts
+HI
+HI
+### 01_type/02_function-type.ts
+a + b 의 결과 : 30
+200
+### 02_alias/01_type-alias.ts
+(출력 없음: 타입 선언과 변수만 있다)
+### 03_union-intersection/01_union.ts
+로그인 하세요
+paraea님 환영합니다
+### 03_union-intersection/02_intersection.ts
+(출력 없음)
+### 04_generic/01_generic.ts
+{ id: 1, name: 'paraea' }
+
+## 2. npx tsc --noEmit -p . (수업 파일 전체)
+(출력 없음, 오류 0개)
+
+## 3. example/errors.ts 를 추가하고 다시 npx tsc --noEmit -p .
+example/errors.ts(4,8): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+example/errors.ts(7,6): error TS2540: Cannot assign to 'id' because it is a read-only property.
+example/errors.ts(9,37): error TS2353: Object literal may only specify known properties, and 'price' does not exist in type '{ id: number; }'.
+example/errors.ts(12,1): error TS18046: 't2' is of type 'unknown'.
+example/errors.ts(15,27): error TS18047: 'u' is possibly 'null'.
+
+## 4. 같은 errors.ts 를 npx tsx 로 실행
+(오류 없이 끝남, 종료 코드 0) -> tsx 는 타입을 검사하지 않고 지운 뒤 실행한다.
+
+## 5. example/any.ts
+npx tsc --noEmit : any.ts 관련 오류 0개
+npx tsx example/any.ts :
+TypeError: a.toUpperCase is not a function
