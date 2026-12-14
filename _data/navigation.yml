@@ -5,3 +5,6 @@ main:
     url: /database/
   - title: "Projects"
     url: /projects/
+  - title: "Portfolio"
+    url: https://paaaraaaeaaa.github.io/my-portfolio/
+    target: "_blank"
