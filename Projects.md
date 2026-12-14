@@ -27,6 +27,7 @@ classes: section-page
 <h1 class="page-intro__title">모듈마다 하나씩, 여섯 개의 결과물</h1>
 <p class="page-intro__desc">각 모듈이 끝날 때 팀 프로젝트 결과물이 하나씩 나옵니다. 기획부터 배포 이후의 트러블슈팅까지, 잘 풀린 것만큼 막혔던 지점도 그대로 남깁니다.</p>
 <p class="page-intro__stats"><span>결과물 <b>{{ main_posts.size }}</b> / 6</span><span>연동기 <b>{{ series_posts.size }}</b>편</span></p>
+<div class="proj-card__links"><a class="btn-solid" href="https://paaaraaaeaaa.github.io/my-portfolio/" target="_blank" rel="noopener">포트폴리오 사이트</a></div>
 </header>
 
 {%- comment -%} 완료·진행 중인 모듈은 타임라인에, 아직 시작 전인 모듈은 맨 아래 "다음 정거장" 한 줄로 모은다 {%- endcomment -%}
