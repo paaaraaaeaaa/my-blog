@@ -7,8 +7,9 @@ home_side: true
 ---
 
 {%- comment -%}
-  홈 = 벤토 대시보드. 스타일은 assets/css/site.css "10. 홈 — 벤토 대시보드", 모션은 "모션" 섹션, JS는 footer/custom.html "홈 카운트업".
-  순서: 대시보드(통합 패널 + progress) → 최근 글 행 3개 → 둘러보기 스플릿(폴더 이름 + 패널) → GitHub 잔디(벤토 2칸)
+  홈. 스타일은 assets/css/site.css "10. 홈", JS는 footer/custom.html (둘러보기 탭 [data-split], last login).
+  순서: 소개 → 둘러보기(폴더 탭 + 최근 3개 + 선 그림) → 학습 진행 현황 → 최근 게시글 → GitHub 활동.
+  기술 스택·태그·용어집은 왼쪽 사이드(_includes/home-tags.html).
 {%- endcomment -%}
 
 {%- comment -%}
@@ -99,49 +100,12 @@ home_side: true
 {%- capture week_off_json -%}[{%- for h in site.data.holidays -%}"{{ h }}"{% unless forloop.last %},{% endunless %}{%- endfor -%}]{%- endcapture -%}
 <h1 class="visually-hidden">김예린의 학습 노트</h1>
 
-{%- comment -%}
-  위쪽 대시보드: 왼쪽 통합 패널(.dash: README 위 / modules · this-week 아래, 안쪽 1px 선으로만 나눔) + 오른쪽 에메랄드 progress.
-  README 뒤에는 마우스를 따라 물드는 점 격자(canvas[data-dots]). 큰 숫자·헤드라인은 .mask-up으로 아래 선에서 솟아오른다.
-  숫자 [data-count]는 0부터 카운트업(JS). 1023px 이하 1열.
-{%- endcomment -%}
-<div class="home-ch home-ch--top">
-<div class="bento bento--top">
-<div class="bento__card dash" style="--i: 0">
-<section class="dash__cell dash__cell--readme" aria-label="소개">
-<canvas class="dots" data-dots aria-hidden="true"></canvas>
-<p class="term__cmd bento__cmd">cat ~/README.md</p>
-<p class="bento__lead"><span class="mask-up">174일 부트캠프를 하루 단위로 기록합니다.</span> <span class="mask-up" style="--d: 1">배운 것과 막혔던 곳, 다시 정리한 내용을 모았습니다.</span></p>
-<p class="bento__meta"><span class="bento__status"><span class="bento__dot" aria-hidden="true"></span>{{ site.data.now.status | default: "공부 기록 중" }}</span><span data-last-login>last login: --</span></p>
+<section class="home-intro" aria-label="소개">
+<p class="term__cmd home-intro__cmd">cat ~/README.md</p>
+<p class="home-intro__lead">배우고, 직접 만들어보고, 해결한 과정을 기록합니다.</p>
+<p class="home-intro__sub">174일 클라우드 부트캠프를 하루 단위로 정리하는 개인 기술 블로그입니다.</p>
+<p class="home-intro__meta"><span class="home-intro__status">{{ site.data.now.status | default: "공부 기록 중" }}</span><span data-last-login>last login: --</span></p>
 </section>
-<section class="dash__cell dash__cell--modules" aria-label="모듈 진척">
-<p class="bento__label bento__label--split"><span>~/modules</span><b><span data-count="{{ mp_done }}">{{ mp_done }}</span> / 6 완료</b></p>
-<div class="dash__body">
-<a class="mbars" href="{{ '/projects/' | relative_url }}" aria-label="모듈 진척 6개 중 {{ mp_done }}개 완료, Projects로 이동">{{ mp_bars }}</a>
-{%- if mp_current > 0 -%}{%- assign ck = mp_current | append: "" -%}<p class="bento__note">지금 모듈 {{ mp_current }} · {{ site.data.modules[ck] }}</p>{%- else -%}{%- assign nk = mp_done | plus: 1 | append: "" -%}{%- if mp_done < 6 -%}<p class="bento__note">다음 모듈 {{ nk }} · {{ site.data.modules[nk] }}</p>{%- endif -%}{%- endif -%}
-</div>
-<ol class="dash__more" aria-label="모듈 목록">{% for i in (1..6) %}{% assign key = i | append: "" %}<li><b>{{ i }}</b> {{ site.data.modules[key] }}</li>{% endfor %}</ol>
-</section>
-<section class="dash__cell dash__cell--week" aria-label="이번 주 기록" tabindex="0">
-<p class="bento__label">~/this-week</p>
-<div class="dash__body">
-<div class="week-strip" data-week-mon="{{ week_mon | date: '%Y-%m-%d' }}" data-week-posts='{{ week_posts_json }}' data-week-off='{{ week_off_json }}'><span class="week-strip__dots">{{ week_dots }}</span><span class="week-strip__count"><b>{{ week_hits }}</b>/5 days</span></div>
-</div>
-<p class="dash__more bento__note">goal · 하루도 빠짐없이 기록하고, 막혔던 부분은 반드시 다시 정리하기</p>
-</section>
-</div>
-
-<section class="bento__card bento__card--progress" style="--i: 1" aria-label="부트캠프 진행률">
-<p class="bento__label">~/progress</p>
-<p class="bento__big"><span class="mask-up"><span class="bento__num" data-count="{{ day_number }}">{{ day_number }}</span><span class="bento__unit">일차</span></span></p>
-<dl class="bento__kv">
-<div><dt>elapsed</dt><dd><span data-count="{{ percent }}">{{ percent }}</span>%</dd></div>
-<div><dt>remaining</dt><dd>D-<span data-count="{{ remaining_days }}">{{ remaining_days }}</span></dd></div>
-</dl>
-<div class="pbar bento__pbar" role="img" aria-label="전체 {{ total_calendar_days }}일 중 {{ percent }}% 진행"><span class="pbar__fill" style="width: {{ percent }}%;"></span></div>
-<p class="bento__ends"><span title="start">2026.08.26</span><span title="end">2027.02.16</span></p>
-</section>
-</div>
-</div>
 
 {% assign empty_array = "" | split: "," %}
 {% assign cloud_all = site.categories.Cloud | default: empty_array %}
@@ -149,33 +113,8 @@ home_side: true
 {% assign proj_posts = site.categories.Projects | default: empty_array %}
 {% assign db_items = site.data.database_links | default: empty_array %}
 
-{%- comment -%} 아래 세 챕터는 하나의 세로 타임라인(.feed): 왼쪽 1px 줄기 + 섹션 머리·최근 글마다 노드 점. 스크롤에 따라 줄기가 위에서부터 채워진다(JS [data-feed]) {%- endcomment -%}
-<div class="feed" data-feed>
-<span class="feed__fill" aria-hidden="true"></span>
-<div class="home-sec home-ch">
-<div class="section-head section-head--idx"><span class="sec-idx" aria-hidden="true">01</span><h2>최근에 쓴 글</h2><span class="section-head__aside">최근 3편</span></div>
-{%- comment -%} 최근 글 3편: 날짜 | 제목 + 한 줄 | 카테고리 배지. 마우스를 따라 하이라이트 판이 미끄러진다(data-glide) {%- endcomment -%}
-{% assign recent_posts = site.posts | slice: 0, 3 %}
-{% if recent_posts.size > 0 %}
-<ul class="row-list row-list--recent" data-glide>
-{% for post in recent_posts %}
-{% assign cat = post.categories | first %}
-{% assign cat_key = cat | downcase %}
-<li><a class="row is-{{ cat_key }}" href="{{ post.url | relative_url }}">
-<span class="row__date">{{ post.date | date: "%Y.%m.%d" }}</span>
-<span class="row__main"><span class="row__title">{{ post.title }}</span><span class="row__sub">{{ post.summary | default: post.excerpt | strip_html | strip_newlines | truncate: 100 }}</span></span>
-<span class="row__aside"><span class="cat-label cat-label--tint">{{ cat | default: "글" }}</span></span>
-</a></li>
-{% endfor %}
-</ul>
-{% else %}
-<p class="empty-note">아직 작성된 글이 없습니다.</p>
-{% endif %}
-</div>
-
-<div class="home-sec home-ch">
-<div class="section-head section-head--idx"><span class="sec-idx" aria-hidden="true">02</span><h2>둘러보기</h2><span class="section-head__aside">ls -l ~/</span></div>
-{%- comment -%} 스플릿: 왼쪽 큰 폴더 이름 3개, 오른쪽은 고른 폴더의 최근 3개(탭: 마우스·클릭·방향키로 교체, 페이지 이동은 패널의 cd 링크, JS [data-split]) {%- endcomment -%}
+<section class="home-sec" aria-labelledby="h-browse">
+<div class="section-head"><h2 id="h-browse">둘러보기</h2><span class="section-head__aside">ls -l ~/</span></div>
 {% assign db_recent = db_items | reverse %}
 <div class="split" data-split>
 <ul class="split__nav" role="tablist" aria-label="폴더">
@@ -185,18 +124,18 @@ home_side: true
 </ul>
 <div class="split__panes">
 <section class="split__pane is-cloud is-on" id="pane-cloud" role="tabpanel" aria-labelledby="tab-cloud" data-pane="cloud">
-<p class="folder__desc">모듈별 일차 학습노트</p>
-<ul class="folder__list" data-glide>{% for p in cloud_posts limit: 3 %}<li><a href="{{ p.url | relative_url }}"><span class="folder__date">{{ p.date | date: "%m.%d" }}</span><span class="folder__title">{{ p.title }}</span></a></li>{% endfor %}</ul>
+<p class="folder__desc">클라우드 학습과 실습 기록</p>
+<ul class="folder__list">{% for p in cloud_posts limit: 3 %}<li><a href="{{ p.url | relative_url }}"><span class="folder__date">{{ p.date | date: "%m.%d" }}</span><span class="folder__title">{{ p.title }}</span></a></li>{% endfor %}</ul>
 <a class="split__more" href="{{ '/cloud/' | relative_url }}">cd ~/cloud <span class="arr" aria-hidden="true">↗</span></a>
 </section>
 <section class="split__pane is-database" id="pane-database" role="tabpanel" aria-labelledby="tab-database" data-pane="database">
-<p class="folder__desc">문제와 풀이, 게임, 아티팩트</p>
-<ul class="folder__list" data-glide>{% for d in db_recent limit: 3 %}<li><a href="{{ d.url | default: '/database/' | relative_url }}"{% if d.url %} target="_blank" rel="noopener"{% endif %}><span class="folder__date">{{ d.category | downcase | truncate: 6, "" }}</span><span class="folder__title">{{ d.title }}</span></a></li>{% endfor %}</ul>
+<p class="folder__desc">문제 풀이와 학습 자료 모음</p>
+<ul class="folder__list">{% for d in db_recent limit: 3 %}<li><a href="{{ d.url | default: '/database/' | relative_url }}"{% if d.url %} target="_blank" rel="noopener"{% endif %}><span class="folder__date">{{ d.category | downcase | truncate: 6, "" }}</span><span class="folder__title">{{ d.title }}</span></a></li>{% endfor %}</ul>
 <a class="split__more" href="{{ '/database/' | relative_url }}">cd ~/database <span class="arr" aria-hidden="true">↗</span></a>
 </section>
 <section class="split__pane is-projects" id="pane-projects" role="tabpanel" aria-labelledby="tab-projects" data-pane="projects">
-<p class="folder__desc">모듈별 결과물과 연동기</p>
-<ul class="folder__list" data-glide>{% for p in proj_posts limit: 3 %}<li><a href="{{ p.url | relative_url }}"><span class="folder__date">{{ p.date | date: "%m.%d" }}</span><span class="folder__title">{{ p.project_name | default: p.title }}</span></a></li>{% endfor %}</ul>
+<p class="folder__desc">실제 프로젝트 개발과 회고</p>
+<ul class="folder__list">{% for p in proj_posts limit: 3 %}<li><a href="{{ p.url | relative_url }}"><span class="folder__date">{{ p.date | date: "%m.%d" }}</span><span class="folder__title">{{ p.project_name | default: p.title }}</span></a></li>{% endfor %}</ul>
 <a class="split__more" href="{{ '/projects/' | relative_url }}">cd ~/projects <span class="arr" aria-hidden="true">↗</span></a>
 </section>
 </div>
@@ -206,20 +145,62 @@ home_side: true
 <svg class="split__art is-projects" data-pane="projects" viewBox="0 0 240 96" aria-hidden="true" focusable="false"><g class="art-base"><path class="draw" d="M8 64H216" pathLength="1"/><circle class="draw" cx="24" cy="64" r="4" pathLength="1"/><circle class="draw" cx="96" cy="28" r="4" pathLength="1"/><circle class="draw" cx="124" cy="28" r="4" pathLength="1"/></g><g class="art-cat"><path class="draw" d="M40 64C60 64 60 28 80 28H140C160 28 160 64 176 64" pathLength="1"/><circle class="draw" cx="176" cy="64" r="6" pathLength="1"/><path class="draw" d="M216 56L230 64L216 72" pathLength="1"/></g></svg>
 </div>
 </div>
-</div>
+</section>
 
-<div class="home-sec home-ch">
-<div class="section-head section-head--idx"><span class="sec-idx" aria-hidden="true">03</span><h2>GitHub 잔디</h2><span class="section-head__aside"><a href="https://github.com/paaaraaaeaaa" target="_blank" rel="noopener">github.com/paaaraaaeaaa <span class="arr" aria-hidden="true">↗</span></a></span></div>
-{%- comment -%} 외부 이미지 두 개를 같은 벤토 카드 틀에 넣는다. 1024px 이상 streak 2칸 : contributions 4칸 {%- endcomment -%}
-<div class="bento bento--gh">
-<section class="bento__card gh-card gh-card--streak" aria-label="GitHub 연속 기여">
-<p class="bento__label">~/streak</p>
+<section class="home-sec" aria-labelledby="h-status">
+<div class="section-head"><h2 id="h-status">학습 진행 현황</h2><span class="section-head__aside">2026.08.26 → 2027.02.16</span></div>
+{%- comment -%} 진행률·모듈·이번 주를 한 줄 3칸으로. 칸 사이는 1px 선만. 1023px 이하 1열 {%- endcomment -%}
+<div class="status">
+<div class="status__cell">
+<p class="status__label">~/progress</p>
+<p class="status__line"><b>{{ day_number }}일차</b><span>{{ percent }}%</span><span>D-{{ remaining_days }}</span></p>
+<div class="pbar" role="img" aria-label="전체 {{ total_calendar_days }}일 중 {{ percent }}% 진행"><span class="pbar__fill" style="width: {{ percent }}%;"></span></div>
+</div>
+<div class="status__cell">
+<p class="status__label status__label--split"><span>~/modules</span><b>{{ mp_done }} / 6 완료</b></p>
+<a class="mbars" href="{{ '/projects/' | relative_url }}" aria-label="모듈 진척 6개 중 {{ mp_done }}개 완료, Projects로 이동">{{ mp_bars }}</a>
+{%- if mp_current > 0 -%}{%- assign ck = mp_current | append: "" -%}<p class="status__note">지금 모듈 {{ mp_current }} · {{ site.data.modules[ck] }}</p>{%- else -%}{%- assign nk = mp_done | plus: 1 | append: "" -%}{%- if mp_done < 6 -%}<p class="status__note">다음 모듈 {{ nk }} · {{ site.data.modules[nk] }}</p>{%- endif -%}{%- endif -%}
+</div>
+<div class="status__cell">
+<p class="status__label">~/this-week</p>
+<div class="week-strip" data-week-mon="{{ week_mon | date: '%Y-%m-%d' }}" data-week-posts='{{ week_posts_json }}' data-week-off='{{ week_off_json }}'><span class="week-strip__dots">{{ week_dots }}</span><span class="week-strip__count"><b>{{ week_hits }}</b>/5 days</span></div>
+<p class="status__note">goal · 하루도 빠짐없이 기록하고, 막혔던 부분은 반드시 다시 정리하기</p>
+</div>
+</div>
+</section>
+
+<section class="home-sec" aria-labelledby="h-recent">
+<div class="section-head"><h2 id="h-recent">최근 게시글</h2><span class="section-head__aside">최근 5편</span></div>
+{%- comment -%} 날짜 | 제목 + 요약 + 태그 | 카테고리. 박스 없이 구분선만 {%- endcomment -%}
+{% assign recent_posts = site.posts | slice: 0, 5 %}
+{% if recent_posts.size > 0 %}
+<ul class="row-list row-list--recent">
+{% for post in recent_posts %}
+{% assign cat = post.categories | first %}
+{% assign cat_key = cat | downcase %}
+<li><a class="row is-{{ cat_key }}" href="{{ post.url | relative_url }}">
+<span class="row__date">{{ post.date | date: "%Y.%m.%d" }}</span>
+<span class="row__main"><span class="row__title">{{ post.title }}</span><span class="row__sub">{{ post.summary | default: post.excerpt | strip_html | strip_newlines | truncate: 100 }}</span>{% if post.tags.size > 0 %}<span class="row__tags">{% for t in post.tags limit: 4 %}<span>#{{ t }}</span>{% endfor %}</span>{% endif %}</span>
+<span class="row__aside"><span class="cat-label">{{ cat | default: "글" }}</span></span>
+</a></li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="empty-note">아직 작성된 글이 없습니다.</p>
+{% endif %}
+</section>
+
+<section class="home-sec" aria-labelledby="h-gh">
+<div class="section-head"><h2 id="h-gh">GitHub 활동</h2><span class="section-head__aside"><a href="https://github.com/paaaraaaeaaa" target="_blank" rel="noopener">github.com/paaaraaaeaaa <span class="arr" aria-hidden="true">↗</span></a></span></div>
+{%- comment -%} 외부 이미지 두 개를 상자 없이 나란히, 사이는 1px 세로선. 1023px 이하 위아래 {%- endcomment -%}
+<div class="gh-row">
+<div class="gh-row__item gh-row__item--streak">
+<p class="status__label">~/streak</p>
 <img src="https://streak-stats.demolab.com?user=paaaraaaeaaa&hide_border=true&background=00000000&stroke=30363D&ring=10B981&fire=E3B341&currStreakNum=E6EDF3&sideNums=E6EDF3&currStreakLabel=10B981&sideLabels=B4BEC8&dates=8B949E" data-src-light="https://streak-stats.demolab.com?user=paaaraaaeaaa&hide_border=true&background=00000000&stroke=D8DEE4&ring=0F766E&fire=9A6700&currStreakNum=1F2328&sideNums=1F2328&currStreakLabel=0F766E&sideLabels=3D444D&dates=57606A" alt="GitHub 연속 기여 통계" loading="lazy" />
-</section>
-<section class="bento__card gh-card gh-card--chart" aria-label="GitHub 기여 캘린더">
-<p class="bento__label">~/contributions</p>
+</div>
+<div class="gh-row__item">
+<p class="status__label">~/contributions</p>
 <div class="gh-panel__chart"><img src="https://ghchart.rshah.org/0F766E/paaaraaaeaaa" alt="GitHub 기여 캘린더" loading="lazy" /></div>
+</div>
+</div>
 </section>
-</div>
-</div>
-</div>

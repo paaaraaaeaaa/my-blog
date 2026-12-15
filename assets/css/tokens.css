@@ -63,7 +63,6 @@
   --fs-lg:   1.375rem;  /* 22px h3 */
   --fs-xl:   1.75rem;   /* 28px h2 */
   --fs-2xl:  2.25rem;   /* 36px 페이지 제목 */
-  --fs-3xl:  3rem;      /* 48px 홈 대시보드 숫자 */
 
   --lh-body:  1.8;      /* 한글 본문 */
   --lh-tight: 1.3;      /* 제목 */
@@ -87,12 +86,11 @@
 
   /* ---------- Layout ---------- */
   --site-max-width: 1320px;
-  --measure: 44rem;          /* 본문 한 줄 최대 폭 (한글 약 40자) */
+  --measure: 48rem;          /* 게시글 본문 최대 폭 (한글 약 44자) */
   --fixed-offset: 110px;     /* JS가 상단바+경로 높이로 덮어씀 */
 
   /* ---------- Motion ---------- */
   --ease: cubic-bezier(.2,.7,.2,1);
-  --ease-spring: cubic-bezier(.34,1.56,.64,1);   /* 살짝 넘쳤다 돌아오는 탄성. hover·누름의 transform에만 */
   --dur-fast: .15s;
   --dur-slow: 1.2s;
   --dur-mid: .35s;           /* hover 이동·팝 */
