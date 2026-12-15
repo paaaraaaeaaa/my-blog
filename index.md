@@ -8,7 +8,7 @@ home_side: true
 
 {%- comment -%}
   홈 = 벤토 대시보드. 스타일은 assets/css/site.css "10. 홈 — 벤토 대시보드", 모션은 "모션" 섹션, JS는 footer/custom.html "홈 카운트업".
-  순서: 대시보드(통합 패널 + progress) → 최근 글 행 3개 → 둘러보기 폴더 카드 3장 → GitHub 잔디(벤토 2칸)
+  순서: 대시보드(통합 패널 + progress) → 최근 글 행 3개 → 둘러보기 스플릿(폴더 이름 + 패널) → GitHub 잔디(벤토 2칸)
 {%- endcomment -%}
 
 {%- comment -%}
@@ -104,6 +104,7 @@ home_side: true
   README 뒤에는 마우스를 따라 물드는 점 격자(canvas[data-dots]). 큰 숫자·헤드라인은 .mask-up으로 아래 선에서 솟아오른다.
   숫자 [data-count]는 0부터 카운트업(JS). 1023px 이하 1열.
 {%- endcomment -%}
+<div class="home-ch home-ch--top">
 <div class="bento bento--top">
 <div class="bento__card dash" style="--i: 0">
 <section class="dash__cell dash__cell--readme" aria-label="소개">
@@ -114,13 +115,18 @@ home_side: true
 </section>
 <section class="dash__cell dash__cell--modules" aria-label="모듈 진척">
 <p class="bento__label bento__label--split"><span>~/modules</span><b><span data-count="{{ mp_done }}">{{ mp_done }}</span> / 6 완료</b></p>
+<div class="dash__body">
 <a class="mbars" href="{{ '/projects/' | relative_url }}" aria-label="모듈 진척 6개 중 {{ mp_done }}개 완료, Projects로 이동">{{ mp_bars }}</a>
 {%- if mp_current > 0 -%}{%- assign ck = mp_current | append: "" -%}<p class="bento__note">지금 모듈 {{ mp_current }} · {{ site.data.modules[ck] }}</p>{%- else -%}{%- assign nk = mp_done | plus: 1 | append: "" -%}{%- if mp_done < 6 -%}<p class="bento__note">다음 모듈 {{ nk }} · {{ site.data.modules[nk] }}</p>{%- endif -%}{%- endif -%}
+</div>
+<ol class="dash__more" aria-label="모듈 목록">{% for i in (1..6) %}{% assign key = i | append: "" %}<li><b>{{ i }}</b> {{ site.data.modules[key] }}</li>{% endfor %}</ol>
 </section>
-<section class="dash__cell dash__cell--week" aria-label="이번 주 기록">
+<section class="dash__cell dash__cell--week" aria-label="이번 주 기록" tabindex="0">
 <p class="bento__label">~/this-week</p>
+<div class="dash__body">
 <div class="week-strip" data-week-mon="{{ week_mon | date: '%Y-%m-%d' }}" data-week-posts='{{ week_posts_json }}' data-week-off='{{ week_off_json }}'><span class="week-strip__dots">{{ week_dots }}</span><span class="week-strip__count"><b>{{ week_hits }}</b>/5 days</span></div>
-<p class="bento__note">goal · 하루도 빠짐없이 기록하고, 막혔던 부분은 반드시 다시 정리하기</p>
+</div>
+<p class="dash__more bento__note">goal · 하루도 빠짐없이 기록하고, 막혔던 부분은 반드시 다시 정리하기</p>
 </section>
 </div>
 
@@ -135,6 +141,7 @@ home_side: true
 <p class="bento__ends"><span title="start">2026.08.26</span><span title="end">2027.02.16</span></p>
 </section>
 </div>
+</div>
 
 {% assign empty_array = "" | split: "," %}
 {% assign cloud_all = site.categories.Cloud | default: empty_array %}
@@ -142,7 +149,7 @@ home_side: true
 {% assign proj_posts = site.categories.Projects | default: empty_array %}
 {% assign db_items = site.data.database_links | default: empty_array %}
 
-<div class="home-sec">
+<div class="home-sec home-ch">
 <div class="section-head section-head--band"><h2>최근에 쓴 글</h2><span class="section-head__aside">최근 3편</span></div>
 {%- comment -%} 최근 글 3편: 날짜 | 제목 + 한 줄 | 카테고리 배지. 마우스를 따라 하이라이트 판이 미끄러진다(data-glide) {%- endcomment -%}
 {% assign recent_posts = site.posts | slice: 0, 3 %}
@@ -163,30 +170,40 @@ home_side: true
 {% endif %}
 </div>
 
-<div class="home-sec">
+<div class="home-sec home-ch">
 <div class="section-head"><h2>둘러보기</h2><span class="section-head__aside">ls -l ~/</span></div>
-{%- comment -%} 폴더 카드 3장: 이름 · 개수 · 한 줄 설명 + 최근 3개. 1023px 이하 1열 {%- endcomment -%}
+{%- comment -%} 스플릿: 왼쪽 큰 폴더 이름 3개, 오른쪽은 고른 폴더의 최근 3개(마우스·포커스로 교체, JS [data-split]). 1023px 이하는 세 폴더를 차례로 {%- endcomment -%}
 {% assign db_recent = db_items | reverse %}
-<div class="folders">
-<section class="bento__card folder is-cloud" aria-label="cloud 폴더">
-<a class="folder__head" href="{{ '/cloud/' | relative_url }}"><span class="folder__name">~/cloud <span class="arr" aria-hidden="true">↗</span></span><span class="folder__count"><b>{{ cloud_posts.size }}</b> notes</span></a>
+<div class="split" data-split>
+<ul class="split__nav">
+<li><a class="split__item is-cloud is-on" href="{{ '/cloud/' | relative_url }}" data-pane="cloud"><span class="folder__name">~/cloud</span><span class="folder__count"><b>{{ cloud_posts.size }}</b> notes</span></a></li>
+<li><a class="split__item is-database" href="{{ '/database/' | relative_url }}" data-pane="database"><span class="folder__name">~/database</span><span class="folder__count"><b>{{ db_items.size }}</b> items</span></a></li>
+<li><a class="split__item is-projects" href="{{ '/projects/' | relative_url }}" data-pane="projects"><span class="folder__name">~/projects</span><span class="folder__count"><b>{{ proj_posts.size }}</b> posts</span></a></li>
+</ul>
+<div class="split__panes">
+<section class="split__pane is-cloud is-on" data-pane="cloud" aria-label="cloud 최근 글">
+<p class="split__label folder__name">~/cloud</p>
 <p class="folder__desc">모듈별 일차 학습노트</p>
 <ul class="folder__list" data-glide>{% for p in cloud_posts limit: 3 %}<li><a href="{{ p.url | relative_url }}"><span class="folder__date">{{ p.date | date: "%m.%d" }}</span><span class="folder__title">{{ p.title }}</span></a></li>{% endfor %}</ul>
+<a class="split__more" href="{{ '/cloud/' | relative_url }}">cd ~/cloud <span class="arr" aria-hidden="true">↗</span></a>
 </section>
-<section class="bento__card folder is-database" aria-label="database 폴더">
-<a class="folder__head" href="{{ '/database/' | relative_url }}"><span class="folder__name">~/database <span class="arr" aria-hidden="true">↗</span></span><span class="folder__count"><b>{{ db_items.size }}</b> items</span></a>
+<section class="split__pane is-database" data-pane="database" aria-label="database 최근 자료">
+<p class="split__label folder__name">~/database</p>
 <p class="folder__desc">문제와 풀이, 게임, 아티팩트</p>
 <ul class="folder__list" data-glide>{% for d in db_recent limit: 3 %}<li><a href="{{ d.url | default: '/database/' | relative_url }}"{% if d.url %} target="_blank" rel="noopener"{% endif %}><span class="folder__date">{{ d.category | downcase | truncate: 6, "" }}</span><span class="folder__title">{{ d.title }}</span></a></li>{% endfor %}</ul>
+<a class="split__more" href="{{ '/database/' | relative_url }}">cd ~/database <span class="arr" aria-hidden="true">↗</span></a>
 </section>
-<section class="bento__card folder is-projects" aria-label="projects 폴더">
-<a class="folder__head" href="{{ '/projects/' | relative_url }}"><span class="folder__name">~/projects <span class="arr" aria-hidden="true">↗</span></span><span class="folder__count"><b>{{ proj_posts.size }}</b> posts</span></a>
+<section class="split__pane is-projects" data-pane="projects" aria-label="projects 최근 글">
+<p class="split__label folder__name">~/projects</p>
 <p class="folder__desc">모듈별 결과물과 연동기</p>
 <ul class="folder__list" data-glide>{% for p in proj_posts limit: 3 %}<li><a href="{{ p.url | relative_url }}"><span class="folder__date">{{ p.date | date: "%m.%d" }}</span><span class="folder__title">{{ p.project_name | default: p.title }}</span></a></li>{% endfor %}</ul>
+<a class="split__more" href="{{ '/projects/' | relative_url }}">cd ~/projects <span class="arr" aria-hidden="true">↗</span></a>
 </section>
+</div>
 </div>
 </div>
 
-<div class="home-sec">
+<div class="home-sec home-ch">
 <div class="section-head"><h2>GitHub 잔디</h2><span class="section-head__aside"><a href="https://github.com/paaaraaaeaaa" target="_blank" rel="noopener">github.com/paaaraaaeaaa <span class="arr" aria-hidden="true">↗</span></a></span></div>
 {%- comment -%} 외부 이미지 두 개를 같은 벤토 카드 틀에 넣는다. 1024px 이상 streak 2칸 : contributions 4칸 {%- endcomment -%}
 <div class="bento bento--gh">

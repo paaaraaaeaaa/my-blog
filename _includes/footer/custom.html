@@ -868,6 +868,36 @@ document.addEventListener('DOMContentLoaded', function () {
     place();
   }
 
+  // 둘러보기 스플릿: 왼쪽 폴더 이름에 마우스·포커스가 오면 오른쪽 패널을 그 폴더 것으로 바꾼다(누르면 폴더로 이동)
+  document.querySelectorAll('[data-split]').forEach(function (box) {
+    var items = [].slice.call(box.querySelectorAll('.split__item')), panes = [].slice.call(box.querySelectorAll('.split__pane'));
+    var paneOf = function (a) { return box.querySelector('.split__pane[data-pane="' + a.dataset.pane + '"]'); };
+    var links = function (p) { return p.querySelectorAll('a[href]'); };
+    var show = function (key) {
+      items.forEach(function (a) { a.classList.toggle('is-on', a.dataset.pane === key); });
+      panes.forEach(function (p) { p.classList.toggle('is-on', p.dataset.pane === key); });
+    };
+    box.classList.add('is-ready');   // JS가 없으면 패널 셋 다 보인다
+    // 키보드: 폴더 이름에서 Tab → 그 패널 첫 링크, 패널 마지막 링크에서 Tab → 다음 폴더 이름, 패널 첫 링크에서 Shift+Tab → 그 폴더 이름
+    items.forEach(function (a, i) {
+      a.addEventListener('mouseenter', function () { show(a.dataset.pane); });
+      a.addEventListener('focus', function () { show(a.dataset.pane); });
+      a.addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab' || e.shiftKey) return;
+        var first = links(paneOf(a))[0];
+        if (first) { e.preventDefault(); first.focus(); }
+      });
+    });
+    panes.forEach(function (p) {
+      p.addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab') return;
+        var ls = links(p), item = items.filter(function (a) { return a.dataset.pane === p.dataset.pane; })[0], i = items.indexOf(item);
+        if (e.shiftKey && e.target === ls[0]) { e.preventDefault(); item.focus(); }
+        else if (!e.shiftKey && e.target === ls[ls.length - 1] && items[i + 1]) { e.preventDefault(); items[i + 1].focus(); }
+      });
+    });
+  });
+
   // 슬라이딩 하이라이트(홈 최근 글·폴더 목록): [data-glide] 목록에 판(.glide) 하나를 넣고 마우스·포커스가 있는 행으로 옮긴다.
   // 판은 1px 높이라 행 높이만큼 scaleY로 늘린다(레이아웃 속성은 움직이지 않는다)
   document.querySelectorAll('[data-glide]').forEach(function (list) {
@@ -980,6 +1010,10 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       });
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+    // 홈 챕터는 한 화면 높이에 내용이 가운데라, 위쪽 빈 여백이 아니라 내용이 들어올 즈음(35%) 나타난다
+    var ioSec = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); ioSec.unobserve(e.target); } });
+    }, { threshold: 0.35 });
     document.querySelectorAll(SEL).forEach(function (el) {
       // 태그·용어집 목록은 등장 효과 없이 바로 보인다(태그를 바꾸거나 걸러 보기를 지울 때 다시 나타나지 않게)
       if (el.closest('.term__body, [data-tag-view], [data-gloss-group]')) return;
@@ -989,7 +1023,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var sibs = (!isSec && el.parentElement) ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
       el.style.setProperty('--i', Math.min(sibs, 8));
       el.classList.add('will-reveal');
-      io.observe(el);
+      (isSec ? ioSec : io).observe(el);
     });
   }
 

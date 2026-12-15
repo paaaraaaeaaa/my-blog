@@ -1016,11 +1016,22 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .bento__card:hover { border-color: var(--c-line-strong); }
 .bento__card:hover::before, .bento__card:focus-within::before { transform: scaleX(1); }
 .page__content .bento__card p { margin: 0; }
-.dash { grid-column: span 4; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 0; }
+.dash { grid-column: span 4; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 0; border-color: transparent; background: transparent; }   /* 바깥 틀 없이 안쪽 선만 */
+.dash:hover { border-color: transparent; }
+.dash::before { content: none; }   /* 틀이 없으니 위쪽 hover 선도 없다 */
 .dash__cell { display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; padding: var(--s-5); }
 .dash__cell--readme { position: relative; grid-column: 1 / -1; border-bottom: 1px solid var(--c-line); overflow: hidden; }
 .dash__cell--readme > :not(.dots) { position: relative; }   /* 점 격자 위로 */
 .dash__cell--modules { border-right: 1px solid var(--c-line); }
+/* modules · this-week: 마우스·포커스가 오면 본문이 스프링으로 톡 뜨고 아래 상세(.dash__more)가 나타난다.
+   마우스가 있는 넓은 화면에서만 숨겨 두고, 터치·좁은 화면에서는 처음부터 보인다 */
+.page__content .dash__more { margin: 0; padding: 0; list-style: none; font-family: var(--font-ui); font-size: var(--fs-xs); line-height: 1.7; color: var(--c-text-3); }
+.dash__more li { margin: 0 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash__more b { display: inline-block; width: 1.2em; color: var(--c-text-2); }
+@media (hover: hover) and (min-width: 1024px) {
+  .dash__more { opacity: 0; transform: translateY(8px); }
+  .dash__cell:hover .dash__more, .dash__cell:focus-within .dash__more { opacity: 1; transform: none; }
+}
 .dots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* progress: 에메랄드 면 + 반전 글자(--c-bg: 다크는 먹색, 라이트는 흰색. 다크 에메랄드 위 흰 글자는 대비 2.5:1이라 쓰지 않는다) */
 .bento__card--progress { --cat: var(--c-bg); grid-column: span 2; border-color: var(--c-signal); background: var(--c-signal); color: var(--c-bg); }
@@ -1055,10 +1066,13 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .arr { display: inline-block; font-family: var(--font-ui); }
 
 /* 최근 글 3편: 행 목록 + 카테고리 배지(옅은 카테고리 색 면) */
-.row-list--recent .row { grid-template-columns: 6.5rem minmax(0, 1fr) auto; padding: var(--s-4) var(--s-3); }
+.row-list--recent { border-top: 0; }
+.row-list--recent .row { grid-template-columns: 7rem minmax(0, 1fr) auto; padding: var(--s-6) var(--s-4); border-bottom: 0; }
+.row-list--recent .row__title { font-size: var(--fs-lg); line-height: 1.5; white-space: normal; }
+.row-list--recent .row__sub { margin-top: var(--s-2); }
 .cat-label--tint { padding: 2px var(--s-2); border-radius: var(--r-sm); background: color-mix(in srgb, var(--cat) 12%, transparent); }
 /* 라이트: 틴트 위 카테고리 색 글자는 4.5:1 아래로 떨어진다 → 글자는 중립색, 카테고리는 면 색으로 */
-:root[data-theme="light"] .cat-label--tint, :root[data-theme="light"] .folder__name { color: var(--c-text); }
+:root[data-theme="light"] .cat-label--tint { color: var(--c-text); }
 /* 슬라이딩 하이라이트: [data-glide] 목록에 JS가 .glide 판 하나를 넣고 마우스가 있는 행으로 옮긴다(1px 높이를 scaleY로 늘림) */
 [data-glide] { position: relative; }
 [data-glide] > li { position: relative; z-index: 1; }
@@ -1066,22 +1080,33 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .glide.is-on { opacity: 1; }
 .has-glide .row:hover, .has-glide a:hover { background: transparent; }
 
-/* 둘러보기: 폴더 카드 3장(이름·개수·설명 + 최근 3개). 머리 칸은 옅은 카테고리 색 면 */
-.folders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
-.folder__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s-2); margin: calc(-1 * var(--s-5)) calc(-1 * var(--s-5)) 0; padding: var(--s-4) var(--s-5); border-bottom: 1px solid color-mix(in srgb, var(--cat) 30%, transparent); background: color-mix(in srgb, var(--cat) 12%, transparent); font-family: var(--font-ui); color: var(--c-text) !important; text-decoration: none !important; }
-.folder__name { font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--cat); white-space: nowrap; }
-.folder__head:focus-visible { box-shadow: none; outline: 2px solid var(--c-signal); outline-offset: -2px; }   /* 카드 overflow에 바깥 링이 잘리므로 안쪽 링 */
-.folder__head:hover .folder__name { text-decoration: underline; text-underline-offset: 3px; }
+/* 둘러보기: 스플릿. 왼쪽 큰 폴더 이름(.split__item), 오른쪽 패널(.split__pane)은 한 칸에 겹쳐 두고 고른 것만 보인다(JS [data-split]).
+   박스 없이 선 하나(왼쪽 목록 오른편)로만 나눈다 */
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); align-items: center; }
+.page__content .split__nav { margin: 0; padding: 0 var(--s-6) 0 0; list-style: none; border-right: 1px solid var(--c-line); }
+.page__content .split__nav li { margin: 0; }
+.split__item { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-4); padding: var(--s-4) 0; font-family: var(--font-ui); color: var(--c-text-3) !important; text-decoration: none !important; }
+.split__item .folder__name { font-size: var(--fs-2xl); color: var(--c-text-3); }
+.split__item.is-on .folder__name, .split__item:hover .folder__name { color: var(--cat); }
+.split__panes { display: grid; }
+.split__pane { grid-area: 1 / 1; display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
+.split.is-ready .split__pane:not(.is-on) { opacity: 0; visibility: hidden; transform: translateY(12px); }   /* JS가 붙인 뒤에만 숨긴다 */
+.split__label { display: none; }
+.split__more { align-self: flex-start; font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--cat) !important; text-decoration: none !important; }
+.folder__name { font-weight: var(--fw-bold); color: var(--cat); white-space: nowrap; }
 .folder__count { font-size: var(--fs-xs); color: var(--c-text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .folder__count b { color: var(--c-text); }
-.page__content .folder__desc { font-size: var(--fs-sm); color: var(--c-text-2); }
-.page__content .folder__list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--c-line); }
+.page__content .folder__desc { font-size: var(--fs-md); color: var(--c-text-2); }
+.page__content .folder__list { margin: 0; padding: 0; list-style: none; }
 .page__content .folder__list li { margin: 0; }
-.folder__list a { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: var(--s-2); padding: var(--s-2); border-bottom: 1px solid var(--c-line); font-size: var(--fs-sm); color: var(--c-text-2) !important; text-decoration: none !important; }
-.folder__list li:last-child a { border-bottom: 0; }
+.folder__list a { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4); font-size: var(--fs-md); color: var(--c-text-2) !important; text-decoration: none !important; }
 .folder__list a:hover { color: var(--c-text) !important; }
 .folder__date { font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); overflow: hidden; white-space: nowrap; }
 .folder__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 챕터: 넓은 화면에서는 홈 네 덩어리가 각각 한 화면(상단바 아래)을 채우고 가운데에 놓인다. 좁은 화면은 높이를 늘리지 않고 여백만 */
+.home-ch { display: flex; flex-direction: column; justify-content: center; min-height: calc(100svh - var(--fixed-offset, 4rem)); padding-block: var(--s-8); }
+.page__content .home-ch > .section-head { margin-top: 0; margin-bottom: var(--s-6); }
 
 /* GitHub 잔디: 외부 이미지 두 개를 같은 카드 틀에 (streak 2칸 : contributions 4칸) */
 .gh-card--streak { grid-column: span 2; }
@@ -1095,7 +1120,13 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
   .bento__card--progress { order: -1; }   /* 1열에서는 핵심 숫자(일차)를 먼저 */
   .bento--gh { grid-template-columns: minmax(0, 1fr); }
   .gh-card--streak, .gh-card--chart { grid-column: 1 / -1; }
-  .folders { grid-template-columns: minmax(0, 1fr); }
+  .home-ch { min-height: 0; padding-block: calc(var(--s-8) + var(--s-4)) 0; }   /* 80px */
+  .home-ch--top { padding-top: var(--s-5); }
+  .split { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
+  .split__nav { display: none; }
+  .split__panes { gap: var(--s-7); }
+  .split__pane, .split.is-ready .split__pane:not(.is-on) { grid-area: auto; opacity: 1; visibility: visible; transform: none; }
+  .split__label { display: block; font-size: var(--fs-lg); }
 }
 @media (max-width: 640px) {
   .dash { grid-template-columns: minmax(0, 1fr); }
@@ -2449,6 +2480,16 @@ summary.home-side__head:focus-visible { outline: 2px solid var(--c-signal); outl
 
   /* 지금 상태 점: 링이 퍼졌다 사라지기를 반복(커서와 함께 둘뿐인 무한 반복) */
   .bento__dot::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--c-signal); border-radius: 50%; animation: pulse-ring 2s var(--ease) infinite; }
+
+  /* 둘러보기 패널 교체: 나가는 패널은 바로 흐려지고, 들어오는 패널은 아래에서 12px 올라오며 나타난다 */
+  .split__pane { transition: opacity var(--dur-mid) var(--ease), transform var(--dur-mid) var(--ease), visibility 0s linear var(--dur-mid); }
+  .split__pane.is-on { transition: opacity var(--dur-mid) var(--ease) 80ms, transform var(--dur-mid) var(--ease) 80ms, visibility 0s; }
+  .split__item .folder__name { display: inline-block; transition: transform var(--dur-mid) var(--ease-spring), color var(--dur-fast) var(--ease); }
+  .split__item.is-on .folder__name { transform: translateX(var(--s-2)); }
+
+  /* modules · this-week: 본문이 스프링으로 톡 뜨고 상세가 따라 나타난다 */
+  .dash__body, .dash__more { transition: transform var(--dur-mid) var(--ease-spring), opacity var(--dur-fast) var(--ease); }
+  .dash__cell:hover .dash__body, .dash__cell:focus-within .dash__body { transform: translateY(-4px); }
 
   /* 슬라이딩 하이라이트 판 */
   .glide { transition: transform var(--dur-mid) var(--ease), opacity var(--dur-fast) var(--ease); }
