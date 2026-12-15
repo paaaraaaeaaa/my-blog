@@ -30,7 +30,7 @@
   --c-text-3:        #8B949E;  /* 날짜, 캡션 등 가장 약한 글자 */
 
   /* ---------- Color · 신호(포인트) ---------- */
-  --c-signal:        #7EE787;  /* 메인 포인트: 프롬프트 초록 (링크·활성·진행) */
+  --c-signal:        #10B981;  /* 메인 포인트: 에메랄드 (링크·활성·진행) */
   --c-signal-soft:   color-mix(in srgb, var(--c-signal) 14%, transparent);
   --c-signal-line:   color-mix(in srgb, var(--c-signal) 42%, transparent);
 
@@ -92,6 +92,7 @@
 
   /* ---------- Motion ---------- */
   --ease: cubic-bezier(.2,.7,.2,1);
+  --ease-spring: cubic-bezier(.34,1.56,.64,1);   /* 살짝 넘쳤다 돌아오는 탄성. hover·누름의 transform에만 */
   --dur-fast: .15s;
   --dur-slow: 1.2s;
   --dur-mid: .35s;           /* hover 이동·팝 */
@@ -116,7 +117,7 @@
   --c-text-2:        #3D444D;
   --c-text-3:        #57606A;
 
-  --c-signal:        #1A7F37;
+  --c-signal:        #0F766E;
 
   --c-cloud:         #0969DA;
   --c-database:      #BF3989;

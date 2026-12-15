@@ -197,7 +197,7 @@ mermaid: true
 
 - 메뉴·제목·숫자는 고정폭(JetBrains Mono), 게시글 본문은 Pretendard로 읽기 편하게 유지해요.
 - **모든 색 · 글꼴 · 간격은 `assets/css/tokens.css`에만** 있어요(다크·라이트 두 벌). `site.css`와 페이지 파일은 `var(--...)`만 써요.
-- 포인트 색: 프롬프트 초록 `#7EE787` · 카테고리 Cloud 시안 `#79C0FF` · Database 마젠타 `#F778BA` · Projects 앰버 `#E3B341` (다크 기준)
+- 포인트 색: 에메랄드 `#10B981`(라이트 `#0F766E`) · 카테고리 Cloud 시안 `#79C0FF` · Database 마젠타 `#F778BA` · Projects 앰버 `#E3B341` (다크 기준)
 
 컴포넌트 목록, 페이지 구조, 체크리스트는 [`DESIGN.md`](DESIGN.md)에 정리되어 있어요.
 

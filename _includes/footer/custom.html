@@ -576,17 +576,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // 6. 오늘 방문자 뱃지: 날짜별로 다른 page_id를 써서 그날그날 새로 세도록 함
-  //    (주의) new Date().toISOString()은 항상 UTC 기준 날짜를 반환해서,
-  //    한국 시간으로는 자정이 아니라 "오전 9시"에 날짜가 바뀌는 버그가 있었음.
-  //    그래서 한국 시간(KST, UTC+9) 기준 날짜로 직접 보정해서 계산함.
-  var todayBadge = document.getElementById('visitor-today-badge');
-  if (todayBadge) {
-    var kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
-    var todayStr = kstNow.toISOString().slice(0, 10);
-    todayBadge.src = 'https://visitor-badge.laobi.icu/badge?page_id=paaaraaaeaaa.my-blog-daily-' + todayStr + '&left_color=161B22&right_color=238636';
-  }
-
   // 7. 링크 복사 버튼 (홈 화면 방문자 박스 안)
   var copyBtn = document.getElementById('copy-link-btn');
   if (copyBtn) {
@@ -653,7 +642,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var badge = document.createElement('span');
     badge.className = 'page-view-badge';
     var img = document.createElement('img');
-    img.src = 'https://visitor-badge.laobi.icu/badge?page_id=' + encodeURIComponent(key) + '&left_color=161B22&right_color=238636&left_text=views';
+    img.src = 'https://visitor-badge.laobi.icu/badge?page_id=' + encodeURIComponent(key) + '&left_color=161B22&right_color=0F766E&left_text=views';
     img.alt = '조회수';
     badge.appendChild(img);
     bc.appendChild(badge);
@@ -879,28 +868,83 @@ document.addEventListener('DOMContentLoaded', function () {
     place();
   }
 
-  // 둘러보기 미리보기(홈): 왼쪽 행에 마우스·포커스가 가면 오른쪽 미리보기를 그 섹션으로 바꾼다.
-  // 아래 행으로 가면 오른쪽에서, 위 행으로 가면 왼쪽에서 들어온다(모션 줄임이면 바로 바뀐다)
-  document.querySelectorAll('[data-browse]').forEach(function (box) {
-    var rows = [].slice.call(box.querySelectorAll('[data-browse-key]'));
-    var cur = 0;
-    var show = function (i) {
-      if (i === cur) return;
-      var from = cur; cur = i;
-      rows.forEach(function (r, k) { r.classList.toggle('is-active', k === i); });
-      var key = rows[i].getAttribute('data-browse-key');
-      box.querySelectorAll('[data-browse-pane]').forEach(function (p) {
-        var on = p.getAttribute('data-browse-pane') === key;
-        p.hidden = !on;
-        if (on) {
-          p.style.setProperty('--dx', (i > from ? 24 : -24) + 'px');
-          p.classList.remove('is-entering'); void p.offsetWidth; p.classList.add('is-entering');
-        }
-      });
+  // 슬라이딩 하이라이트(홈 최근 글·폴더 목록): [data-glide] 목록에 판(.glide) 하나를 넣고 마우스·포커스가 있는 행으로 옮긴다.
+  // 판은 1px 높이라 행 높이만큼 scaleY로 늘린다(레이아웃 속성은 움직이지 않는다)
+  document.querySelectorAll('[data-glide]').forEach(function (list) {
+    var pad = document.createElement('li');   // ul 아래에는 li만 둔다
+    pad.className = 'glide';
+    pad.setAttribute('aria-hidden', 'true');
+    pad.setAttribute('role', 'presentation');
+    list.insertBefore(pad, list.firstChild);
+    list.classList.add('has-glide');
+    var moveTo = function (li) {
+      pad.style.transform = 'translateY(' + li.offsetTop + 'px) scaleY(' + li.offsetHeight + ')';
+      pad.classList.add('is-on');
     };
-    rows.forEach(function (r, i) {
-      r.addEventListener('mouseenter', function () { show(i); });
-      r.addEventListener('focus', function () { show(i); });
+    [].forEach.call(list.children, function (li) {
+      if (li === pad) return;
+      li.addEventListener('mouseenter', function () {
+        if (!pad.classList.contains('is-on')) { pad.style.transition = 'none'; moveTo(li); void pad.offsetWidth; pad.style.transition = ''; }   // 처음 들어올 때는 미끄러지지 않고 그 자리에서 나타난다
+        else moveTo(li);
+      });
+      li.addEventListener('focusin', function () { moveTo(li); });
+    });
+    list.addEventListener('mouseleave', function () { pad.classList.remove('is-on'); });
+    list.addEventListener('focusout', function (e) { if (!list.contains(e.relatedTarget)) pad.classList.remove('is-on'); });
+  });
+
+  // 점 격자(홈 README 칸 뒤): 일정 간격으로 점을 찍고, 마우스 반경 안의 점만 --c-signal로 물들며 커졌다가 천천히 돌아온다.
+  // 모션 줄임이면 점만 찍고 반응하지 않는다. 색은 그릴 때마다 CSS 변수에서 읽어 테마 전환을 따라간다
+  (function () {
+    var cv = document.querySelector('[data-dots]');
+    if (!cv || !cv.getContext) return;
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var host = cv.parentElement, ctx = cv.getContext('2d');
+    var GAP = 18, R = 90, dots = [], w = 0, h = 0, mx = -1e4, my = -1e4, raf = 0;
+    var css = function (n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); };
+    var layout = function () {
+      var dpr = window.devicePixelRatio || 1;
+      w = host.clientWidth; h = host.clientHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dots = [];
+      for (var y = GAP / 2; y < h; y += GAP) for (var x = GAP / 2; x < w; x += GAP) dots.push({ x: x, y: y, v: 0 });
+      draw();
+    };
+    var draw = function () {
+      raf = 0;
+      var base = css('--c-line-strong'), hot = css('--c-signal'), busy = false;
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i], dist = Math.hypot(d.x - mx, d.y - my);
+        var target = dist < R ? 1 - dist / R : 0;
+        d.v += (target - d.v) * (target > d.v ? 0.35 : 0.08);   // 빨리 물들고 천천히 빠진다
+        if (Math.abs(target - d.v) > 0.01) busy = true;
+        ctx.fillStyle = base; ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(d.x, d.y, 1, 0, 6.2832); ctx.fill();
+        if (d.v > 0.02) {
+          ctx.fillStyle = hot; ctx.globalAlpha = d.v;
+          ctx.beginPath(); ctx.arc(d.x, d.y, 1 + d.v * 1.4, 0, 6.2832); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      if (busy) raf = requestAnimationFrame(draw);   // 다 가라앉으면 멈춘다
+    };
+    var kick = function () { if (!raf) raf = requestAnimationFrame(draw); };
+    layout();
+    if (window.ResizeObserver) new ResizeObserver(layout).observe(host); else window.addEventListener('resize', layout);
+    document.addEventListener('themechange', kick);
+    new MutationObserver(kick).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    if (still) return;
+    host.addEventListener('pointermove', function (e) { var r = host.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; kick(); });
+    host.addEventListener('pointerleave', function () { mx = my = -1e4; kick(); });
+  })();
+
+  // 홈 벤토 카드: hover 때 위쪽 선이 마우스가 들어온 자리에서 그어지도록 --mx를 준다
+  document.querySelectorAll('.bento__card').forEach(function (card) {
+    card.addEventListener('pointerenter', function (e) {
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', Math.round((e.clientX - r.left) / r.width * 100) + '%');
     });
   });
 
@@ -923,7 +967,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // 스크롤 등장
   if ('IntersectionObserver' in window) {
-    var SEL = '.row-list > li, .res-card, .problem, .stage, .day, .ls__row, .proj-card, .timeline__item, .module-stats .stat, .wdot, .page__content > h2';
+    var SEL = '.home-sec, .row-list > li, .res-card, .problem, .stage, .day, .proj-card, .timeline__item, .module-stats .stat, .wdot, .page__content > h2';
     // Projects만 화면 밖으로 나갔다가 다시 들어올 때마다 다시 등장한다. 다른 페이지(Database 포함)는 한 번만
     var replay = /\/projects(\/|$)/i.test(location.pathname);
     var io = new IntersectionObserver(function (entries) {
@@ -938,8 +982,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
     document.querySelectorAll(SEL).forEach(function (el) {
       // 태그·용어집 목록은 등장 효과 없이 바로 보인다(태그를 바꾸거나 걸러 보기를 지울 때 다시 나타나지 않게)
-      if (el.closest('.term__body, [data-tag-view], [data-gloss-group], .res-grid--recent, .browse__view')) return;   // 홈 최근 글 카드는 움직이지 않고, 둘러보기 미리보기는 따로 움직인다
-      var sibs = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+      if (el.closest('.term__body, [data-tag-view], [data-gloss-group]')) return;
+      // 홈 아래 섹션(.home-sec)은 덩어리째 한 번 나타나고, 안의 카드·행은 따로 움직이지 않는다
+      var isSec = el.classList.contains('home-sec');
+      if (!isSec && el.closest('.home-sec')) return;
+      var sibs = (!isSec && el.parentElement) ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
       el.style.setProperty('--i', Math.min(sibs, 8));
       el.classList.add('will-reveal');
       io.observe(el);
@@ -967,6 +1014,22 @@ document.addEventListener('DOMContentLoaded', function () {
     if (document.documentElement.classList.contains('is-booting')) document.addEventListener('boot:done', fn, { once: true });
     else fn();
   };
+  // 홈 숫자 카운트업: [data-count]가 0부터 제 값까지 0.9초 동안 올라간다 (모션 줄임이면 위에서 이미 return)
+  afterBoot(function () {
+    document.querySelectorAll('[data-count]').forEach(function (el) {
+      var to = parseInt(el.getAttribute('data-count'), 10);
+      if (!(to > 0)) return;
+      var start = null, dur = 900;
+      el.textContent = '0';
+      var tick = function (t) {
+        if (start === null) start = t;
+        var p = Math.min((t - start) / dur, 1);
+        el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  });
   var glyphs = '01#$%&*/<>_+=';
   document.querySelectorAll('.page-intro__title').forEach(function (el) {
     var text = el.textContent;
