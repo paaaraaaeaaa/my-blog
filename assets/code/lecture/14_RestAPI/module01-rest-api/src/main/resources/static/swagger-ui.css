@@ -1,0 +1,74 @@
+/* A calmer, more readable presentation for the Springdoc Swagger UI. */
+:root {
+  --swagger-ink: #202939;
+  --swagger-muted: #687588;
+  --swagger-border: #e5e9f0;
+  --swagger-brand: #465bd5;
+}
+
+html { background: #f6f8fb; }
+body { color: var(--swagger-ink); background: #f6f8fb; }
+.swagger-ui { color: var(--swagger-ink); font-family: Inter, Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.swagger-ui .topbar { padding: 10px 0; background: #fff; border-bottom: 1px solid var(--swagger-border); box-shadow: 0 2px 10px rgba(30, 42, 65, .035); }
+.swagger-ui .topbar .download-url-wrapper { display: none; }
+.swagger-ui .wrapper { max-width: 1120px; padding-right: 24px; padding-left: 24px; }
+.swagger-ui .information-container { padding: 25px 0 18px; }
+.swagger-ui .info .title { color: var(--swagger-ink); font-size: 30px; font-weight: 750; letter-spacing: -.045em; }
+.swagger-ui .info .description p,
+.swagger-ui .info .base-url,
+.swagger-ui .info .title small { color: var(--swagger-muted); }
+.swagger-ui .scheme-container { padding: 13px 0; background: transparent; box-shadow: none; }
+.swagger-ui .opblock-tag { margin: 12px 0 0; padding: 15px 12px 15px 4px; border-bottom: 1px solid var(--swagger-border); color: var(--swagger-ink); font-size: 17px; font-weight: 700; }
+.swagger-ui .opblock-tag small { color: var(--swagger-muted); font-size: 12px; font-weight: 400; }
+.swagger-ui .opblock {
+  overflow: hidden;
+  margin: 12px 0;
+  border: 1px solid var(--swagger-border) !important;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(28, 42, 74, .035);
+}
+.swagger-ui .opblock .opblock-summary { min-height: 56px; padding: 5px 12px; border: 0; }
+.swagger-ui .opblock .opblock-summary-description { color: #4d596a; font-size: 12px; }
+.swagger-ui .opblock .opblock-summary-method { min-width: 72px; border-radius: 6px; text-shadow: none; font-size: 11px; font-weight: 750; }
+.swagger-ui .opblock .opblock-summary-path { color: var(--swagger-ink); font-size: 13px; font-weight: 650; }
+.swagger-ui .opblock .opblock-summary-path__deprecated { color: #8892a1; }
+.swagger-ui .opblock .opblock-section-header { min-height: 44px; padding: 8px 18px; background: #f8f9fb; box-shadow: none; }
+.swagger-ui .opblock .opblock-section-header h4,
+.swagger-ui .opblock .opblock-section-header label { color: #344054; font-size: 12px; }
+.swagger-ui .opblock-body { padding-bottom: 8px; }
+.swagger-ui .parameters-container,
+.swagger-ui .responses-wrapper { padding: 0 18px 12px; }
+.swagger-ui table thead tr th,
+.swagger-ui table thead tr td { color: #626e80; font-size: 11px; }
+.swagger-ui table tbody tr td { padding: 10px 6px; color: #354052; font-size: 12px; }
+.swagger-ui .parameter__name,
+.swagger-ui .response-col_status { color: #303b4d; font-size: 12px; }
+.swagger-ui .response-col_description__inner p { font-size: 12px; }
+.swagger-ui .btn { border-radius: 7px; font-size: 11px; font-weight: 650; }
+.swagger-ui .btn.execute { border-color: var(--swagger-brand); background: var(--swagger-brand); }
+.swagger-ui .btn.execute:hover { border-color: #3549bf; background: #3549bf; }
+.swagger-ui input[type="text"],
+.swagger-ui input[type="search"],
+.swagger-ui select,
+.swagger-ui textarea { border-color: #dfe4eb; border-radius: 7px; }
+.swagger-ui input:focus,
+.swagger-ui select:focus,
+.swagger-ui textarea:focus { border-color: #8796ec; outline: 3px solid rgba(70, 91, 213, .12); }
+.swagger-ui .model-box,
+.swagger-ui section.models { border-color: var(--swagger-border); border-radius: 9px; background: #fff; }
+.swagger-ui section.models { margin: 28px 0 40px; }
+.swagger-ui .model-title { color: #344054; }
+.swagger-ui .filter-container { width: min(100%, 360px); margin: 12px 0; }
+.swagger-ui .filter-container .operation-filter-input { border: 1px solid #dfe4eb; border-radius: 8px; }
+.swagger-ui .loading-container { padding: 50px 0; }
+
+@media (max-width: 600px) {
+  .swagger-ui .wrapper { padding-right: 14px; padding-left: 14px; }
+  .swagger-ui .info .title { font-size: 24px; }
+  .swagger-ui .opblock .opblock-summary { flex-wrap: wrap; gap: 5px; }
+  .swagger-ui .opblock .opblock-summary-method { min-width: 58px; }
+  .swagger-ui .opblock .opblock-summary-path { max-width: calc(100vw - 130px); overflow-wrap: anywhere; }
+  .swagger-ui .parameters-container,
+  .swagger-ui .responses-wrapper { padding-right: 10px; padding-left: 10px; }
+}

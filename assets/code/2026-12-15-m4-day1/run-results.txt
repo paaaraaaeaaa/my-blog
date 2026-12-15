@@ -1,0 +1,220 @@
+# 14_RestAPI/module01-rest-api 실행 확인 (2026-12-15, Claude Code가 curl로 호출)
+# - Postman·Swagger UI는 작성자가 직접 확인했고, 이 파일은 같은 코드를 별도 복사본에서 curl로 호출한 기록이다.
+# - 수업 폴더는 건드리지 않았다. 포트는 8080 대신 8099(수업 코드 그대로), 8097(예시 코드)을 썼다.
+# - 실행: ./gradlew bootRun --args='--server.port=...'  (Java 21, Spring Boot 4.2.0, 실행 클래스패스의 Jackson은 tools.jackson 3.1.8)
+
+# =====================================================================
+# [A] 수업 코드 그대로 (int no)
+# =====================================================================
+
+### 1. GET 목록
+$ curl http://localhost:8099/entity/reservations
+HTTP/1.1 200 
+Content-Type: application/json;charset=UTF-8
+
+{"httpStatus":200,"message":"예매 조회 성공!","data":{"reservations":[{"no":1,"seat":"A-1","name":"김다온","pwd":"1111","reservedAt":"2026-12-14T20:00:00"},{"no":2,"seat":"A-2","name":"이도윤","pwd":"2222","reservedAt":"2026-12-14T20:00:00"},{"no":3,"seat":"A-5","name":"박서연","pwd":"3333","reservedAt":"2026-12-14T20:00:01"},{"no":4,"seat":"B-4","name":"최하준","pwd":"4444","reservedAt":"2026-12-14T20:00:03"}]}}
+
+
+### 2. GET 상세 (1번)
+$ curl http://localhost:8099/entity/reservations/1
+HTTP/1.1 200 
+Content-Type: application/json;charset=UTF-8
+
+{"httpStatus":200,"message":"조회 성공~~","data":{"reservation":{"no":1,"seat":"A-1","name":"김다온","pwd":"1111","reservedAt":"2026-12-14T20:00:00"}}}
+
+
+### 3. GET 상세 (없는 번호 999)
+$ curl http://localhost:8099/entity/reservations/999
+HTTP/1.1 404 
+Content-Type: application/json
+
+{"httpStatus":404,"message":"999번 예매 내역은 존재하지 않습니다.","data":null}
+
+
+### 4. POST 예매 (B-7)
+$ curl -X POST -H Content-Type: application/json --data-binary @b1.json http://localhost:8099/entity/reservations
+HTTP/1.1 400 
+Content-Type: application/json
+
+{"timestamp":"2026-12-15T04:49:28.451Z","status":400,"error":"Bad Request","path":"/entity/reservations"}
+
+
+### 5. GET 상세 (새 예매 5번)
+$ curl http://localhost:8099/entity/reservations/5
+HTTP/1.1 404 
+Content-Type: application/json
+
+{"httpStatus":404,"message":"5번 예매 내역은 존재하지 않습니다.","data":null}
+
+
+### 6. POST 이미 팔린 좌석 (A-1)
+$ curl -X POST -H Content-Type: application/json --data-binary @b2.json http://localhost:8099/entity/reservations
+HTTP/1.1 400 
+Content-Type: application/json
+
+{"timestamp":"2026-12-15T04:49:28.722Z","status":400,"error":"Bad Request","path":"/entity/reservations"}
+
+
+### 7. POST key 이름이 다름 (seatNo)
+$ curl -X POST -H Content-Type: application/json --data-binary @b3.json http://localhost:8099/entity/reservations
+HTTP/1.1 400 
+Content-Type: application/json
+
+{"timestamp":"2026-12-15T04:49:28.879Z","status":400,"error":"Bad Request","path":"/entity/reservations"}
+
+
+### 8. PUT 좌석 변경 (1번 -> B-9)
+$ curl -X PUT -H Content-Type: application/json --data-binary @b4.json http://localhost:8099/entity/reservations/1
+HTTP/1.1 400 
+Content-Type: application/json
+
+{"timestamp":"2026-12-15T04:49:29.049Z","status":400,"error":"Bad Request","path":"/entity/reservations/1"}
+
+
+### 9. PUT 이미 팔린 좌석 (1번 -> A-2)
+$ curl -X PUT -H Content-Type: application/json --data-binary @b5.json http://localhost:8099/entity/reservations/1
+HTTP/1.1 400 
+Content-Type: application/json
+
+{"timestamp":"2026-12-15T04:49:29.182Z","status":400,"error":"Bad Request","path":"/entity/reservations/1"}
+
+
+### 10. PUT 없는 번호 (999)
+$ curl -X PUT -H Content-Type: application/json --data-binary @b4.json http://localhost:8099/entity/reservations/999
+HTTP/1.1 400 
+Content-Type: application/json
+
+{"timestamp":"2026-12-15T04:49:29.327Z","status":400,"error":"Bad Request","path":"/entity/reservations/999"}
+
+
+### 11. DELETE 취소 (2번)
+$ curl -X DELETE http://localhost:8099/entity/reservations/2
+HTTP/1.1 204 
+
+
+
+### 12. DELETE 다시 취소 (2번)
+$ curl -X DELETE http://localhost:8099/entity/reservations/2
+HTTP/1.1 404 
+Content-Type: application/json
+
+{"httpStatus":404,"message":"2번 예매 내역은 존재하지 않습니다.","data":null}
+
+
+### 13. GET 목록 (최종)
+$ curl http://localhost:8099/entity/reservations
+HTTP/1.1 200 
+Content-Type: application/json;charset=UTF-8
+
+{"httpStatus":200,"message":"예매 조회 성공!","data":{"reservations":[{"no":1,"seat":"A-1","name":"김다온","pwd":"1111","reservedAt":"2026-12-14T20:00:00"},{"no":3,"seat":"A-5","name":"박서연","pwd":"3333","reservedAt":"2026-12-14T20:00:01"},{"no":4,"seat":"B-4","name":"최하준","pwd":"4444","reservedAt":"2026-12-14T20:00:03"}]}}
+
+# ---------------------------------------------------------------------
+# 위 4·6~10번의 400 원인 (서버 로그)
+#   HttpMessageNotReadableException: JSON parse error:
+#   Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)
+# ReservationDTO 의 `private int no;` 에 요청 Body 에 없는 no 가 null 로 들어가려다 실패했다.
+# ---------------------------------------------------------------------
+
+# =====================================================================
+# [B] 예시 코드: ReservationDTO 의 no 한 줄만 int -> Integer 로 바꾸고 (example/ReservationDTO.java), 같은 요청
+# =====================================================================
+
+### 1. POST 예매 (B-7)
+$ curl -X POST -H Content-Type: application/json --data-binary @b1.json http://localhost:8097/entity/reservations
+HTTP/1.1 201 
+Location: /entity/reservations/5
+Content-Length: 0
+
+
+
+### 2. GET 상세 (새 예매 5번)
+$ curl http://localhost:8097/entity/reservations/5
+HTTP/1.1 200 
+Content-Type: application/json;charset=UTF-8
+
+{"httpStatus":200,"message":"조회 성공~~","data":{"reservation":{"no":5,"seat":"B-7","name":"홍길동","pwd":"1234","reservedAt":"2026-12-15T14:01:30"}}}
+
+
+### 3. POST 이미 팔린 좌석 (A-1)
+$ curl -X POST -H Content-Type: application/json --data-binary @b2.json http://localhost:8097/entity/reservations
+HTTP/1.1 409 
+Content-Type: application/json
+
+{"httpStatus":409,"message":"A-1 좌석은 이미 예매되었습니다.","data":null}
+
+
+### 4. POST key 이름이 다름 (seatNo)
+$ curl -X POST -H Content-Type: application/json --data-binary @b3.json http://localhost:8097/entity/reservations
+HTTP/1.1 201 
+Location: /entity/reservations/6
+Content-Length: 0
+
+
+
+### 5. GET 상세 (key 틀린 6번)
+$ curl http://localhost:8097/entity/reservations/6
+HTTP/1.1 200 
+Content-Type: application/json;charset=UTF-8
+
+{"httpStatus":200,"message":"조회 성공~~","data":{"reservation":{"no":6,"seat":null,"name":"오타키","pwd":"5555","reservedAt":"2026-12-15T14:01:31"}}}
+
+
+### 6. PUT 좌석 변경 (1번 -> B-9)
+$ curl -X PUT -H Content-Type: application/json --data-binary @b4.json http://localhost:8097/entity/reservations/1
+HTTP/1.1 200 
+Content-Type: application/json
+
+{"httpStatus":200,"message":"좌석 변경 성공!","data":{"reservation":{"no":1,"seat":"B-9","name":"김다온","pwd":"1111","reservedAt":"2026-12-14T20:00:00"}}}
+
+
+### 7. PUT 이미 팔린 좌석 (1번 -> A-2)
+$ curl -X PUT -H Content-Type: application/json --data-binary @b5.json http://localhost:8097/entity/reservations/1
+HTTP/1.1 409 
+Content-Type: application/json
+
+{"httpStatus":409,"message":"A-2 좌석은 이미 예매되었습니다.","data":null}
+
+
+### 8. PUT 없는 번호 (999)
+$ curl -X PUT -H Content-Type: application/json --data-binary @b4.json http://localhost:8097/entity/reservations/999
+HTTP/1.1 404 
+Content-Type: application/json
+
+{"httpStatus":404,"message":"999번 예매 내역은 존재하지 않습니다.","data":null}
+
+
+### 9. DELETE 취소 (2번)
+$ curl -X DELETE http://localhost:8097/entity/reservations/2
+HTTP/1.1 204 
+
+
+
+### 10. GET 상세 (취소한 2번)
+$ curl http://localhost:8097/entity/reservations/2
+HTTP/1.1 404 
+Content-Type: application/json
+
+{"httpStatus":404,"message":"2번 예매 내역은 존재하지 않습니다.","data":null}
+
+# =====================================================================
+# [C] Swagger UI / OpenAPI 확인 (수업 코드 그대로, 8099)
+# =====================================================================
+GET /swagger-ui/index.html  -> 200 text/html
+GET /swagger-ui.html        -> 302 Location: /swagger-ui/index.html
+GET /swagger-ui.css         -> 200 text/css
+GET /v3/api-docs            -> 200 application/json
+  info.title   : 예매 API 명세서 (version 1.0.0)
+  operations   : 5개, 모두 tag "예매 도메인 API"
+    GET    /entity/reservations                 예매 목록 전체 조회  [200, 500]
+    GET    /entity/reservations/{reservationNo} 예매 상세 조회      [200, 404]
+    POST   /entity/reservations                 예매 등록           [201, 409]
+    PUT    /entity/reservations/{reservationNo} 예매 정보 수정      [200, 404, 409]
+    DELETE /entity/reservations/{reservationNo} 예매 취소           [204, 404]
+  schemas      : ReservationDTO, ResponseMessage
+  ReservationDTO.no          readOnly=true
+  ReservationDTO.pwd         writeOnly=true   (문서상으로만. 위 [A] 1번 응답에는 pwd 가 그대로 나온다)
+  ReservationDTO.reservedAt  readOnly=true
+  ReservationDTO required    [name, seat]
+헤드리스 Chrome 으로 /swagger-ui/index.html 을 열어 렌더링 결과(DOM)를 확인:
+  "예매 API 명세서" 제목 있음, "예매 도메인 API" 태그 그룹 있음, "Schemas" 있음
+  각 API 는 태그를 펼쳐야 보인다 (application.yaml 의 springdoc.swagger-ui.doc-expansion: none)

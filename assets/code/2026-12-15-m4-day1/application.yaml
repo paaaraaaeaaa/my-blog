@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: module01-rest-api
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    custom-css-url: /swagger-ui.css
+    doc-expansion: none
+    display-request-duration: true
+    filter: true
+    operations-sorter: alpha
+    tags-sorter: alpha
+    try-it-out-enabled: true
