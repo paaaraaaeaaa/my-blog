@@ -2101,8 +2101,10 @@ a.wdot:focus-visible { outline: 2px solid var(--c-signal); outline-offset: 2px; 
 .ls__latest { color: var(--c-text-3); font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ls__latest:not(:empty)::before { content: "└ latest: "; }
 
-/* 홈 최근 글 카드(.res-grid.deal): 설명은 3줄에서 자른다 */
-.deal .res-card__desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* 홈 최근 글 카드 3장(.res-grid--recent): 한 줄에 3장, 640px 이하 1열. 설명은 3줄에서 자른다 */
+.res-grid--recent { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) { .res-grid--recent { grid-template-columns: minmax(0, 1fr); } }
+.res-grid--recent .res-card__desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* 홈 둘러보기: 왼쪽 ls 목록 + 오른쪽 미리보기. 행에 마우스·포커스가 가면 미리보기가 바뀐다(JS). 1023px 이하는 목록만 */
 .browse { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-5); align-items: stretch; }
@@ -2418,7 +2420,6 @@ summary.home-side__head:focus-visible { outline: 2px solid var(--c-signal); outl
 @keyframes boot-lines { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes theme-wipe { from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); } to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0)); } }
 @keyframes pop-in    { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
-@keyframes deal-out  { from { opacity: 0; transform: translateX(calc(var(--i, 0) * -45%)) rotate(-2deg); } to { opacity: 1; transform: none; } }
 @keyframes slide-in-x { from { opacity: 0; transform: translateX(var(--dx, 24px)); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -2467,10 +2468,6 @@ summary.home-side__head:focus-visible { outline: 2px solid var(--c-signal); outl
 
   /* 탭·필터로 새로 보이는 영역 (JS가 swapIn으로 붙임) */
   .swap-in { animation: reveal-up .4s var(--ease) backwards; }
-
-  /* 홈 최근 글 카드: 화면에 들어올 때마다 왼쪽 더미에서 한 장씩 펼쳐진다 (JS가 .will-deal / .is-dealt) */
-  .deal.will-deal > .res-card { opacity: 0; }
-  .deal.will-deal.is-dealt > .res-card { opacity: 1; animation: deal-out var(--dur-reveal) var(--ease) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }
 
   /* 홈 둘러보기: 미리보기가 옆에서 들어온다 (아래 행이면 오른쪽, 위 행이면 왼쪽에서) */
   .browse__pane.is-entering { animation: slide-in-x var(--dur-mid) var(--ease) backwards; }

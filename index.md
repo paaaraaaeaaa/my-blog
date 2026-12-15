@@ -146,19 +146,18 @@ home_side: true
 {% assign proj_posts = site.categories.Projects | default: empty_array %}
 {% assign db_items = site.data.database_links | default: empty_array %}
 
-<div class="section-head section-head--band"><h2>최근에 쓴 글</h2><span class="section-head__aside">최근 6편</span></div>
+<div class="section-head section-head--band"><h2>최근에 쓴 글</h2><span class="section-head__aside">최근 3편</span></div>
 
 {%- comment -%}
-  최근 글 카드 6편. Database의 .res-grid/.res-card를 재사용한다.
-  data-deal: 화면에 들어올 때마다 카드가 왼쪽 더미에서 한 장씩 펼쳐진다(footer/custom.html "카드 펼치기").
+  최근 글 카드 3편. Database의 .res-grid/.res-card를 재사용한다. 등장 애니메이션은 없다.
 {%- endcomment -%}
-{% assign recent_posts = site.posts | slice: 0, 6 %}
+{% assign recent_posts = site.posts | slice: 0, 3 %}
 {% if recent_posts.size > 0 %}
-<div class="res-grid deal" data-deal>
+<div class="res-grid res-grid--recent">
 {% for post in recent_posts %}
 {% assign cat = post.categories | first %}
 {% assign cat_key = cat | downcase %}
-<article class="res-card is-{{ cat_key }}" style="--i: {{ forloop.index0 }}">
+<article class="res-card is-{{ cat_key }}">
 <div class="res-card__top"><span class="cat-label">{{ cat | default: "글" }}</span><span class="res-card__host">{{ post.date | date: "%Y.%m.%d" }}</span></div>
 <a class="res-card__title res-card__stretch" href="{{ post.url | relative_url }}">{{ post.title }}</a>
 <p class="res-card__desc">{{ post.summary | default: post.excerpt | strip_html | strip_newlines | truncate: 90 }}</p>
