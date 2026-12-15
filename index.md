@@ -7,38 +7,28 @@ home_side: true
 ---
 
 {%- comment -%}
-  홈. 스타일은 assets/css/site.css "10. 홈", JS는 footer/custom.html (둘러보기 탭 [data-split], last login).
-  순서: 소개 → 둘러보기(폴더 탭 + 최근 3개 + 선 그림) → 학습 진행 현황 → 최근 게시글 → GitHub 활동.
-  기술 스택·태그·용어집은 왼쪽 사이드(_includes/home-tags.html).
+  홈. "지금 → 최근 → 전체" 순서로 읽힌다. 스타일은 assets/css/site.css "10. 홈", JS는 footer/custom.html
+  (모듈 트랙 [data-track], 학습 기록 격자 [data-log], 아카이브 탭 [data-split], last login).
+  순서: 소개(+ 지금 한 줄) → 학습 여정(모듈 트랙 + 최근 4주 기록) → 최근 기록 3편 → 아카이브(폴더 탭 + 선 그림 + 폴더 지도).
+  기술 스택·태그·용어집, Portfolio·GitHub·방명록 링크는 왼쪽 프로필(_includes/sidebar-custom.html).
 {%- endcomment -%}
 
 {%- comment -%}
-  수료까지 모듈 진척: 완료 = Projects 결과물 글이 있는 모듈 / 진행 중 = 학습노트가 있고 결과물이 아직 없는 첫 모듈.
-  진행 중 막대는 _data/module_schedule.yml에 날짜가 있으면 그 비율만큼, 없으면 빗금으로 표시.
+  모듈 상태: 완료 = Projects 결과물 글이 있는 모듈 / 진행 중 = 학습노트가 있고 결과물이 아직 없는 첫 모듈.
+  모듈 트랙(학습 여정)은 아래 "모듈 트랙"에서 그린다.
 {%- endcomment -%}
 {%- assign mp_proj = site.categories.Projects | where_exp: "p", "p.type == nil" -%}
 {%- assign mp_daily = site.categories.Cloud | where_exp: "p", "p.type != 'practice'" | where_exp: "p", "p.module" -%}
-{%- assign mp_done = 0 -%}{%- assign mp_current = 0 -%}{%- assign mp_now = site.time | date: "%s" | plus: 0 -%}
-{%- capture mp_bars -%}
-{%- for i in (1..6) -%}
-{%- assign key = i | append: "" -%}
+{%- assign mp_done = 0 -%}{%- assign mp_current = 0 -%}
+{%- assign mp_status = "" | split: "," -%}
+{%- for i in (1..5) -%}
 {%- assign has_proj = mp_proj | where_exp: "p", "p.module == i" | size -%}
 {%- assign notes = mp_daily | where_exp: "p", "p.module == i" | size -%}
-{%- assign fill = 0 -%}{%- assign st = "upcoming" -%}{%- assign st_label = "예정" -%}
-{%- if has_proj > 0 -%}
-{%- assign st = "done" -%}{%- assign st_label = "완료" -%}{%- assign fill = 100 -%}{%- assign mp_done = mp_done | plus: 1 -%}
-{%- elsif mp_current == 0 and notes > 0 -%}
-{%- assign st = "current" -%}{%- assign st_label = "진행 중" -%}{%- assign mp_current = i -%}
-{%- assign sched = site.data.module_schedule[key] -%}
-{%- if sched and sched.start and sched.end -%}
-{%- assign s0 = sched.start | date: "%s" | plus: 0 -%}{%- assign s1 = sched.end | date: "%s" | plus: 0 -%}
-{%- assign span = s1 | minus: s0 -%}{%- assign fill = mp_now | minus: s0 | times: 100 | divided_by: span -%}
-{%- if fill > 100 -%}{%- assign fill = 100 -%}{%- endif -%}{%- if fill < 0 -%}{%- assign fill = 0 -%}{%- endif -%}
-{%- else -%}{%- assign fill = -1 -%}{%- endif -%}
-{%- endif -%}
-<span class="mbar is-{{ st }}" title="모듈 {{ i }} · {{ site.data.modules[key] }} · {{ st_label }}"><span class="mbar__track">{%- if fill == -1 -%}<span class="mbar__fill mbar__fill--hatch"></span>{%- elsif fill > 0 -%}<span class="mbar__fill" style="width: {{ fill }}%;"></span>{%- endif -%}</span><span class="mbar__n">{{ i }}</span></span>
+{%- assign st = "upcoming" -%}
+{%- if has_proj > 0 -%}{%- assign st = "done" -%}{%- assign mp_done = mp_done | plus: 1 -%}
+{%- elsif mp_current == 0 and notes > 0 -%}{%- assign st = "current" -%}{%- assign mp_current = i -%}{%- endif -%}
+{%- assign mp_status = mp_status | push: st -%}
 {%- endfor -%}
-{%- endcapture -%}
 
 {% comment %}
 "N일차"는 첫 학습노트 날(2026-08-27)을 1일차로 두고, 주말 + 한국 공휴일(_data/holidays.yml)을 제외한 평일만 세서 계산.
@@ -75,112 +65,125 @@ home_side: true
 {% if remaining_days < 0 %}{% assign remaining_days = 0 %}{% endif %}
 {% assign span_sec = end_ts | minus: start_ts %}
 
-{%- comment -%} 이번 주 기록: 빌드 시점 기준 이번 주 월~금에 학습노트가 있으면 채운 점 {%- endcomment -%}
+{%- comment -%} 최근 4주 기록(월~금 × 4줄): 빌드 시점 기준. 학습노트가 있는 날은 채운 칸 = 그날 노트 링크. 맨 아래 줄이 이번 주 {%- endcomment -%}
 {%- assign today_u = site.time | date: "%u" | plus: 0 -%}
 {%- assign today_str = site.time | date: "%Y-%m-%d" -%}
 {%- assign back = today_u | minus: 1 | times: 86400 -%}
 {%- assign week_mon = today_ts | minus: back -%}
 {%- assign cloud_daily_all = site.categories.Cloud | where_exp: "p", "p.type != 'practice'" -%}
-{%- assign week_hits = 0 -%}
-{%- capture week_dots -%}
+{%- assign week_hits = 0 -%}{%- assign log_hits = 0 -%}
 {%- assign labels = "월,화,수,목,금" | split: "," -%}
+{%- capture log_rows -%}
+{%- for w in (0..3) -%}
+{%- assign wback = 3 | minus: w | times: 604800 -%}
+{%- assign wmon = week_mon | minus: wback -%}
+<div class="log__row"><span class="log__wk">{{ wmon | date: "%m.%d" }}</span>
 {%- for d in (1..5) -%}
 {%- assign off = d | minus: 1 | times: 86400 -%}
-{%- assign cell = week_mon | plus: off | date: "%Y-%m-%d" -%}
+{%- assign cell = wmon | plus: off | date: "%Y-%m-%d" -%}
 {%- assign hit = false -%}{%- assign hit_url = "" -%}
 {%- for p in cloud_daily_all -%}{%- assign pd = p.date | date: "%Y-%m-%d" -%}{%- if pd == cell and hit == false -%}{%- assign hit = true -%}{%- assign hit_url = p.url | relative_url -%}{%- endif -%}{%- endfor -%}
-{%- if hit -%}{%- assign week_hits = week_hits | plus: 1 -%}{%- endif -%}
+{%- if hit -%}{%- assign log_hits = log_hits | plus: 1 -%}{%- if w == 3 -%}{%- assign week_hits = week_hits | plus: 1 -%}{%- endif -%}{%- endif -%}
 {%- capture wdot_cls -%}wdot{% if hit %} is-on{% endif %}{% if cell == today_str %} is-today{% endif %}{% if site.data.holidays contains cell %} is-off{% endif %}{%- endcapture -%}
-{%- capture wdot_title -%}{{ cell }}{% if hit %} 기록함{% elsif site.data.holidays contains cell %} 휴일{% endif %}{%- endcapture -%}
-{%- if hit -%}<a class="{{ wdot_cls }}" href="{{ hit_url }}" title="{{ wdot_title }}" aria-label="{{ labels[forloop.index0] }} {{ cell }} 학습노트 보기">{{ labels[forloop.index0] }}</a>{%- else -%}<span class="{{ wdot_cls }}" title="{{ wdot_title }}">{{ labels[forloop.index0] }}</span>{%- endif -%}
+{%- capture wdot_title -%}{{ cell }} ({{ labels[forloop.index0] }}){% if hit %} 기록함{% elsif site.data.holidays contains cell %} 휴일{% endif %}{%- endcapture -%}
+{%- if hit -%}<a class="{{ wdot_cls }}" href="{{ hit_url }}" title="{{ wdot_title }}" aria-label="{{ cell }} {{ labels[forloop.index0] }} 학습노트 보기"></a>{%- else -%}<span class="{{ wdot_cls }}" title="{{ wdot_title }}"></span>{%- endif -%}
+{%- endfor -%}
+</div>
 {%- endfor -%}
 {%- endcapture -%}
-{%- comment -%} 보는 사람의 오늘 날짜로 JS가 이번 주 점을 다시 그리기 위한 데이터(글 날짜→주소, 휴일) {%- endcomment -%}
+{%- comment -%} 보는 사람의 오늘 날짜로 JS가 4주 격자를 다시 그리기 위한 데이터(글 날짜→주소, 휴일) {%- endcomment -%}
 {%- capture week_posts_json -%}[{%- for p in cloud_daily_all -%}["{{ p.date | date: '%Y-%m-%d' }}","{{ p.url | relative_url }}"]{% unless forloop.last %},{% endunless %}{%- endfor -%}]{%- endcapture -%}
 {%- capture week_off_json -%}[{%- for h in site.data.holidays -%}"{{ h }}"{% unless forloop.last %},{% endunless %}{%- endfor -%}]{%- endcapture -%}
 <h1 class="visually-hidden">김예린의 학습 노트</h1>
 
+{%- assign latest_note = cloud_daily_all | first -%}
 <section class="home-intro" aria-label="소개">
 <p class="term__cmd home-intro__cmd">cat ~/README.md</p>
 <p class="home-intro__lead">배우고, 직접 만들어보고, 해결한 과정을 기록합니다.</p>
 <p class="home-intro__sub">174일 클라우드 부트캠프를 하루 단위로 정리하는 개인 기술 블로그입니다.</p>
+<p class="home-intro__now"><span class="home-intro__mark" aria-hidden="true">●</span><span>{{ day_number }}일차</span>{%- if mp_current > 0 -%}{%- assign ck = mp_current | append: "" -%}<span>모듈 {{ mp_current }} {{ site.data.modules[ck] }}</span>{%- endif -%}{%- if latest_note -%}<a href="{{ latest_note.url | relative_url }}">최근 노트 · {{ latest_note.date | date: "%m.%d" }} {{ latest_note.title }} <span class="arr" aria-hidden="true">→</span></a>{%- endif -%}</p>
 <p class="home-intro__meta"><span class="home-intro__status">{{ site.data.now.status | default: "공부 기록 중" }}</span><span data-last-login>last login: --</span></p>
 </section>
 
-{% assign empty_array = "" | split: "," %}
-{% assign cloud_all = site.categories.Cloud | default: empty_array %}
-{% assign cloud_posts = cloud_all | where_exp: "p", "p.type != 'practice'" %}
-{% assign proj_posts = site.categories.Projects | default: empty_array %}
-{% assign db_items = site.data.database_links | default: empty_array %}
+{%- comment -%}
+  모듈 트랙: 시작~끝(174일)을 한 줄로, 모듈마다 날짜 길이만큼 칸을 나눈다. 칸 안은 지난 날짜만큼 채운다.
+  모듈 시작일 = module_schedule.yml의 start → 없으면 앞 모듈 end 다음 날 → 그것도 없으면 남은 기간을 남은 모듈 수로 나눈다.
+  ponytail: 앞 모듈의 일정이 비어 있고 뒤 모듈만 있으면 뒤 모듈 날짜를 무시한다. 일정은 /module 스킬이 앞에서부터 채운다.
+{%- endcomment -%}
+{%- assign tr_s = "" | split: "," -%}{%- assign tr_known_i = 0 -%}{%- assign tr_known = start_ts -%}{%- assign tr_prev_end = 0 -%}{%- assign tr_gap = false -%}
+{%- for i in (1..5) -%}
+{%- assign key = i | append: "" -%}{%- assign sc = site.data.module_schedule[key] -%}
+{%- assign s0 = -1 -%}
+{%- if sc and sc.start -%}{%- assign s0 = sc.start | date: "%s" | plus: 0 -%}
+{%- elsif i == 1 -%}{%- assign s0 = start_ts -%}
+{%- elsif tr_prev_end > 0 -%}{%- assign s0 = tr_prev_end | plus: 86400 -%}{%- endif -%}
+{%- if s0 >= 0 and tr_gap == false -%}{%- assign tr_known_i = i -%}{%- assign tr_known = s0 -%}{%- else -%}{%- assign tr_gap = true -%}{%- endif -%}
+{%- assign tr_prev_end = 0 -%}{%- if sc and sc.end -%}{%- assign tr_prev_end = sc.end | date: "%s" | plus: 0 -%}{%- endif -%}
+{%- assign tr_s = tr_s | push: s0 -%}
+{%- endfor -%}
+{%- assign tr_left = 6 | minus: tr_known_i -%}
+{%- assign tr_step = end_ts | minus: tr_known | divided_by: tr_left -%}
+{%- assign tr_starts = "" | split: "," -%}
+{%- for i in (1..5) -%}
+{%- if i <= tr_known_i -%}{%- assign v = tr_s[forloop.index0] -%}{%- else -%}{%- assign k = i | minus: tr_known_i -%}{%- assign v = k | times: tr_step | plus: tr_known -%}{%- endif -%}
+{%- assign tr_starts = tr_starts | push: v -%}
+{%- endfor -%}
+{%- assign tr_starts = tr_starts | push: end_ts -%}
+{%- capture tr_mods -%}
+{%- assign tr_detail_now = "" -%}
+{%- for i in (1..5) -%}
+{%- assign key = i | append: "" -%}{%- assign sc = site.data.module_schedule[key] -%}
+{%- assign a0 = tr_starts[forloop.index0] -%}{%- assign a1 = tr_starts[forloop.index] -%}
+{%- assign len = a1 | minus: a0 -%}{%- assign len_d = len | divided_by: 86400 -%}{%- if len_d < 1 -%}{%- assign len_d = 1 -%}{%- endif -%}
+{%- assign fill = today_ts | minus: a0 | times: 100 | divided_by: len -%}
+{%- if fill > 100 -%}{%- assign fill = 100 -%}{%- endif -%}{%- if fill < 0 -%}{%- assign fill = 0 -%}{%- endif -%}
+{%- assign st = mp_status[forloop.index0] -%}
+{%- assign notes = mp_daily | where_exp: "p", "p.module == i" | size -%}
+{%- if st == "done" -%}{%- assign st_label = "완료" -%}{%- elsif st == "current" -%}{%- assign st_label = "진행 중" -%}{%- else -%}{%- assign st_label = "예정" -%}{%- endif -%}
+{%- capture dates -%}{%- if sc and sc.start and sc.end -%}{{ sc.start | date: "%m.%d" }}–{{ sc.end | date: "%m.%d" }}{%- else -%}일정 미정{%- endif -%}{%- endcapture -%}
+{%- capture detail -%}M{{ i }} {{ site.data.modules[key] }} · {{ dates }} · 노트 {{ notes }}편 · {{ st_label }}{%- endcapture -%}
+{%- if st == "current" -%}{%- assign tr_detail_now = detail -%}{%- endif -%}
+<li class="track__mod is-{{ st }}" style="flex-grow: {{ len_d }};"><span class="track__seg"><span class="track__fill" style="width: {{ fill }}%;"></span></span><button type="button" class="track__key" data-detail="{{ detail | escape }}" aria-label="{{ detail | escape }}">M{{ i }}{% if st == "current" %}<span class="track__name"> {{ site.data.modules[key] }}</span>{% endif %}</button></li>
+{%- endfor -%}
+{%- endcapture -%}
+{%- if tr_detail_now == "" -%}{%- assign tr_detail_now = "모듈 칸을 가리키면 일정과 노트 수가 보입니다" -%}{%- endif -%}
 
-<section class="home-sec" aria-labelledby="h-browse">
-<div class="section-head"><h2 id="h-browse">둘러보기</h2><span class="section-head__aside">ls -l ~/</span></div>
-{% assign db_recent = db_items | reverse %}
-<div class="split" data-split>
-<ul class="split__nav" role="tablist" aria-label="폴더">
-<li role="presentation"><button type="button" class="split__item is-cloud is-on" id="tab-cloud" role="tab" aria-selected="true" aria-controls="pane-cloud" data-pane="cloud"><span class="split__idx" aria-hidden="true">01</span><span class="folder__name">~/cloud</span><span class="folder__count"><b>{{ cloud_posts.size }}</b> notes</span></button></li>
-<li role="presentation"><button type="button" class="split__item is-database" id="tab-database" role="tab" aria-selected="false" aria-controls="pane-database" tabindex="-1" data-pane="database"><span class="split__idx" aria-hidden="true">02</span><span class="folder__name">~/database</span><span class="folder__count"><b>{{ db_items.size }}</b> items</span></button></li>
-<li role="presentation"><button type="button" class="split__item is-projects" id="tab-projects" role="tab" aria-selected="false" aria-controls="pane-projects" tabindex="-1" data-pane="projects"><span class="split__idx" aria-hidden="true">03</span><span class="folder__name">~/projects</span><span class="folder__count"><b>{{ proj_posts.size }}</b> posts</span></button></li>
-</ul>
-<div class="split__panes">
-<section class="split__pane is-cloud is-on" id="pane-cloud" role="tabpanel" aria-labelledby="tab-cloud" data-pane="cloud">
-<p class="folder__desc">클라우드 학습과 실습 기록</p>
-<ul class="folder__list">{% for p in cloud_posts limit: 3 %}<li><a href="{{ p.url | relative_url }}"><span class="folder__date">{{ p.date | date: "%m.%d" }}</span><span class="folder__title">{{ p.title }}</span></a></li>{% endfor %}</ul>
-<a class="split__more" href="{{ '/cloud/' | relative_url }}">cd ~/cloud <span class="arr" aria-hidden="true">↗</span></a>
-</section>
-<section class="split__pane is-database" id="pane-database" role="tabpanel" aria-labelledby="tab-database" data-pane="database">
-<p class="folder__desc">문제 풀이와 학습 자료 모음</p>
-<ul class="folder__list">{% for d in db_recent limit: 3 %}<li><a href="{{ d.url | default: '/database/' | relative_url }}"{% if d.url %} target="_blank" rel="noopener"{% endif %}><span class="folder__date">{{ d.category | downcase | truncate: 6, "" }}</span><span class="folder__title">{{ d.title }}</span></a></li>{% endfor %}</ul>
-<a class="split__more" href="{{ '/database/' | relative_url }}">cd ~/database <span class="arr" aria-hidden="true">↗</span></a>
-</section>
-<section class="split__pane is-projects" id="pane-projects" role="tabpanel" aria-labelledby="tab-projects" data-pane="projects">
-<p class="folder__desc">실제 프로젝트 개발과 회고</p>
-<ul class="folder__list">{% for p in proj_posts limit: 3 %}<li><a href="{{ p.url | relative_url }}"><span class="folder__date">{{ p.date | date: "%m.%d" }}</span><span class="folder__title">{{ p.project_name | default: p.title }}</span></a></li>{% endfor %}</ul>
-<a class="split__more" href="{{ '/projects/' | relative_url }}">cd ~/projects <span class="arr" aria-hidden="true">↗</span></a>
-</section>
+<section class="home-sec" aria-labelledby="h-journey">
+<div class="section-head"><h2 id="h-journey">학습 여정</h2><span class="section-head__aside">2026.08.26 → 2027.02.16</span></div>
+<div class="journey">
+<div class="journey__track track" data-track>
+<p class="journey__label"><span>~/progress</span><b>{{ day_number }}일차 · {{ percent }}% · D-{{ remaining_days }}</b></p>
+<div class="track__wrap">
+<ol class="track__mods" aria-label="모듈 5개, {{ mp_done }}개 완료">{{ tr_mods }}</ol>
+<span class="track__now" style="left: {{ percent }}%;" aria-hidden="true"></span>
 </div>
-<div class="split__stage" aria-hidden="true">
-<svg class="split__art is-cloud is-on" data-pane="cloud" viewBox="0 0 240 96" aria-hidden="true" focusable="false"><g class="art-base"><rect class="draw" x="8" y="28" width="44" height="40" rx="2" pathLength="1"/><path class="draw" d="M14 40H46M14 52H46" pathLength="1"/><path class="draw" d="M52 48H112M127 44L186 22M127 52L186 74" pathLength="1"/><rect class="draw" x="186" y="6" width="46" height="32" rx="2" pathLength="1"/><rect class="draw" x="186" y="58" width="46" height="32" rx="2" pathLength="1"/></g><g class="art-cat"><circle class="draw" cx="120" cy="48" r="8" pathLength="1"/><circle class="draw" cx="44" cy="60" r="2" pathLength="1"/><circle class="draw" cx="224" cy="22" r="2" pathLength="1"/><circle class="draw" cx="224" cy="74" r="2" pathLength="1"/></g></svg>
-<svg class="split__art is-database" data-pane="database" viewBox="0 0 240 96" aria-hidden="true" focusable="false"><g class="art-base"><rect class="draw" x="8" y="8" width="70" height="80" rx="2" pathLength="1"/><path class="draw" d="M8 24H78M8 40H78M8 56H78M8 72H78" pathLength="1"/><rect class="draw" x="150" y="6" width="82" height="32" rx="2" pathLength="1"/><path class="draw" d="M150 18H232" pathLength="1"/><rect class="draw" x="150" y="58" width="82" height="32" rx="2" pathLength="1"/><path class="draw" d="M150 70H232" pathLength="1"/></g><g class="art-cat"><path class="draw" d="M78 32H110V22H150M110 32V74H150" pathLength="1"/><circle class="draw" cx="16" cy="32" r="2" pathLength="1"/><circle class="draw" cx="16" cy="48" r="2" pathLength="1"/></g></svg>
-<svg class="split__art is-projects" data-pane="projects" viewBox="0 0 240 96" aria-hidden="true" focusable="false"><g class="art-base"><path class="draw" d="M8 64H216" pathLength="1"/><circle class="draw" cx="24" cy="64" r="4" pathLength="1"/><circle class="draw" cx="96" cy="28" r="4" pathLength="1"/><circle class="draw" cx="124" cy="28" r="4" pathLength="1"/></g><g class="art-cat"><path class="draw" d="M40 64C60 64 60 28 80 28H140C160 28 160 64 176 64" pathLength="1"/><circle class="draw" cx="176" cy="64" r="6" pathLength="1"/><path class="draw" d="M216 56L230 64L216 72" pathLength="1"/></g></svg>
+<p class="track__detail" data-default="{{ tr_detail_now | escape }}">{{ tr_detail_now }}</p>
+</div>
+<div class="journey__log" data-log data-week-mon="{{ week_mon | date: '%Y-%m-%d' }}" data-week-posts='{{ week_posts_json }}' data-week-off='{{ week_off_json }}'>
+<p class="journey__label"><span>~/log</span><b>최근 4주</b></p>
+<div class="log" role="group" aria-label="최근 4주 학습 기록">
+<div class="log__row log__row--head" aria-hidden="true"><span class="log__wk"></span>{% for l in labels %}<span>{{ l }}</span>{% endfor %}</div>
+{{ log_rows }}
+</div>
+<p class="journey__count"><span>이번 주 <b data-log-week>{{ week_hits }}</b>/5</span><span>4주 <b data-log-total>{{ log_hits }}</b>/20</span><span>학습노트 <b>{{ cloud_daily_all.size }}</b>편</span></p>
 </div>
 </div>
-</section>
-
-<section class="home-sec" aria-labelledby="h-status">
-<div class="section-head"><h2 id="h-status">학습 진행 현황</h2><span class="section-head__aside">2026.08.26 → 2027.02.16</span></div>
-{%- comment -%} 진행률·모듈·이번 주를 한 줄 3칸으로. 칸 사이는 1px 선만. 1023px 이하 1열 {%- endcomment -%}
-<div class="status">
-<div class="status__cell">
-<p class="status__label">~/progress</p>
-<p class="status__line"><b>{{ day_number }}일차</b><span>{{ percent }}%</span><span>D-{{ remaining_days }}</span></p>
-<div class="pbar" role="img" aria-label="전체 {{ total_calendar_days }}일 중 {{ percent }}% 진행"><span class="pbar__fill" style="width: {{ percent }}%;"></span></div>
-</div>
-<div class="status__cell">
-<p class="status__label status__label--split"><span>~/modules</span><b>{{ mp_done }} / 6 완료</b></p>
-<a class="mbars" href="{{ '/projects/' | relative_url }}" aria-label="모듈 진척 6개 중 {{ mp_done }}개 완료, Projects로 이동">{{ mp_bars }}</a>
-{%- if mp_current > 0 -%}{%- assign ck = mp_current | append: "" -%}<p class="status__note">지금 모듈 {{ mp_current }} · {{ site.data.modules[ck] }}</p>{%- else -%}{%- assign nk = mp_done | plus: 1 | append: "" -%}{%- if mp_done < 6 -%}<p class="status__note">다음 모듈 {{ nk }} · {{ site.data.modules[nk] }}</p>{%- endif -%}{%- endif -%}
-</div>
-<div class="status__cell">
-<p class="status__label">~/this-week</p>
-<div class="week-strip" data-week-mon="{{ week_mon | date: '%Y-%m-%d' }}" data-week-posts='{{ week_posts_json }}' data-week-off='{{ week_off_json }}'><span class="week-strip__dots">{{ week_dots }}</span><span class="week-strip__count"><b>{{ week_hits }}</b>/5 days</span></div>
-<p class="status__note">goal · 하루도 빠짐없이 기록하고, 막혔던 부분은 반드시 다시 정리하기</p>
-</div>
-</div>
+<p class="journey__goal">goal · 하루도 빠짐없이 기록하고, 막혔던 부분은 반드시 다시 정리하기</p>
 </section>
 
 <section class="home-sec" aria-labelledby="h-recent">
-<div class="section-head"><h2 id="h-recent">최근 게시글</h2><span class="section-head__aside">최근 5편</span></div>
-{%- comment -%} 날짜 | 제목 + 요약 + 태그 | 카테고리. 박스 없이 구분선만 {%- endcomment -%}
-{% assign recent_posts = site.posts | slice: 0, 5 %}
+<div class="section-head"><h2 id="h-recent">최근 기록</h2><span class="section-head__aside">note · practice · project</span></div>
+{%- comment -%} 최근 3편: 날짜 | 종류(note·practice·project) + 제목 + 요약 한 줄 | 카테고리. 구분선과 여백만 {%- endcomment -%}
+{% assign recent_posts = site.posts | slice: 0, 3 %}
 {% if recent_posts.size > 0 %}
 <ul class="row-list row-list--recent">
 {% for post in recent_posts %}
 {% assign cat = post.categories | first %}
 {% assign cat_key = cat | downcase %}
+{% if post.type == "practice" %}{% assign kind = "practice" %}{% elsif cat == "Projects" %}{% assign kind = "project" %}{% else %}{% assign kind = "note" %}{% endif %}
 <li><a class="row is-{{ cat_key }}" href="{{ post.url | relative_url }}">
 <span class="row__date">{{ post.date | date: "%Y.%m.%d" }}</span>
-<span class="row__main"><span class="row__title">{{ post.title }}</span><span class="row__sub">{{ post.summary | default: post.excerpt | strip_html | strip_newlines | truncate: 100 }}</span>{% if post.tags.size > 0 %}<span class="row__tags">{% for t in post.tags limit: 4 %}<span>#{{ t }}</span>{% endfor %}</span>{% endif %}</span>
+<span class="row__main"><span class="row__kind">{{ kind }}</span><span class="row__title">{{ post.title }}</span><span class="row__sub">{{ post.summary | default: post.excerpt | strip_html | strip_newlines | truncate: 100 }}</span></span>
 <span class="row__aside"><span class="cat-label">{{ cat | default: "글" }}</span></span>
 </a></li>
 {% endfor %}
@@ -190,17 +193,44 @@ home_side: true
 {% endif %}
 </section>
 
-<section class="home-sec" aria-labelledby="h-gh">
-<div class="section-head"><h2 id="h-gh">GitHub 활동</h2><span class="section-head__aside"><a href="https://github.com/paaaraaaeaaa" target="_blank" rel="noopener">github.com/paaaraaaeaaa <span class="arr" aria-hidden="true">↗</span></a></span></div>
-{%- comment -%} 외부 이미지 두 개를 상자 없이 나란히, 사이는 1px 세로선. 1023px 이하 위아래 {%- endcomment -%}
-<div class="gh-row">
-<div class="gh-row__item gh-row__item--streak">
-<p class="status__label">~/streak</p>
-<img src="https://streak-stats.demolab.com?user=paaaraaaeaaa&hide_border=true&background=00000000&stroke=30363D&ring=10B981&fire=E3B341&currStreakNum=E6EDF3&sideNums=E6EDF3&currStreakLabel=10B981&sideLabels=B4BEC8&dates=8B949E" data-src-light="https://streak-stats.demolab.com?user=paaaraaaeaaa&hide_border=true&background=00000000&stroke=D8DEE4&ring=0F766E&fire=9A6700&currStreakNum=1F2328&sideNums=1F2328&currStreakLabel=0F766E&sideLabels=3D444D&dates=57606A" alt="GitHub 연속 기여 통계" loading="lazy" />
-</div>
-<div class="gh-row__item">
-<p class="status__label">~/contributions</p>
-<div class="gh-panel__chart"><img src="https://ghchart.rshah.org/0F766E/paaaraaaeaaa" alt="GitHub 기여 캘린더" loading="lazy" /></div>
+{% assign empty_array = "" | split: "," %}
+{% assign cloud_all = site.categories.Cloud | default: empty_array %}
+{% assign cloud_posts = cloud_all | where_exp: "p", "p.type != 'practice'" %}
+{% assign proj_posts = site.categories.Projects | default: empty_array %}
+{% assign db_items = site.data.database_links | default: empty_array %}
+{% assign db_problems = db_items | where: "category", "문제" %}
+
+<section class="home-sec" aria-labelledby="h-archive">
+<div class="section-head"><h2 id="h-archive">아카이브</h2><span class="section-head__aside">ls -l ~/</span></div>
+{%- comment -%}
+  스플릿: 왼쪽 폴더 탭, 오른쪽 패널 = 선 그림 → 설명 → 폴더 지도(모듈별 노트 · 섹션별 자료 · 모듈별 결과물) → cd 링크.
+  최근 글은 "최근 기록"이 맡으므로 여기서는 폴더의 구조를 보여준다. 탭은 페이지를 이동하지 않는다(JS [data-split])
+{%- endcomment -%}
+<div class="split" data-split>
+<ul class="split__nav" role="tablist" aria-label="폴더">
+<li role="presentation"><button type="button" class="split__item is-cloud is-on" id="tab-cloud" role="tab" aria-selected="true" aria-controls="pane-cloud" data-pane="cloud"><span class="split__idx" aria-hidden="true">01</span><span class="folder__name">~/cloud</span><span class="folder__count"><b>{{ cloud_posts.size }}</b> notes</span></button></li>
+<li role="presentation"><button type="button" class="split__item is-database" id="tab-database" role="tab" aria-selected="false" aria-controls="pane-database" tabindex="-1" data-pane="database"><span class="split__idx" aria-hidden="true">02</span><span class="folder__name">~/database</span><span class="folder__count"><b>{{ db_items.size }}</b> items</span></button></li>
+<li role="presentation"><button type="button" class="split__item is-projects" id="tab-projects" role="tab" aria-selected="false" aria-controls="pane-projects" tabindex="-1" data-pane="projects"><span class="split__idx" aria-hidden="true">03</span><span class="folder__name">~/projects</span><span class="folder__count"><b>{{ proj_posts.size }}</b> posts</span></button></li>
+</ul>
+<div class="split__panes">
+<section class="split__pane is-cloud is-on" id="pane-cloud" role="tabpanel" aria-labelledby="tab-cloud" data-pane="cloud">
+<svg class="split__art is-cloud is-on" data-pane="cloud" viewBox="0 0 240 96" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false"><g class="art-base"><rect class="draw" x="8" y="28" width="44" height="40" rx="2" pathLength="1"/><path class="draw" d="M14 40H46M14 52H46" pathLength="1"/><path class="draw" d="M52 48H112M127 44L186 22M127 52L186 74" pathLength="1"/><rect class="draw" x="186" y="6" width="46" height="32" rx="2" pathLength="1"/><rect class="draw" x="186" y="58" width="46" height="32" rx="2" pathLength="1"/></g><g class="art-cat"><circle class="draw" cx="120" cy="48" r="8" pathLength="1"/><circle class="draw" cx="44" cy="60" r="2" pathLength="1"/><circle class="draw" cx="224" cy="22" r="2" pathLength="1"/><circle class="draw" cx="224" cy="74" r="2" pathLength="1"/></g></svg>
+<p class="folder__desc">클라우드 학습과 실습 기록 · 모듈별 일차 노트</p>
+<ul class="folder__list">{% for i in (1..5) %}{% assign key = i | append: "" %}{% assign n = mp_daily | where_exp: "p", "p.module == i" | size %}<li{% if n == 0 %} class="is-empty"{% endif %}><a href="{{ '/cloud/' | relative_url }}"><span class="folder__date">M{{ i }}</span><span class="folder__title">{{ site.data.modules[key] }}</span><span class="folder__n">{{ n }}편</span></a></li>{% endfor %}</ul>
+<a class="split__more" href="{{ '/cloud/' | relative_url }}">cd ~/cloud <span class="arr" aria-hidden="true">↗</span></a>
+</section>
+<section class="split__pane is-database" id="pane-database" role="tabpanel" aria-labelledby="tab-database" data-pane="database">
+<svg class="split__art is-database" data-pane="database" viewBox="0 0 240 96" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false"><g class="art-base"><rect class="draw" x="8" y="8" width="70" height="80" rx="2" pathLength="1"/><path class="draw" d="M8 24H78M8 40H78M8 56H78M8 72H78" pathLength="1"/><rect class="draw" x="150" y="6" width="82" height="32" rx="2" pathLength="1"/><path class="draw" d="M150 18H232" pathLength="1"/><rect class="draw" x="150" y="58" width="82" height="32" rx="2" pathLength="1"/><path class="draw" d="M150 70H232" pathLength="1"/></g><g class="art-cat"><path class="draw" d="M78 32H110V22H150M110 32V74H150" pathLength="1"/><circle class="draw" cx="16" cy="32" r="2" pathLength="1"/><circle class="draw" cx="16" cy="48" r="2" pathLength="1"/></g></svg>
+<p class="folder__desc">문제 풀이와 학습 자료 모음</p>
+<ul class="folder__list">{% for def in site.data.database_sections %}{% if def.name == "문제" %}{% assign n = db_problems.size %}{% assign href = '/database/#problems' %}{% assign nm = "문제와 풀이" %}{% else %}{% assign n = db_items | where: "category", def.name | size %}{% capture href %}/database/#sec-{{ forloop.index }}{% endcapture %}{% assign nm = def.name %}{% endif %}{% if n > 0 %}<li><a href="{{ href | relative_url }}"><span class="folder__date">{{ forloop.index | prepend: "0" }}</span><span class="folder__title">{{ nm }}</span><span class="folder__n">{{ n }}개</span></a></li>{% endif %}{% endfor %}</ul>
+<a class="split__more" href="{{ '/database/' | relative_url }}">cd ~/database <span class="arr" aria-hidden="true">↗</span></a>
+</section>
+<section class="split__pane is-projects" id="pane-projects" role="tabpanel" aria-labelledby="tab-projects" data-pane="projects">
+<svg class="split__art is-projects" data-pane="projects" viewBox="0 0 240 96" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false"><g class="art-base"><path class="draw" d="M8 64H216" pathLength="1"/><circle class="draw" cx="24" cy="64" r="4" pathLength="1"/><circle class="draw" cx="96" cy="28" r="4" pathLength="1"/><circle class="draw" cx="124" cy="28" r="4" pathLength="1"/></g><g class="art-cat"><path class="draw" d="M40 64C60 64 60 28 80 28H140C160 28 160 64 176 64" pathLength="1"/><circle class="draw" cx="176" cy="64" r="6" pathLength="1"/><path class="draw" d="M216 56L230 64L216 72" pathLength="1"/></g></svg>
+<p class="folder__desc">실제 프로젝트 개발과 회고 · 모듈별 결과물</p>
+<ul class="folder__list">{% assign proj_results = mp_proj | sort: "module" %}{% for p in proj_results %}<li><a href="{{ p.url | relative_url }}"><span class="folder__date">M{{ p.module }}</span><span class="folder__title">{{ p.project_name | default: p.title }}</span><span class="folder__n">{{ p.date | date: "%m.%d" }}</span></a></li>{% endfor %}</ul>
+<a class="split__more" href="{{ '/projects/' | relative_url }}">cd ~/projects <span class="arr" aria-hidden="true">↗</span></a>
+</section>
 </div>
 </div>
 </section>

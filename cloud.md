@@ -7,7 +7,7 @@ classes: section-page
 
 {%- comment -%}
   Cloud = 모듈별 일차 학습노트 (type: daily).
-  - 모듈 이름: _data/modules.yml (1~6)
+  - 모듈 이름: _data/modules.yml (1~5)
   - 글 front matter의 module 값으로 모듈에 들어간다
   - 문제풀이(type: practice)는 Database 페이지에서 문제별로 모아 보여준다
   스타일: assets/css/site.css "11. Cloud"
@@ -25,12 +25,12 @@ classes: section-page
 <header class="page-intro is-cloud">
 <p class="term__cmd">cd ~/cloud</p>
 <h1 class="page-intro__title">모듈별 학습 로그</h1>
-<p class="page-intro__desc">부트캠프 6개 모듈을 하루 단위로 기록합니다. 모듈을 고르면 그 기간의 학습노트가 주 단위 달력으로 펼쳐집니다.</p>
-<p class="page-intro__stats"><span>학습노트 <b>{{ daily_posts.size }}</b>편</span><span>진행 모듈 <b>{{ current }}</b> / 6</span><span><a href="{{ '/database/' | relative_url }}#problems">문제풀이 {{ practice_posts.size }}편은 Database에서 보기</a></span></p>
+<p class="page-intro__desc">부트캠프 5개 모듈을 하루 단위로 기록합니다. 모듈을 고르면 그 기간의 학습노트가 주 단위 달력으로 펼쳐집니다.</p>
+<p class="page-intro__stats"><span>학습노트 <b>{{ daily_posts.size }}</b>편</span><span>진행 모듈 <b>{{ current }}</b> / 5</span><span><a href="{{ '/database/' | relative_url }}#problems">문제풀이 {{ practice_posts.size }}편은 Database에서 보기</a></span></p>
 </header>
 
 <div class="stages is-cloud" role="tablist" aria-label="모듈 선택">
-{%- for i in (1..6) -%}
+{%- for i in (1..5) -%}
 {%- assign key = i | append: "" -%}
 {%- assign mod_posts = daily_posts | where_exp: "p", "p.module == i" -%}
 {%- if i < current -%}{%- assign st = "done" -%}{%- assign st_label = "done" -%}
@@ -44,7 +44,7 @@ classes: section-page
 {%- endfor -%}
 </div>
 
-{%- for i in (1..6) -%}
+{%- for i in (1..5) -%}
 {%- assign key = i | append: "" -%}
 {%- assign mod_posts = daily_posts | where_exp: "p", "p.module == i" | sort: "date" -%}
 {%- assign mod_practice = practice_posts | where_exp: "p", "p.module == i" -%}

@@ -7,7 +7,7 @@ classes: section-page
 
 {%- comment -%}
   방명록. giscus 스레드(term: guestbook)를 넓게 보여준다.
-  상단 메뉴(_data/navigation.yml)의 Guestbook으로 들어온다. 홈에는 방명록이 없다.
+  홈 왼쪽 프로필의 방명록 링크(.profile-links, _includes/sidebar-custom.html)로 들어온다. 홈에는 방명록이 없다.
   댓글 목록의 안쪽 스크롤 제한이 없다(assets/css/giscus-board-*.css).
   오른쪽 칸(.board-side)은 방명록 안내 + 둘러보기. 1023px 이하에서는 방명록 아래로 내려간다.
   스타일: .page-intro .guestbook .guestbook--wide .board .board-side (DESIGN.md 4장 재사용)

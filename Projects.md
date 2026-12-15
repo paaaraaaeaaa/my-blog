@@ -6,7 +6,7 @@ classes: section-page
 ---
 
 {%- comment -%}
-  Projects = 모듈마다 하나씩 나오는 결과물(총 6개) + 결과물별 연동기 시리즈.
+  Projects = 모듈마다 하나씩 나오는 결과물(총 5개) + 결과물별 연동기 시리즈.
   - 결과물 글: categories [Projects], type 없음, module: N
     (선택) project_name, banner_emoji, live_url, repo_url, tags
     (live_url이 없으면 repo_url의 GitHub 버튼이 강조 버튼이 된다)
@@ -26,13 +26,13 @@ classes: section-page
 <p class="term__cmd">cd ~/projects</p>
 <h1 class="page-intro__title">모듈마다 하나씩, 여섯 개의 결과물</h1>
 <p class="page-intro__desc">각 모듈이 끝날 때 팀 프로젝트 결과물이 하나씩 나옵니다. 기획부터 배포 이후의 트러블슈팅까지, 잘 풀린 것만큼 막혔던 지점도 그대로 남깁니다.</p>
-<p class="page-intro__stats"><span>결과물 <b>{{ main_posts.size }}</b> / 6</span><span>연동기 <b>{{ series_posts.size }}</b>편</span></p>
+<p class="page-intro__stats"><span>결과물 <b>{{ main_posts.size }}</b> / 5</span><span>연동기 <b>{{ series_posts.size }}</b>편</span></p>
 </header>
 
 {%- comment -%} 완료·진행 중인 모듈은 타임라인에, 아직 시작 전인 모듈은 맨 아래 "다음 정거장" 한 줄로 모은다 {%- endcomment -%}
 {%- assign upcoming_count = 0 -%}
 <ol class="timeline">
-{%- for i in (1..6) -%}
+{%- for i in (1..5) -%}
 {%- assign key = i | append: "" -%}
 {%- assign project = main_posts | where_exp: "p", "p.module == i" | first -%}
 {%- assign mod_series = series_posts | where_exp: "p", "p.module == i" -%}
@@ -98,7 +98,7 @@ classes: section-page
 <span class="timeline__marker" aria-hidden="true"></span>
 <div class="timeline__head"><span class="timeline__name">다음 정거장</span><span class="timeline__status">{{ upcoming_count }} queued</span></div>
 <div class="next-stops">
-{%- for i in (1..6) -%}
+{%- for i in (1..5) -%}
 {%- assign key = i | append: "" -%}
 {%- assign project = main_posts | where_exp: "p", "p.module == i" | first -%}
 {%- unless project or i == current -%}

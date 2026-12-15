@@ -289,7 +289,7 @@ mermaid: true
 | `title` | 필수 | 글 제목. 콜론(`:`) 등 특수문자 포함 시 반드시 따옴표로 감싼다 |
 | `date` | 필수 | 파일명 날짜와 일치, `YYYY-MM-DD` 하이픈 표기 (기존 점 표기 글은 그대로 둬도 된다) |
 | `categories` | 필수 | `Cloud` 또는 `Projects` 하나. Database 페이지는 글이 아니라 `_data/database_links.yml`로 채운다 |
-| `module` | 필수 | 모듈 번호 1~6. 없으면 Cloud 달력·Projects 타임라인·모듈 진척에서 빠진다 |
+| `module` | 필수 | 모듈 번호 1~5. 없으면 Cloud 달력·Projects 타임라인·모듈 진척에서 빠진다 |
 | `excerpt` | 필수 | 한두 문장. 목록·달력 칸·검색 미리보기에 그대로 보인다 |
 | `type` | 권장 | 글의 분류 유형 (아래 설명 참고) |
 | `tags` | 권장 | 3~5개, 소문자 |

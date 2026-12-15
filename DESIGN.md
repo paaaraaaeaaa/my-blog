@@ -50,7 +50,7 @@
 | `--c-text-3` | `#8B949E` | 날짜, 캡션, 기호(`##`, `[ ]`) |
 | `--c-signal` | `#10B981` | **메인 포인트(에메랄드)**: `$`, 링크, 활성, 진행 막대, 포커스 |
 
-**카테고리 색** — 상단 탭 점, 섹션 머리, 카드 윗선(`.res-card`), 카테고리 표시(`.cat-label`), 홈 둘러보기(`.folder__name` 고른 폴더 이름, `cd ~/…` 링크, `.split__art` 선 그림 포인트, 고른 탭의 3px 막대 — 지금 고른 폴더를 알려준다)에만 쓴다. 모두 어느 섹션인지 알려주는 정보다.
+**카테고리 색** — 상단 탭 점, 섹션 머리, 카드 윗선(`.res-card`), 카테고리 표시(`.cat-label`), 홈 아카이브(`.folder__name` 고른 폴더 이름, `cd ~/…` 링크, `.split__art` 선 그림 포인트, 고른 탭의 3px 막대 — 지금 고른 폴더를 알려준다)에만 쓴다. 모두 어느 섹션인지 알려주는 정보다.
 
 | 토큰 | 값 | 카테고리 |
 |---|---|---|
@@ -85,11 +85,10 @@
 라이트 값은 흰 배경에서 **글자로 읽히도록(대비 4.5:1 이상)** 한 단계 진하다. 새 색 토큰은 반드시 두 블록에 모두 넣는다.
 
 테마를 바꾸면 함께 바뀌는 것(`_includes/footer/custom.html`):
-- `data-src-light` 속성이 있는 이미지(GitHub Streak, 기술 스택 아이콘)는 라이트용 주소로 교체
+- `data-src-light` 속성이 있는 이미지(기술 스택 아이콘)는 라이트용 주소로 교체
 - 댓글(utterances)은 `github-light` / `github-dark`로 전환
 - 방명록(giscus)은 `giscus-light.css` / `giscus-dark.css`(`/guestbook/`은 `giscus-board-*.css`)로 전환
 - Mermaid 다이어그램은 새 토큰 색으로 다시 그림
-- 기여 캘린더(ghchart)는 다크에서만 색 반전 필터
 - 전환은 누른 자리에서 퍼지는 원형 와이프(2.4). View Transitions 미지원 브라우저에서만 0.3초 색 전환(`.theme-anim`)을 폴백으로 쓰고, 모션 줄임 환경은 즉시 바뀐다
 
 ### 2.2 글꼴
@@ -140,8 +139,9 @@
 | 종류 | 어디에 | 동작 |
 |---|---|---|
 | 스크롤 등장 | 섹션 페이지의 카드·달력 칸·스테이지·타임라인·통계 타일(홈·게시글 본문에는 없음) | 14px 아래에서 올라오며 나타남. 화면에 들어올 때 한 번만. 태그(`/tags/`)·용어집(`/glossary/`) 목록은 등장 효과가 없다. 형제끼리 시차 |
-| 패널 교체 | 홈 둘러보기(`[data-split]`) | 왼쪽 폴더 탭을 누르거나 마우스를 올리거나 방향키로 고르면 오른쪽 패널이 바뀜: 나가는 패널은 흐려지고, 들어오는 패널은 80ms 뒤 아래 12px에서 올라오며 나타남(`opacity` + `translateY`). 고른 탭의 왼쪽 3px 막대가 `scaleY` 0→1, 면 색은 0.35초 전환 |
-| 선 그림 | 홈 둘러보기 아래 `.split__stage` > `.split__art` | 탭을 바꿀 때마다 큰 그림이 바뀌며 선이 0.9초 동안 그려지듯 나타남(`pathLength=1` + `stroke-dashoffset` 1→0, 0.12초 뒤 시작). 나갈 때는 바로 지움. 모션 줄임·JS 꺼짐에서는 처음부터 다 그려져 있다 |
+| 패널 교체 | 홈 아카이브(`[data-split]`) | 왼쪽 폴더 탭을 누르거나 마우스를 올리거나 방향키로 고르면 오른쪽 패널이 바뀜: 나가는 패널은 흐려지고, 들어오는 패널은 80ms 뒤 아래 12px에서 올라오며 나타남(`opacity` + `translateY`). 고른 탭의 왼쪽 3px 막대가 `scaleY` 0→1, 면 색은 0.35초 전환 |
+| 선 그림 | 홈 아카이브 패널 맨 위 `.split__art` | 탭을 바꿀 때마다 그 폴더 그림의 선이 0.9초 동안 그려지듯 나타남(`pathLength=1` + `stroke-dashoffset` 1→0, 0.12초 뒤 시작). 나갈 때는 바로 지움. 모션 줄임·JS 꺼짐에서는 처음부터 다 그려져 있다 |
+| 모듈 설명 | 홈 학습 여정 모듈 트랙(`[data-track]`) | 모듈 칸(`.track__key`)에 마우스·포커스가 가거나 누르면 아래 한 줄(`.track__detail`)이 `M3 예약 CRM · 11.16–12.10 · 노트 8편 · 완료`로 바뀐다. 글자만 바뀌고 움직이지 않는다. 벗어나면 지금 모듈로 돌아온다 |
 | 읽기 진행선 | 게시글(날짜 있는 글) 맨 위 2px | 스크롤에 맞춰 `--c-signal` 선이 늘어남 |
 | hover | `.row` | 제목 앞에 `>`가 나오고 제목이 .5em 밀림 |
 | hover | 카드(`.problem` `.proj-card` `.day` 등) | 뜨거나 커지지 않고 테두리·면 색만 바뀐다 |
@@ -182,11 +182,11 @@
 
 - 사이트 최대 폭 `--site-max-width`(1320px). 넓은 모니터에서 줄 길이가 끝없이 늘어나지 않게 한다.
 - 모든 글자는 **왼쪽 정렬**. 가운데 정렬은 빈 상태 안내문(`.empty-note`)뿐.
-- 1023px 이하에서는 1열. 홈 `.status`·`.gh-row`·`.split`도 1023px 이하에서 1열.
+- 1023px 이하에서는 1열. 홈 `.journey`·`.split`도 1023px 이하에서 1열.
 
 ### 3.1 정보 구조: "모듈"이 모든 것을 잇는다
 
-부트캠프는 6개 모듈(`_data/modules.yml`)로 나뉘고, 세 섹션은 모두 **모듈 번호(`module:`)**로 연결된다.
+부트캠프는 5개 모듈(`_data/modules.yml`)로 나뉘고, 세 섹션은 모두 **모듈 번호(`module:`)**로 연결된다.
 
 ```
 모듈 N ──┬── Cloud     일차 학습노트 (type: daily)      → 주 단위 달력
@@ -196,13 +196,13 @@
 
 | 페이지 | 구조 (위에서 아래로) |
 |---|---|
-| 홈 `index.md` | 오른쪽 패널이 없다. 제목(`h1`)은 화면에 보이지 않게 둔다(`.visually-hidden`). 위에서 아래로: **소개**(`.home-intro`: `$ cat ~/README.md` + 한 문장 "배우고, 직접 만들어보고, 해결한 과정을 기록합니다." + 보조 설명 + 상태·`last login` 줄) → **둘러보기**(`.split` 스플릿: 왼쪽 폴더 탭 `~/cloud` `~/database` `~/projects` + 개수, 오른쪽 고른 폴더의 설명 · 최근 3개 · `cd ~/…` 링크, 그 아래 가로 전체에 고른 폴더의 선 그림. 탭은 페이지를 이동하지 않는다. 1023px 이하는 탭이 위에 가로로) → **학습 진행 현황**(`.status` 3칸: 일차·%·D-day 한 줄 + 진행 막대 / 모듈 진척 막대 + 지금·다음 모듈 / 이번 주 기록 점 + goal. 칸 사이 1px 선, 1023px 이하 1열) → **최근 게시글 5편**(`.row-list--recent`: 날짜 · 제목 + 요약 한 줄 + `#태그` · 카테고리) → **GitHub 활동**(`.gh-row`: streak 1 : contributions 2, 상자 없이 사이 1px 세로선, 1023px 이하 위아래). 섹션 사이는 모두 `--s-8`(1023px 이하 `--s-7`), 머리는 `.section-head`(`## 제목` + 오른쪽 보조 글). 방문자 뱃지·방명록은 홈에 없다. 왼쪽 프로필은 화면을 따라다니되 안쪽 스크롤이 없다(패널이 화면보다 크면 JS가 `top`을 음수로 줘서 페이지를 내리는 동안 아래끝까지 보인다 — `footer/custom.html` "홈 왼쪽 프로필"). 프로필 아래에 **자주 쓴 태그**(최대 3줄, 누르면 `/tags/#태그`), **기술 스택** 아이콘(글 수 많은 순 최대 5개), **개념 용어집**(최근 글의 용어 최대 2줄 + 모두 보기) 바로가기 — `_includes/home-tags.html`. 세 덩어리는 처음엔 접혀 있고 제목줄 `[+]`로 펼친다. 1023px 이하는 1열이고, 이때 프로필 소개만 맨 위에 남고 태그·기술 스택·용어집은 본문 맨 뒤로 간다 |
-| Cloud `cloud.md` | 섹션 머리 → **모듈 스테이지 6칸**(클릭 시 전환) → 모듈 제목 + **통계 타일 4개**(기간·학습노트는 중립, 문제풀이는 핑크·결과물은 라임 링크 타일) → (그 모듈에 `_data/lecture_sources.yml` 항목이 있으면) **원본 코드 목록** → **주 단위 달력** |
+| 홈 `index.md` | 오른쪽 패널이 없다. 제목(`h1`)은 화면에 보이지 않게 둔다(`.visually-hidden`). **"지금 → 최근 → 전체"** 순서로 읽힌다. **소개**(`.home-intro`: `$ cat ~/README.md` + 한 문장 + 보조 설명 + 지금 한 줄 `● N일차 · 모듈 N 이름 · 최근 노트 →`(가장 최근 학습노트 링크) + 상태·`last login` 줄) → **학습 여정**(`.journey` 2칸: 왼쪽 모듈 트랙 `.track`(174일을 모듈 날짜 길이만큼 나눈 한 줄 + 오늘 눈금 + `N일차 · %  · D-N` + 모듈 설명 줄) / 오른쪽 최근 4주 기록 `.log`(월~금 × 4줄, 쓴 날 = 그날 노트 링크) + 이번 주·4주·전체 노트 수, 아래 goal. 1023px 이하 위아래) → **최근 기록 3편**(`.row-list--recent`: 날짜 · 종류 `note`/`practice`/`project` + 제목 + 요약 한 줄 · 카테고리) → **아카이브**(`.split`: 왼쪽 폴더 탭 + 개수, 오른쪽 고른 폴더의 선 그림 → 설명 → 폴더 지도(Cloud 모듈별 노트 수 · Database 섹션별 개수(`/database/#problems`, `#sec-N`) · Projects 모듈별 결과물) → `cd ~/…` 링크. 최근 글을 되풀이하지 않는다. 탭은 페이지를 이동하지 않는다. 1023px 이하는 탭이 위에 가로로). 섹션 사이는 모두 `--s-8`(1023px 이하 `--s-7`), 머리는 `.section-head`. GitHub 잔디는 포트폴리오로 옮겨 홈에 없다(방문자 뱃지·방명록 섹션도 없음). 왼쪽 프로필: 이름·소개 → GitHub·이메일 → `./portfolio ↗`(`.btn-line`) → `방명록 남기기 →`(작은 글자) — `_includes/sidebar-custom.html` `.profile-links`. 프로필은 화면을 따라다니되 안쪽 스크롤이 없다(패널이 화면보다 크면 JS가 `top`을 음수로 줘서 페이지를 내리는 동안 아래끝까지 보인다 — `footer/custom.html` "홈 왼쪽 프로필"). 그 아래 **자주 쓴 태그**(최대 3줄, 누르면 `/tags/#태그`), **기술 스택** 아이콘(글 수 많은 순 최대 5개), **개념 용어집**(최근 글의 용어 최대 2줄 + 모두 보기) — `_includes/home-tags.html`. 세 덩어리는 처음엔 접혀 있고 제목줄 `[+]`로 펼친다. 1023px 이하는 1열이고, 이때 프로필 소개만 맨 위에 남고 태그·기술 스택·용어집은 본문 맨 뒤로 간다 |
+| Cloud `cloud.md` | 섹션 머리 → **모듈 스테이지 5칸**(클릭 시 전환) → 모듈 제목 + **통계 타일 4개**(기간·학습노트는 중립, 문제풀이는 핑크·결과물은 라임 링크 타일) → (그 모듈에 `_data/lecture_sources.yml` 항목이 있으면) **원본 코드 목록** → **주 단위 달력** |
 | Database `Database.md` | 섹션 머리 → **섹션 칩**(아티팩트 · 문제와 풀이 · 게임 순서, 항상 하나만 선택. 처음엔 아티팩트가 열리고 전체 보기·초기화 버튼은 없다. 같은 칩을 다시 눌러도 그대로이고, `/database/#problems`처럼 주소로 바로 열 수 있다) → 고른 섹션 하나. **문제와 풀이**는 **모듈 칩**(M1·M2 … 모듈이 생기면 저절로 늘어남. 하나만 선택, 같은 칩을 다시 누르면 해제) → 모듈별 `.group` 묶음 안에 문제 카드 + Lv 단계(`/database/#problems-m2`처럼 주소로 그 모듈만 열기). **아티팩트**도 모듈 칩(M1·M2 …) + 걸러 보기 입력줄 → 모듈 묶음 없이 접는 **시리즈 묶음 + 행 목록**(모듈은 시리즈 머리의 `M2` 글자). **게임** 등 `series`가 없는 자료는 카드 격자. 섹션 순서·톤·설명은 `_data/database_sections.yml`(이름이 `문제`인 항목이 문제와 풀이 자리), 거기 없는 분류는 기본 모양으로 맨 뒤 |
 | Projects `Projects.md` | 섹션 머리 → **모듈 타임라인**. 완료 = 2열 카드(왼쪽 결과물 요약, 오른쪽 연동기 상세), 진행 중 = 안내, 시작 전 모듈은 맨 아래 **다음 정거장** 한 줄로 |
 | 태그 `tags.md` (`/tags/`) | 머리 → 태그 글자 목록(2편 이상, 많이 쓴 순) + 1편짜리 접기 → 고른 태그(기본 가장 많이 쓴 태그) 하나의 `.group` + 얇은 `.row-list`. 상단 탭에는 없고 글 머리·홈의 태그 칩으로 들어온다 |
 | 용어집 `glossary.md` (`/glossary/`) | 머리 → 걸러 보기 입력줄 → 모듈별 `.group` + `.row-list`. 상단 탭에는 없고 홈 왼쪽 프로필 아래의 "개념 용어집 · 모두 보기" 링크로 들어온다. 글의 개념 카드(`- **용어**` + 하위 목록)를 빌드 때 자동 수집: 첫 하위 항목이 설명, 행을 누르면 그 글로 이동 |
-| 방명록 `guestbook.md` (`/guestbook/`) | 머리(`.page-intro`) → 2열(`.board`): 넓은 방명록(`.guestbook--wide`, 같은 giscus 스레드) + 오른쪽 안내·둘러보기(`.board-side`). 상단 메뉴 `./guestbook`(`_data/navigation.yml`)으로 들어온다 |
+| 방명록 `guestbook.md` (`/guestbook/`) | 머리(`.page-intro`) → 2열(`.board`): 넓은 방명록(`.guestbook--wide`, 같은 giscus 스레드) + 오른쪽 안내·둘러보기(`.board-side`). 홈 왼쪽 프로필의 `방명록 남기기 →`(`.profile-links`)로 들어온다 |
 | 게시글 | 제목 → (선택) `#` 부제목 → 본문 → 이전/다음 → **관련 글**(같은 태그 최대 3편, 자동) → 댓글. 제목·본문은 `--measure` 폭. 우측 목차(`##`부터)는 상자 없이 왼쪽 1px 선 하나, 이전/다음은 상자 없이 위쪽 1px 선 |
 
 섹션 페이지(Cloud/Database/Projects)는 사이드바가 없으므로 본문이 사이트 폭 전체를 쓴다.
@@ -234,7 +234,7 @@
 | `.section-head` (+ `__aside`) | `## 제목` + 오른쪽 보조 정보(명령어·주석) |
 | `.row-list` > `li` > `a.row` | **기본 목록.** `.row__date` `.row__main`(`.row__title` `.row__sub`) `.row__aside` |
 | `.row--numbered` + `.row__num` | 순서가 있는 시리즈(1편, 2편…)에만 |
-| `.group` (+ `__head` `__key` `__title` `__count`) | 모듈/주제/분류 묶음 머리. Database 문제와 풀이에서도 모듈 묶음에 쓴다(`data-mod`, 모듈 번호 1~6과 "모듈 없음"만 그려진다) |
+| `.group` (+ `__head` `__key` `__title` `__count`) | 모듈/주제/분류 묶음 머리. Database 문제와 풀이에서도 모듈 묶음에 쓴다(`data-mod`, 모듈 번호 1~5와 "모듈 없음"만 그려진다) |
 | `.tabs` > `.tab.is-active` (+ `.tab__count`), `.tab-panel` | 탭 전환 |
 | `.panel` | 선으로 구분된 어두운 면 |
 | `.chip-list` > `.chip` | 태그, 키워드 (색 없음) |
@@ -246,7 +246,7 @@
 | `.steps` > `.step` (+ `__lv` `__title`) | 풀이 단계 목록 |
 | `.module-stats` > `.stat` / `.stat--link` / `.stat--muted` | 모듈 통계 타일. 링크 타일은 `is-섹션`색 |
 | `.jump-nav` > `.jump[data-filter]` | Database 섹션 칩. 항상 하나가 `.is-active`이고(전체 보기 없음), 누르면 그 섹션(`[data-sec]`)만 보인다. `.jump-nav--sub` > `.jump[data-mod]`는 문제와 풀이 안의 모듈 칩(`M1`·`M2`, 하나만 선택, 같은 칩을 다시 누르면 해제, 숫자는 그 모듈의 문제 카드 수), `.jump[data-smod-chip]`는 아티팩트 안의 모듈 칩(같은 동작, 숫자는 자료 수). Cloud 모듈 통계 타일의 문제풀이 링크는 `#problems-m모듈번호`로 연결한다 |
-| `.mbars` > `.mbar.is-done/.is-current/.is-upcoming` | 모듈 진척 막대(홈 학습 진행 현황 `.status` 둘째 칸, 링크 → `/projects/`). 진행 중 막대는 `_data/module_schedule.yml` 날짜 비율, 없으면 빗금 |
+| `.track` (+ `__wrap` `__mods` `__mod.is-done/.is-current/.is-upcoming` `__seg` `__fill` `__key` `__name` `__now` `__detail`) + `[data-track]` | 홈 모듈 트랙. 모듈 칸 너비 = 그 모듈의 날짜 길이(`flex-grow`, 시작일은 `_data/module_schedule.yml` → 앞 모듈 end 다음 날 → 남은 기간을 남은 모듈 수로 나눔), 칸 안 채움 = 지난 날짜 비율. 예정 모듈은 점선. 칸 이름 `__key`는 `<button>`이라 설명 줄을 바꾼다(2.4 "모듈 설명"). 640px 이하는 M번호만 |
 | `.src-links` · `.row.code-popup-trigger` | Cloud 모듈 패널의 "원본 코드" 목록(머리는 `.section-head`: `## 원본 코드` + 오른쪽 안내). `.row-list--compact`를 재사용하고, 행 전체가 코드 팝업을 여는 버튼이다(`code-popup.html`을 `trigger=false`로 불러 데이터만 내보내고, 버튼은 `class="row code-popup-trigger" data-dir="lecture/<폴더>"`로 직접 만든다). 새 컴포넌트를 만들지 않고 `.row`의 버튼 변형만 `site.css` "11. Cloud"에 둔다. 왼쪽 폴더 이름(`01_Git` 등, 11.5rem 칸, 640px 이하에서는 윗줄에 폴더 이름·수업 기간, 아랫줄에 제목) · 제목 · 오른쪽 `수업 기간 · N개 ▸`(예: `10.26 – 10.27 · 49개`). 설명은 행 위에 올리면 `title` 툴팁으로만 보인다. 수업 기간은 `scripts/sync-lecture.ps1`이 `_data/lecture_dates.yml`에 만든다(복사한 파일 수정일의 최소~최대, 손으로 고치지 않는다) |
 | `.res-section` (+ `__head` `__title` `__desc` `__count`) | Database 자료 섹션 머리. `is-색이름`으로 톤 지정. 첫 섹션(`--first`)을 뺀 섹션은 위에 `--c-line` 구분선이 있어 섹션끼리 갈라 보인다(JS가 켜져 있으면 항상 한 섹션만 보여서 선은 쓰이지 않고, JS가 없어 섹션이 모두 펼쳐질 때 서로를 가르는 용도다). 다른 카테고리 탭의 색(Cloud 시안·Projects 앰버)은 톤으로 쓰지 않는다. 아티팩트는 `database` 톤 |
 | `.res-grid` > `.res-card` | 자료 카드: 파비콘 + 도메인, 제목(카드 전체 클릭), 설명, 첨부파일 버튼. `series`가 없는 자료 섹션(게임 등)에서 쓴다 |
@@ -255,7 +255,7 @@
 | `.proj-card--split` > `.proj-card__main` + `.proj-card__side` | 결과물 2열 카드 |
 | `.chapter-list` > `.chapter` | 연동기 챕터 (번호 원 + 세로선) |
 | `.next-stops` > `.next-stop` | 시작 전 모듈 모음 |
-| `.week-strip` > `.wdot` | 홈 이번 주 기록 점(월~금). 글을 쓴 요일(`.is-on`)은 `<a class="wdot">`로 그날 학습노트에 연결되고(같은 날 글이 여럿이면 첫 글), 안 쓴 요일은 `<span>`. 링크는 키보드 포커스 링 있음. 640px 이하에서는 터치하기 쉽게 점이 2.5rem으로 커진다. 점은 빌드 때 그려 두지만, 보는 사람의 오늘이 속한 주가 다르면 `footer/custom.html`의 "this week" 스크립트가 `.week-strip[data-week-posts]`(글 날짜→주소)·`[data-week-off]`(휴일)로 월~금을 다시 그린다 |
+| `.journey` (+ `__track` `__log` `__label` `__count` `__goal`) · `.log` > `.log__row` (+ `--head`, `.log__wk`) > `.wdot` | 홈 학습 여정. 상자 없이 위아래·사이 1px 선. `.log`는 최근 4주(줄 = 월요일 날짜) × 월~금 칸. 쓴 날(`.is-on`)은 `<a class="wdot">`로 그날 학습노트에 연결(같은 날 글이 여럿이면 첫 글), 오늘은 `.is-today` 바깥 1px 선(outline), 휴일은 `.is-off` 점선·면 없음. 칸은 1.5rem, 640px 이하 2.25rem(터치). 빌드 때 그려 두지만 보는 사람의 주가 다르면 JS가 `[data-log][data-week-*]` 데이터로 4주를 다시 그린다 |
 | `.chip--btn[data-search]` | 누르면 검색창이 열리며 그 단어로 검색 |
 | `.sr-*` | 검색 결과 (탭, 그룹, 항목) |
 | `.theme-toggle` | 상단바 라이트/다크 전환 버튼 (`_includes/masthead.html`) |
@@ -268,12 +268,10 @@
 | `.term` (+ `__bar` `__path` `__now` `__body` `__cmd` `__cursor`) | 터미널 창. `/guestbook/`과 404에서 사용. `__now`(제목줄 오른쪽 상태 문구)는 글자를 보조색(`--c-text-2`)으로 쓰고 앞의 `●` 점만 `--c-signal`로 칠한다(점 하나로 상태를 알리고 글자는 차분하게 두려고). `.term__cmd`는 앞에 `$ `가 자동으로 붙는다 |
 | `.pbar` (+ `__fill`) | 4px 얇은 진행 막대. 움직이지 않는다 |
 | `.arr` | `↗` 링크 화살표. 링크 hover·포커스 때 오른쪽 위로 2px |
-| `.split` (+ `__nav` `__item` `__idx` `__panes` `__pane` `__stage` `__art` `__more`) + `[data-split]` | 홈 둘러보기 스플릿 탭. 왼쪽 `__nav`는 `role="tablist"`, 폴더 이름 `__item`은 `<button role="tab">`(`aria-selected`, 고른 탭만 `tabindex=0`)이라 누르거나 마우스를 올리거나 ↑↓←→·Home·End 키로 패널만 바꾸고 **페이지는 이동하지 않는다** — 이동은 패널 아래 `__more`(`cd ~/cloud ↗`). 탭 한 줄은 `01` 번호(`__idx`) · 폴더 이름(`--fs-md`) · 개수, 고른 탭은 왼쪽 3px `--cat` 막대(`::before`, `scaleY`) + `--c-surface` 면. 패널(`role="tabpanel"`)은 한 칸에 겹쳐 두고 `.is-on`만 보인다. 스플릿 아래 `__stage`는 상자 없는 가로 전체 그림 자리(높이 9rem, 좁은 화면 8rem)로, 세 `__art`를 겹쳐 두고 고른 폴더 것만 보인다. 상자 없이 왼쪽 목록 오른편 선 하나로만 나눈다. 1023px 이하는 탭이 위에 가로로 놓이고(번호·막대 대신 고른 탭 밑줄 2px `--cat`) 패널은 하나만. 폴더 이름 좁은 화면 `--fs-sm`, 목록 글자 `--fs-base`. `__art`는 폴더마다 선 그림 SVG(viewBox 240×96을 키워 그리므로 `stroke-width` 1, 좁은 화면 1.1 — 화면에서 약 1.5px)(cloud: 서버·연결선, database: 테이블 스키마, projects: 브랜치 병합·배포): 바탕 `.art-base`는 `--c-text-3`(라이트에서 `--c-line-strong`은 너무 옅다), 포인트 `.art-cat`은 `--cat`, 원 안은 `--c-bg`. 장식이라 `aria-hidden`. 폴더 글자는 `.folder__name` `__count` `__desc` `__list` `__date` `__title`, `.is-cloud` 등으로 `--cat` |
-| `.home-intro` (+ `__cmd` `__lead` `__sub` `__meta` `__status`) | 홈 맨 위 소개. 상자 없이 명령 한 줄(`.term__cmd` 재사용, `$ ` 자동) + `--fs-xl` 한 문장 + 보조 설명 + 고정폭 상태 줄 |
+| `.split` (+ `__nav` `__item` `__idx` `__panes` `__pane` `__art` `__more`) + `[data-split]` | 홈 아카이브 스플릿 탭. 왼쪽 `__nav`는 `role="tablist"`, 폴더 이름 `__item`은 `<button role="tab">`(`aria-selected`, 고른 탭만 `tabindex=0`)이라 누르거나 마우스를 올리거나 ↑↓←→·Home·End 키로 패널만 바꾸고 **페이지는 이동하지 않는다** — 이동은 패널 아래 `__more`(`cd ~/cloud ↗`). 탭 한 줄은 `01` 번호(`__idx`) · 폴더 이름(`--fs-md`) · 개수, 고른 탭은 왼쪽 3px `--cat` 막대(`::before`, `scaleY`) + `--c-surface` 면. 패널(`role="tabpanel"`)은 한 칸에 겹쳐 두고 `.is-on`만 보인다. 패널 안 순서는 선 그림 `__art`(높이 6.5rem, 1023px 이하 5.5rem, `preserveAspectRatio="xMinYMid meet"`) → 설명 → 폴더 지도(`.folder__list`) → `__more`. 1023px 이하는 탭이 위에 가로로, 고른 탭은 2px `--cat` 밑줄 |
+| `.home-intro` (+ `__cmd` `__lead` `__sub` `__now` `__mark` `__meta` `__status`) | 홈 맨 위 소개. 상자 없이 명령 한 줄(`.term__cmd` 재사용, `$ ` 자동) + `--fs-xl` 한 문장 + 보조 설명 + 지금 한 줄(고정폭, 최근 노트 링크) + 상태 줄 |
 | `.home-sec` | 홈 섹션 묶음. 위 여백 `--s-8`(1023px 이하 `--s-7`), 안의 `.section-head` 아래 `--s-5` |
-| `.status` > `.status__cell` (+ `.status__label` `--split`, `.status__line`, `.status__note`) | 홈 학습 진행 현황 3칸. 위아래와 칸 사이 1px `--c-line`만, 면·테두리 상자 없음. 숫자는 `--fs-md`까지만 키운다 |
-| `.row__tags` | `.row` 안 `#태그` 줄(고정폭, `--fs-xs`, `--c-text-3`). 홈 최근 게시글 |
-| `.gh-row` > `.gh-row__item` (+ `--streak`) | 홈 GitHub 활동. 외부 이미지 두 개를 1 : 2로 나란히, 사이 1px 세로선. 기여 캘린더 틀은 `.gh-panel__chart`(다크에서만 색 반전 필터). 1023px 이하 위아래(가로선) |
+| `.row__kind` · `.folder__n` · `.profile-links` (+ `__main` `__sub`) | `.row` 제목 위 종류 글자(`note`·`practice`·`project`, 고정폭 `--c-text-3`) · 폴더 지도 행 오른쪽 개수 · 프로필 바로가기(Portfolio `.btn-line` > 방명록 작은 글자 링크) |
 | `.will-reveal` / `.is-in` | 스크롤 등장. JS가 붙이는 클래스라 직접 쓰지 않는다. `--i`로 시차 |
 | `.swap-in` | 탭·필터로 새로 보이는 영역의 등장. `window.swapIn(el)`이 붙였다 뗀다 |
 | `html.is-booting` / `.is-leaving` | 세션 첫 페이지 부팅 화면(의사 요소). `head/custom.html`이 붙이고 떼므로 직접 쓰지 않는다 |
@@ -342,11 +340,9 @@
 | 위젯 | 파일 | 색 파라미터 |
 |---|---|---|
 | 조회수 뱃지 | `_includes/footer/custom.html` | `left_color=161B22` `right_color=0F766E` (흰 글자라 라이트 포인트 색) |
-| GitHub Streak | `index.md` | `ring` `currStreakLabel` = signal, `fire` = projects 앰버, `currStreakNum` `sideNums` = text, `sideLabels` = text-2, `dates` = text-3 |
-| 기여 캘린더 (ghchart) | `index.md` | `0F766E`(라이트 signal) — 라이트는 그대로, 다크는 CSS 필터로 반전 |
 | 댓글 (utterances) | `_config.yml` | `theme: "github-dark"` (라이트에서는 스크립트가 `github-light`로 전환) |
 | 방명록 (giscus) | `_config.yml` `giscus`, `_includes/guestbook.html` | `data-theme`: 다크 `assets/css/giscus-dark.css` / 라이트 `giscus-light.css`의 절대 주소(테마 전환 시 `themechange` 이벤트로 iframe에 전달). `/guestbook/`은 댓글 목록 스크롤 제한이 없는 `giscus-board-dark.css`·`giscus-board-light.css`를 쓴다. 두 파일은 색을 바꾸지 않고 giscus 기본 테마를 `@import`한 뒤 모양만 더한다. giscus는 https로 공개된 CSS만 불러오므로 로컬 미리보기(`jekyll serve`)에서는 이 모양이 적용되지 않을 수 있고, 배포된 주소에서 두 테마를 눈으로 확인한다. `category_id`가 비어 있으면 "준비 중" 안내만 보인다 |
-| 라이트 테마 위젯 | `index.md`, `_includes/home-tags.html` | 각 `<img>`의 `data-src-light` (Streak: 라이트 토큰 색, skillicons: `theme=light`) |
+| 라이트 테마 위젯 | `_includes/home-tags.html` | 각 `<img>`의 `data-src-light` (skillicons: `theme=light`) |
 | 브라우저 테마색 | `_includes/head/custom.html` | `theme-color` = `--c-bg` |
 
 ---
