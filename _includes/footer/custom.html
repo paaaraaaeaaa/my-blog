@@ -868,35 +868,57 @@ document.addEventListener('DOMContentLoaded', function () {
     place();
   }
 
-  // 둘러보기 스플릿: 왼쪽 폴더 이름에 마우스·포커스가 오면 오른쪽 패널을 그 폴더 것으로 바꾼다(누르면 폴더로 이동)
+  // 둘러보기 스플릿(탭): 왼쪽 폴더 탭에 마우스를 올리거나 누르거나 위·아래 방향키로 오른쪽 패널을 바꾼다. 페이지 이동은 패널의 cd 링크로만.
+  // 고른 탭만 tabindex 0이라, 탭에서 Tab을 누르면 바로 그 패널의 링크로 간다
   document.querySelectorAll('[data-split]').forEach(function (box) {
-    var items = [].slice.call(box.querySelectorAll('.split__item')), panes = [].slice.call(box.querySelectorAll('.split__pane'));
-    var paneOf = function (a) { return box.querySelector('.split__pane[data-pane="' + a.dataset.pane + '"]'); };
-    var links = function (p) { return p.querySelectorAll('a[href]'); };
-    var show = function (key) {
-      items.forEach(function (a) { a.classList.toggle('is-on', a.dataset.pane === key); });
-      panes.forEach(function (p) { p.classList.toggle('is-on', p.dataset.pane === key); });
+    var tabs = [].slice.call(box.querySelectorAll('[role="tab"]')), panes = [].slice.call(box.querySelectorAll('.split__pane, .split__art'));   // 패널과 아래 큰 선 그림을 함께 바꾼다
+    var show = function (tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle('is-on', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+      });
+      panes.forEach(function (p) { p.classList.toggle('is-on', p.dataset.pane === tab.dataset.pane); });
     };
     box.classList.add('is-ready');   // JS가 없으면 패널 셋 다 보인다
-    // 키보드: 폴더 이름에서 Tab → 그 패널 첫 링크, 패널 마지막 링크에서 Tab → 다음 폴더 이름, 패널 첫 링크에서 Shift+Tab → 그 폴더 이름
-    items.forEach(function (a, i) {
-      a.addEventListener('mouseenter', function () { show(a.dataset.pane); });
-      a.addEventListener('focus', function () { show(a.dataset.pane); });
-      a.addEventListener('keydown', function (e) {
-        if (e.key !== 'Tab' || e.shiftKey) return;
-        var first = links(paneOf(a))[0];
-        if (first) { e.preventDefault(); first.focus(); }
-      });
-    });
-    panes.forEach(function (p) {
-      p.addEventListener('keydown', function (e) {
-        if (e.key !== 'Tab') return;
-        var ls = links(p), item = items.filter(function (a) { return a.dataset.pane === p.dataset.pane; })[0], i = items.indexOf(item);
-        if (e.shiftKey && e.target === ls[0]) { e.preventDefault(); item.focus(); }
-        else if (!e.shiftKey && e.target === ls[ls.length - 1] && items[i + 1]) { e.preventDefault(); items[i + 1].focus(); }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('mouseenter', function () { show(t); });
+      t.addEventListener('click', function () { show(t); });
+      t.addEventListener('keydown', function (e) {
+        var k = e.key, n = tabs.length, j = -1;
+        if (k === 'ArrowDown' || k === 'ArrowRight') j = (i + 1) % n;
+        else if (k === 'ArrowUp' || k === 'ArrowLeft') j = (i - 1 + n) % n;
+        else if (k === 'Home') j = 0;
+        else if (k === 'End') j = n - 1;
+        if (j < 0) return;
+        e.preventDefault(); show(tabs[j]); tabs[j].focus();
       });
     });
   });
+
+  // 타임라인 피드(홈 아래 세 챕터): 화면 60% 선까지 내려온 만큼 채움 줄기를 늘리고(--feed-p), 지나간 노드 점을 켠다(.is-lit).
+  // 모션 줄임이면 처음부터 다 채운 채로 둔다
+  (function () {
+    var feed = document.querySelector('[data-feed]');
+    if (!feed || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var nodes = [].slice.call(feed.querySelectorAll('.section-head--idx, .row-list--recent > li:not(.glide)'));
+    var fill = feed.querySelector('.feed__fill'), ticking = false;
+    var update = function () {
+      ticking = false;
+      // 위치를 먼저 다 읽고 나서 한꺼번에 쓴다(읽기·쓰기를 번갈아 하면 매번 다시 계산된다)
+      var r = feed.getBoundingClientRect(), line = window.innerHeight * 0.6;
+      var lit = nodes.map(function (n) { return n.getBoundingClientRect().top + 12 <= line; });
+      var p = Math.max(0, Math.min(1, (line - r.top) / r.height));
+      if (fill) fill.style.setProperty('--feed-p', p.toFixed(4));
+      nodes.forEach(function (n, i) { n.classList.toggle('is-lit', lit[i]); });
+    };
+    var queue = function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    feed.classList.add('is-live');
+    update();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+  })();
 
   // 슬라이딩 하이라이트(홈 최근 글·폴더 목록): [data-glide] 목록에 판(.glide) 하나를 넣고 마우스·포커스가 있는 행으로 옮긴다.
   // 판은 1px 높이라 행 높이만큼 scaleY로 늘린다(레이아웃 속성은 움직이지 않는다)
