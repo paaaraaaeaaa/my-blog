@@ -19,7 +19,7 @@
 
 ### 디자인 원칙 (우선순위 순)
 
-1. **한눈에 들어온다.** 목록은 "날짜 | 제목 + 한 줄" 행 구조. 카드 격자는 정말 필요한 곳(달력, 자료)에만.
+1. **한눈에 들어온다.** 목록은 "날짜 | 제목 + 한 줄" 행 구조. 카드 격자는 정말 필요한 곳(달력, 자료, 홈 최근 글 `.deal`)에만. 홈 최근 글은 펼치기 모션으로 첫 화면의 볼거리를 맡기 때문에 예외로 둔다.
 2. **읽기 편하다.** 본문 17~18px, 줄간격 1.8. 긴 한글 본문에는 고정폭 글꼴을 쓰지 않는다. 게시글은 왼쪽 프로필 없이 화면 폭을 채우고(한 줄 길이 제한 없음) 오른쪽 목차만 남긴다.
 3. **AI가 만든 티를 내지 않는다.** 아래는 쓰지 않는다.
    - UI 속 이모지 아이콘(동그란 배경에 넣은 ☁️🚀 등). 이모지는 게시글 콜아웃 표시(💡🔴🟢⚠️🚨)에만.
@@ -50,7 +50,7 @@
 | `--c-text-3` | `#8B949E` | 날짜, 캡션, 기호(`##`, `[ ]`) |
 | `--c-signal` | `#7EE787` | **메인 포인트(프롬프트 초록)**: `$`, 링크, 활성, 진행 막대, 포커스 |
 
-**카테고리 색** — 상단 탭 점, 섹션 머리, 홈 바로가기 카드 윗선에만 쓴다.
+**카테고리 색** — 상단 탭 점, 섹션 머리, 카드 윗선(`.res-card`·홈 최근 글), 홈 둘러보기(고른 행 왼쪽 선·미리보기 윗선)에만 쓴다. 모두 어느 섹션인지 알려주는 정보다.
 
 | 토큰 | 값 | 카테고리 |
 |---|---|---|
@@ -149,6 +149,9 @@
 | hover | 카드(`.problem` `.proj-card` `.day` 등) | 2px 뜸 (그림자 대신 테두리 색). `.stage`만 1px |
 | 누름 | 버튼·칩 | hover 1px 뜨고, 누르면 1px 눌림 |
 | 페이지 전환 | 모든 페이지 이동 | CSS View Transitions로 0.25초 겹쳐 바뀜. 상단바는 `view-transition-name`으로 고정. 미지원 브라우저는 평소처럼 이동 |
+| 카드 펼치기 | 홈 최근 글 카드(`.deal`) | 화면에 들어올 **때마다** 카드가 왼쪽 더미에서 한 장씩(`--i` × `--stagger`) 펼쳐짐(`deal-out`: 왼쪽으로 겹친 자리 + 살짝 기울어진 상태에서 제자리로). 15% 이상 보이면 재생, 화면에서 완전히 나가면 다시 접어 둔다 |
+| 미리보기 전환 | 홈 둘러보기(`.browse`, 1024px 이상) | `ls` 행에 마우스·포커스가 가면 오른쪽 미리보기가 그 섹션으로 바뀌며 옆에서 들어옴(`slide-in-x`, `--dur-mid`). 아래 행으로 가면 오른쪽에서, 위 행으로 가면 왼쪽에서. 모션 줄임이면 바로 바뀐다 |
+| 접기 | 홈 왼쪽 태그·기술 스택·용어집(`.home-side__fold`) | 펼치면 안의 내용이 `reveal-up`으로 한 번 올라옴 |
 | 탭·필터 전환 | Cloud 모듈 스테이지, Database 섹션 칩 | 새로 보이는 영역이 `.swap-in`으로 한 번 올라옴 (`window.swapIn`) |
 | last login | 홈 터미널 첫 줄 | 지난 세션이 시작된 시각을 `localStorage`로 기억해 `last login: 2026-10-06 21:14 (3d ago)`를 타이핑. 첫 방문은 `first visit`, 저장소가 막힌 브라우저에서는 줄을 숨김 |
 | 부팅 화면 | **세션 첫 페이지**에서만 약 1.2초 | 먹색 화면에 `$ tail -f learning-log` + `[ ok ]` 3줄이 찍히고 걷힘. 본문 애니메이션은 걷힐 때까지 멈춰 있음 |
@@ -197,7 +200,7 @@
 
 | 페이지 | 구조 (위에서 아래로) |
 |---|---|
-| 홈 `index.md` | 오른쪽 패널이 없다. **머리**(`.page-intro.is-signal`: `$ cat ~/README.md` + 제목 + 한 줄 소개, 다른 섹션 페이지와 같은 컴포넌트) → **첫 구역**(`.home-top`): 상태 창 하나. 맨 위 `last login` + 오른쪽 오늘·누적 방문자, 그 아래 안쪽 2열로 왼쪽 일차 + 4px 진행 막대, 오른쪽 modules 6칸 · this week · goal. 방명록은 홈에 없다(`/guestbook/`). **둘째 구역부터**는 가운데+오른쪽을 합친 폭: **최근에 쓴 글 5편**(한 줄 설명은 `summary`, 없으면 `excerpt`) → **둘러보기** 띠(카테고리 색으로 물든 카드 3개) → GitHub 잔디. 왼쪽 프로필은 화면을 따라다니되 안쪽 스크롤이 없다(패널이 화면보다 크면 JS가 `top`을 음수로 줘서 페이지를 내리는 동안 아래끝까지 보인다 — `footer/custom.html` "홈 왼쪽 프로필"). 프로필 아래에 **자주 쓴 태그**(최대 3줄, 누르면 `/tags/#태그`), **기술 스택** 아이콘(글 수 많은 순 최대 5개), **개념 용어집**(최근 글의 용어 최대 2줄 + 모두 보기) 바로가기 — `_includes/home-tags.html`. 1023px 이하는 1열이고, 이때 프로필 소개만 맨 위에 남고 태그·기술 스택·용어집은 본문 맨 뒤로 간다 |
+| 홈 `index.md` | 오른쪽 패널이 없다. **머리**(`.page-intro.is-signal`: `$ cat ~/README.md` + 제목 + 한 줄 소개, 다른 섹션 페이지와 같은 컴포넌트) → **첫 구역**(`.home-top`): 상태 창 하나. 맨 위 `last login` + 오른쪽 오늘·누적 방문자, 그 아래 안쪽 2열로 왼쪽 일차 + 4px 진행 막대, 오른쪽 modules 6칸 · this week · goal. 방명록은 홈에 없다(`/guestbook/`). **둘째 구역부터**는 가운데+오른쪽을 합친 폭: **최근에 쓴 글 카드 6편**(`.res-grid.deal` + `.res-card`, 설명은 `summary`, 없으면 `excerpt`, 3줄에서 자름) → **둘러보기**(`.browse`: 왼쪽 `ls` 목록 + 오른쪽 그 섹션 최근 3개 미리보기, 1023px 이하는 목록만) → GitHub 잔디. 왼쪽 프로필은 화면을 따라다니되 안쪽 스크롤이 없다(패널이 화면보다 크면 JS가 `top`을 음수로 줘서 페이지를 내리는 동안 아래끝까지 보인다 — `footer/custom.html` "홈 왼쪽 프로필"). 프로필 아래에 **자주 쓴 태그**(최대 3줄, 누르면 `/tags/#태그`), **기술 스택** 아이콘(글 수 많은 순 최대 5개), **개념 용어집**(최근 글의 용어 최대 2줄 + 모두 보기) 바로가기 — `_includes/home-tags.html`. 세 덩어리는 처음엔 접혀 있고 제목줄 `[+]`로 펼친다. 1023px 이하는 1열이고, 이때 프로필 소개만 맨 위에 남고 태그·기술 스택·용어집은 본문 맨 뒤로 간다 |
 | Cloud `cloud.md` | 섹션 머리 → **모듈 스테이지 6칸**(클릭 시 전환) → 모듈 제목 + **통계 타일 4개**(기간·학습노트는 중립, 문제풀이는 핑크·결과물은 라임 링크 타일) → (그 모듈에 `_data/lecture_sources.yml` 항목이 있으면) **원본 코드 목록** → **주 단위 달력** |
 | Database `Database.md` | 섹션 머리 → **섹션 칩**(아티팩트 · 문제와 풀이 · 게임 순서, 항상 하나만 선택. 처음엔 아티팩트가 열리고 전체 보기·초기화 버튼은 없다. 같은 칩을 다시 눌러도 그대로이고, `/database/#problems`처럼 주소로 바로 열 수 있다) → 고른 섹션 하나. **문제와 풀이**는 **모듈 칩**(M1·M2 … 모듈이 생기면 저절로 늘어남. 하나만 선택, 같은 칩을 다시 누르면 해제) → 모듈별 `.group` 묶음 안에 문제 카드 + Lv 단계(`/database/#problems-m2`처럼 주소로 그 모듈만 열기). **아티팩트**도 모듈 칩(M1·M2 …) + 걸러 보기 입력줄 → 모듈 묶음 없이 접는 **시리즈 묶음 + 행 목록**(모듈은 시리즈 머리의 `M2` 글자). **게임** 등 `series`가 없는 자료는 카드 격자. 섹션 순서·톤·설명은 `_data/database_sections.yml`(이름이 `문제`인 항목이 문제와 풀이 자리), 거기 없는 분류는 기본 모양으로 맨 뒤 |
 | Projects `Projects.md` | 섹션 머리 → **모듈 타임라인**. 완료 = 2열 카드(왼쪽 결과물 요약, 오른쪽 연동기 상세), 진행 중 = 안내, 시작 전 모듈은 맨 아래 **다음 정거장** 한 줄로 |
@@ -273,6 +276,8 @@
 | `.term__metarow` + `.term__visits` | 홈 미션 창 맨 위 한 줄: 왼쪽 `last login`, 오른쪽 오늘·누적 방문자 뱃지 |
 | `.mission__block` (+ `--row` `--first`) · `.mission__key` (+ `--split`) | 홈 상태 창 안의 구분선으로 나뉜 덩어리(진행 · modules · this week · goal)와 그 작은 라벨. `--first`는 구분선이 없는 첫 덩어리, `--split`은 라벨 왼쪽·값 오른쪽 |
 | `.ls` > `.ls__row` | `ls -l` 형태의 섹션 바로가기 |
+| `.browse` (+ `__view` `__pane`) | 홈 둘러보기. 왼쪽 `.ls` + 오른쪽 미리보기 2열(1023px 이하는 목록만, `.ls__latest`가 다시 보인다). 고른 행은 `.is-active`(면 색 + 왼쪽 2px `--cat` 선). `__pane`은 섹션마다 하나(`data-browse-pane`), 위쪽 2px `--cat` 선 + `$ ls -t ~/섹션 | head -3` + `.row-list--compact` 3줄. 미리보기는 마우스용 보조라 `aria-hidden`이고 링크는 탭 순서에서 뺀다(같은 곳은 왼쪽 행으로 갈 수 있다) |
+| `.deal` | `.res-grid`에 붙이면(`data-deal`) 카드 펼치기 모션(2.4)을 쓴다. 홈 최근 글 카드 전용. 안의 `.res-card` 설명은 3줄에서 자른다 |
 | `.will-reveal` / `.is-in` | 스크롤 등장. JS가 붙이는 클래스라 직접 쓰지 않는다. `--i`로 시차 |
 | `.term__meta` | 터미널 창 맨 위 `last login` 줄 (`data-last-login`을 JS가 채움) |
 | `.swap-in` | 탭·필터로 새로 보이는 영역의 등장. `window.swapIn(el)`이 붙였다 뗀다 |
@@ -285,7 +290,7 @@
 | `.code-popup` (+ `__win` `__actions` `__btn` `__list` `__row` `__body`) | 원본 코드 팝업. 터미널 창(`.term`) 재사용, 폴더→파일 트리를 `__list`/`__row`로 탐색하다가 파일을 고르면 `__body`(코드 블록 색)에 내용을 보여줌 |
 | `.code-popup__tabs` > `.code-popup__tab` (+ `__note`, `__mark`) | 코드 팝업에서 `.java` 옆에 `X.out.txt`(실행 결과)가 있으면 나타나는 `코드 / 실행 결과` 탭. `.out.txt`는 목록에 안 나오고 `.java` 행에 `+ 실행 결과` 표시가 붙는다 |
 | `.related-posts` | 글 하단 관련 글 묶음. 본문·목차가 float라 `clear: both`가 필요하다 (`.pagination`과 같은 이유) |
-| `.home-side` (+ `__head` `__tags` `__tags--terms` `__stack`) | 홈 왼쪽 프로필 아래 바로가기. 태그는 글자만, 최대 3줄(`max-height: 5.4em`)에서 잘린다. `__tags--terms`는 개념 용어집 미리보기로(용어 앞에 `· `를 붙여 여러 단어 용어가 따로 읽히지 않게 한다), 가장 최근 글의 용어를 같은 글자 목록으로 보여주되 2줄(`max-height: 3.6em`)에서 잘리고 누르면 그 용어를 설명한 글로 간다(중복 용어는 한 번만). `__stack`은 `_data/skills.yml` 기준 글 수가 많은 기술 아이콘 최대 5개(skillicons 이미지, 1열에서는 `max-width: 17.5rem`). 1023px 이하에서는 `.sidebar`를 `display: contents`로 풀어 프로필 소개 → 본문 → `.home-side`(태그·기술 스택·용어집) 순서로 `order` 정렬한다(눈에 보이는 순서만 바뀌고 탭·읽기 순서는 DOM 순서인 프로필 → 태그 → 본문이다. 이 폭에서는 `display: contents`라 아래 "홈 왼쪽 프로필" sticky 계산은 의미가 없다). 태그·기술 스택·용어집 링크를 담은 `_includes/home-tags.html`을 `_includes/sidebar-custom.html`이 홈(`home_side: true`)에서만 불러온다 |
+| `.home-side` (+ `__fold` `__head` `__tags` `__tags--terms` `__stack`) | 홈 왼쪽 프로필 아래 바로가기. 태그·기술 스택·용어집은 각각 `<details class="home-side__fold">`이고 `summary.home-side__head`가 제목줄이다(처음엔 접힘, 앞에 `[+]` / 펼치면 초록 `[-]`). summary 안에 링크를 넣지 않는다(버튼 안 링크). "모두 보기"(`.home-side__all`)는 펼친 내용 끝에 둔다. 태그는 글자만, 최대 3줄(`max-height: 5.4em`)에서 잘린다. `__tags--terms`는 개념 용어집 미리보기로(용어 앞에 `· `를 붙여 여러 단어 용어가 따로 읽히지 않게 한다), 가장 최근 글의 용어를 같은 글자 목록으로 보여주되 2줄(`max-height: 3.6em`)에서 잘리고 누르면 그 용어를 설명한 글로 간다(중복 용어는 한 번만). `__stack`은 `_data/skills.yml` 기준 글 수가 많은 기술 아이콘 최대 5개(skillicons 이미지, 1열에서는 `max-width: 17.5rem`). 1023px 이하에서는 `.sidebar`를 `display: contents`로 풀어 프로필 소개 → 본문 → `.home-side`(태그·기술 스택·용어집) 순서로 `order` 정렬한다(눈에 보이는 순서만 바뀌고 탭·읽기 순서는 DOM 순서인 프로필 → 태그 → 본문이다. 이 폭에서는 `display: contents`라 아래 "홈 왼쪽 프로필" sticky 계산은 의미가 없다). 태그·기술 스택·용어집 링크를 담은 `_includes/home-tags.html`을 `_includes/sidebar-custom.html`이 홈(`home_side: true`)에서만 불러온다 |
 | `.tag-cloud` (+ `__n`) · `.tag-more` · `.row-list--compact` | `/tags/` 태그 목록(상자 없는 글자, 고른 태그는 `.is-active`로 `--c-signal` 밑줄), 1편짜리 태그를 접는 `<details>`, 제목 옆에 짧은 `summary`만 흐리게 붙인 얇은 글 줄(`.row-list--compact`). 고른 태그 하나의 `.group`만 보이는 동작은 `[data-tag-view]`(footer JS), JS가 꺼지면 전부 펼쳐진다. 글 머리의 링크 칩은 `a.chip`(테마 링크색을 덮어씀) |
 | `.gloss-find` (+ `__prompt` `__input`) | `/glossary/` 걸러 보기 입력줄. `[data-gloss-find]`, `[data-gloss-item]`, `[data-gloss-group]` 속성을 `footer/custom.html`이 쓴다. 결과 개수는 `.jump-status`(`[data-gloss-status]`)에 표시 |
 | `.guestbook` (+ `__hint` `__box` `__loading`) | 방명록. 터미널 창(`.term`)을 재사용하고 giscus 위젯이 들어온다(`_includes/guestbook.html`). 지금은 `/guestbook/`(`wide=true`)에서만 쓴다. 위젯은 화면에 가까워질 때 불러온다. 반응(이모지)은 끈다. giscus iframe 안의 모양은 사이트 CSS가 닿지 않아서 `assets/css/giscus-dark.css`·`giscus-light.css`(giscus 기본 테마 + 모양만 더함)로 정한다: 입력창은 2줄 높이로 고정, 댓글 목록(`.gsc-timeline`)은 `max-height: 16rem`에서 안쪽 스크롤 |

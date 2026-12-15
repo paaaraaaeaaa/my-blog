@@ -1019,9 +1019,6 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .goal { margin-top: var(--s-4); display: grid; grid-template-columns: auto 1fr; gap: var(--s-2) var(--s-5); align-items: start; }
 .page__content .goal__text { margin: 0 !important; font-weight: var(--fw-bold); color: var(--c-text); line-height: 1.6; }
 
-/* 최근 글 행: 앞에 카테고리 표시 */
-.row--recent { grid-template-columns: 6.5rem minmax(0, 1fr) auto; }
-.row--recent .cat-label { font-size: var(--fs-xs); }
 
 /* GitHub 활동 */
 .gh-panel { display: grid; gap: var(--s-4); }
@@ -2104,6 +2101,30 @@ a.wdot:focus-visible { outline: 2px solid var(--c-signal); outline-offset: 2px; 
 .ls__latest { color: var(--c-text-3); font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ls__latest:not(:empty)::before { content: "└ latest: "; }
 
+/* 홈 최근 글 카드(.res-grid.deal): 설명은 3줄에서 자른다 */
+.deal .res-card__desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* 홈 둘러보기: 왼쪽 ls 목록 + 오른쪽 미리보기. 행에 마우스·포커스가 가면 미리보기가 바뀐다(JS). 1023px 이하는 목록만 */
+.browse { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-5); align-items: stretch; }
+.browse .ls__latest { display: none; }   /* 최근 항목은 미리보기가 보여준다 */
+.browse .ls__row { grid-template-areas: "name count desc"; }   /* .ls__latest를 숨기므로 2행이 필요 없다 */
+@media (min-width: 1024px) {
+  .browse .ls__row.is-active { background: var(--c-surface); box-shadow: inset 2px 0 0 var(--cat); }
+  .browse .ls__row.is-active:focus-visible { box-shadow: var(--focus-ring), inset 2px 0 0 var(--cat); }   /* 포커스 링을 덮지 않게 */
+}
+.browse__view { min-width: 0; overflow: hidden; }   /* 옆에서 들어오는 미리보기를 자른다 */
+.browse__pane { height: 100%; padding: var(--s-4); border: 1px solid var(--c-line); border-top: 2px solid var(--cat); border-radius: var(--r-md); background: var(--c-surface); }
+.browse__pane[hidden] { display: none; }
+.page__content .browse__pane .term__cmd { margin: 0 0 var(--s-3); font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-2); }
+.browse__pane .row-list { border-top: 0; }
+.browse__pane .row { grid-template-columns: 6rem minmax(0, 1fr); }
+@media (max-width: 1023px) {
+  .browse { grid-template-columns: minmax(0, 1fr); }
+  .browse__view { display: none; }
+  .browse .ls__latest { display: block; }
+  .browse .ls__row { grid-template-areas: "name count desc" "name count latest"; }
+}
+
 /* 섹션 페이지 머리: 밑줄 빛 없이 */
 .page-intro::after { box-shadow: none; height: 2px; }
 .stage::before { box-shadow: none !important; }
@@ -2195,7 +2216,7 @@ a.wdot:focus-visible { outline: 2px solid var(--c-signal); outline-offset: 2px; 
 }
 @media (max-width: 640px) {
   :root { --fs-2xl: 1.75rem; --fs-3xl: 2.5rem; --fs-xl: 1.5rem; }
-  .row, .row--recent { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .row__date { order: -1; font-size: var(--fs-xs); }
   .row__aside { justify-self: start; margin-top: var(--s-1); }
   .row--numbered { grid-template-columns: 2.5rem minmax(0, 1fr); }
@@ -2282,7 +2303,18 @@ a.chip:hover { color: var(--c-text) !important; }
 /* 홈 왼쪽(프로필 아래): 자주 쓴 태그 최대 3줄 + 기술 스택 + 용어집 바로가기 */
 .home-side { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--c-line); font-family: var(--font-ui); }
 .home-side__head { display: flex; justify-content: space-between; gap: var(--s-2); margin: 0 0 var(--s-2); font-size: var(--fs-xs); color: var(--c-text-3); }
-.home-side__head:not(:first-child) { margin-top: var(--s-4); }
+/* 세 덩어리(태그·기술 스택·용어집)는 <details>로 접힌다. 제목줄 앞 [+] / [-] */
+.home-side__fold + .home-side__fold { margin-top: var(--s-3); }
+summary.home-side__head { cursor: pointer; list-style: none; flex-wrap: wrap; }
+summary.home-side__head > span { white-space: nowrap; }   /* 좁은 사이드바에서 "기술 스" / "택"처럼 끊기지 않게, 넘치면 오른쪽 글자가 다음 줄로 */
+summary.home-side__head::-webkit-details-marker { display: none; }
+summary.home-side__head > span:first-child::before { content: "[+] "; color: var(--c-text-3); }
+.home-side__fold[open] > summary.home-side__head > span:first-child::before { content: "[-] "; color: var(--c-signal); }
+summary.home-side__head:hover > span:first-child { color: var(--c-text); }
+summary.home-side__head:focus-visible { outline: 2px solid var(--c-signal); outline-offset: 2px; }
+.home-side__fold:not([open]) > summary.home-side__head { margin-bottom: 0; }
+.home-side__all { display: inline-block; margin-top: var(--s-1); font-size: var(--fs-xs); color: var(--c-signal) !important; text-decoration: none !important; }
+.home-side__all:hover { text-decoration: underline !important; text-underline-offset: 3px; }
 .home-side__head a { color: var(--c-signal) !important; text-decoration: none !important; }
 .home-side__head a:hover { text-decoration: underline !important; text-underline-offset: 3px; }
 .home-side__tags { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); max-height: 5.4em; overflow: hidden; font-size: var(--fs-xs); line-height: 1.8; }   /* 줄 높이 1.8em x 3줄. 넘치는 태그는 잘린다 */
@@ -2386,6 +2418,8 @@ a.chip:hover { color: var(--c-text) !important; }
 @keyframes boot-lines { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes theme-wipe { from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); } to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0)); } }
 @keyframes pop-in    { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes deal-out  { from { opacity: 0; transform: translateX(calc(var(--i, 0) * -45%)) rotate(-2deg); } to { opacity: 1; transform: none; } }
+@keyframes slide-in-x { from { opacity: 0; transform: translateX(var(--dx, 24px)); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: no-preference) {
   /* 스크롤 등장 */
@@ -2433,6 +2467,16 @@ a.chip:hover { color: var(--c-text) !important; }
 
   /* 탭·필터로 새로 보이는 영역 (JS가 swapIn으로 붙임) */
   .swap-in { animation: reveal-up .4s var(--ease) backwards; }
+
+  /* 홈 최근 글 카드: 화면에 들어올 때마다 왼쪽 더미에서 한 장씩 펼쳐진다 (JS가 .will-deal / .is-dealt) */
+  .deal.will-deal > .res-card { opacity: 0; }
+  .deal.will-deal.is-dealt > .res-card { opacity: 1; animation: deal-out var(--dur-reveal) var(--ease) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+
+  /* 홈 둘러보기: 미리보기가 옆에서 들어온다 (아래 행이면 오른쪽, 위 행이면 왼쪽에서) */
+  .browse__pane.is-entering { animation: slide-in-x var(--dur-mid) var(--ease) backwards; }
+
+  /* 홈 왼쪽 접기: 펼친 내용이 살짝 올라오며 나타난다 */
+  .home-side__fold[open] > :not(summary) { animation: reveal-up var(--dur-mid) var(--ease) backwards; }
 
   /* 홈 last login 줄도 타이핑 */
   .page__content .term__metarow .term__meta { animation: term-type .6s steps(30, end) backwards; animation-delay: calc(var(--i, 0) * 100ms); }

@@ -8,7 +8,7 @@ home_side: true
 
 {%- comment -%}
   홈 = 한눈에 보는 대시보드. 스타일은 assets/css/site.css "10. 홈" 섹션.
-  순서: 첫 구역(상태 창, 안쪽 2열) → 최근 글 → 섹션 바로가기 → GitHub 활동 (둘째 구역부터는 가운데+오른쪽 폭을 합쳐 쓴다)
+  순서: 첫 구역(상태 창, 안쪽 2열) → 최근 글 카드 → 둘러보기(목록 + 미리보기) → GitHub 활동 (둘째 구역부터는 가운데+오른쪽 폭을 합쳐 쓴다)
 {%- endcomment -%}
 
 {%- comment -%}
@@ -146,47 +146,73 @@ home_side: true
 {% assign proj_posts = site.categories.Projects | default: empty_array %}
 {% assign db_items = site.data.database_links | default: empty_array %}
 
-<div class="section-head section-head--band"><h2>최근에 쓴 글</h2><span class="section-head__aside">최근 5편</span></div>
+<div class="section-head section-head--band"><h2>최근에 쓴 글</h2><span class="section-head__aside">최근 6편</span></div>
 
-{% assign recent_posts = site.posts | slice: 0, 5 %}
+{%- comment -%}
+  최근 글 카드 6편. Database의 .res-grid/.res-card를 재사용한다.
+  data-deal: 화면에 들어올 때마다 카드가 왼쪽 더미에서 한 장씩 펼쳐진다(footer/custom.html "카드 펼치기").
+{%- endcomment -%}
+{% assign recent_posts = site.posts | slice: 0, 6 %}
 {% if recent_posts.size > 0 %}
-<ul class="row-list">
+<div class="res-grid deal" data-deal>
 {% for post in recent_posts %}
 {% assign cat = post.categories | first %}
 {% assign cat_key = cat | downcase %}
-<li><a class="row row--recent is-{{ cat_key }}" href="{{ post.url | relative_url }}">
-<span class="row__date">{{ post.date | date: "%Y.%m.%d" }}</span>
-<span class="row__main"><span class="row__title">{{ post.title }}</span><span class="row__sub">{{ post.summary | default: post.excerpt | strip_html | strip_newlines | truncate: 90 }}</span></span>
-<span class="row__aside"><span class="cat-label">{{ cat | default: "글" }}</span></span>
-</a></li>
+<article class="res-card is-{{ cat_key }}" style="--i: {{ forloop.index0 }}">
+<div class="res-card__top"><span class="cat-label">{{ cat | default: "글" }}</span><span class="res-card__host">{{ post.date | date: "%Y.%m.%d" }}</span></div>
+<a class="res-card__title res-card__stretch" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+<p class="res-card__desc">{{ post.summary | default: post.excerpt | strip_html | strip_newlines | truncate: 90 }}</p>
+<div class="res-card__foot"><span class="res-card__open">cat ./post</span></div>
+</article>
 {% endfor %}
-</ul>
+</div>
 {% else %}
 <p class="empty-note">아직 작성된 글이 없습니다.</p>
 {% endif %}
 
 <div class="section-head"><h2>둘러보기</h2><span class="section-head__aside">ls -l ~/</span></div>
 
+{%- comment -%}
+  둘러보기: 왼쪽 ls 목록 + 오른쪽 미리보기(각 섹션 최근 3개). 1024px 이상에서 행에 마우스를 올리거나 포커스하면
+  미리보기가 그 섹션으로 바뀌며 옆에서 들어온다(footer/custom.html "둘러보기 미리보기"). 1023px 이하는 목록만.
+{%- endcomment -%}
+<div class="browse" data-browse>
 <nav class="ls" aria-label="섹션 바로가기">
-<a class="ls__row is-cloud" href="{{ '/cloud/' | relative_url }}">
+<a class="ls__row is-cloud is-active" href="{{ '/cloud/' | relative_url }}" data-browse-key="cloud">
 <span class="ls__name">cloud/</span>
 <span class="ls__count"><b>{{ cloud_posts.size }}</b> notes</span>
 <span class="ls__desc">모듈별 일차 학습노트</span>
 <span class="ls__latest">{% if cloud_posts.size > 0 %}{{ cloud_posts.first.date | date: "%m.%d" }} {{ cloud_posts.first.title }}{% endif %}</span>
 </a>
-<a class="ls__row is-database" href="{{ '/database/' | relative_url }}">
+<a class="ls__row is-database" href="{{ '/database/' | relative_url }}" data-browse-key="database">
 <span class="ls__name">database/</span>
 <span class="ls__count"><b>{{ db_items.size }}</b> items</span>
 <span class="ls__desc">문제와 풀이, 게임, 아티팩트</span>
 <span class="ls__latest">{% if db_items.size > 0 %}{{ db_items.last.title }}{% endif %}</span>
 </a>
-<a class="ls__row is-projects" href="{{ '/projects/' | relative_url }}">
+<a class="ls__row is-projects" href="{{ '/projects/' | relative_url }}" data-browse-key="projects">
 <span class="ls__name">projects/</span>
 <span class="ls__count"><b>{{ proj_posts.size }}</b> posts</span>
 <span class="ls__desc">모듈별 결과물 6개와 연동기</span>
 <span class="ls__latest">{% if proj_posts.size > 0 %}{{ proj_posts.first.date | date: "%m.%d" }} {{ proj_posts.first.project_name | default: proj_posts.first.title }}{% endif %}</span>
 </a>
 </nav>
+<div class="browse__view" aria-hidden="true">
+<div class="browse__pane is-cloud" data-browse-pane="cloud">
+<p class="term__cmd">ls -t ~/cloud | head -3</p>
+<ul class="row-list row-list--compact">{% for p in cloud_posts limit: 3 %}<li><a class="row" href="{{ p.url | relative_url }}" tabindex="-1"><span class="row__date">{{ p.date | date: "%m.%d" }}</span><span class="row__main"><span class="row__title">{{ p.title }}</span></span></a></li>{% endfor %}</ul>
+</div>
+<div class="browse__pane is-database" data-browse-pane="database" hidden>
+<p class="term__cmd">ls -t ~/database | head -3</p>
+{% assign db_recent = db_items | reverse %}
+<ul class="row-list row-list--compact">{% for d in db_recent limit: 3 %}<li><a class="row" href="{{ d.url | default: '/database/' | relative_url }}"{% if d.url %} target="_blank" rel="noopener"{% endif %} tabindex="-1"><span class="row__date"><span class="cat-label">{{ d.category | downcase }}</span></span><span class="row__main"><span class="row__title">{{ d.title }}</span></span></a></li>{% endfor %}</ul>
+</div>
+<div class="browse__pane is-projects" data-browse-pane="projects" hidden>
+<p class="term__cmd">ls -t ~/projects | head -3</p>
+<ul class="row-list row-list--compact">{% for p in proj_posts limit: 3 %}<li><a class="row" href="{{ p.url | relative_url }}" tabindex="-1"><span class="row__date">{{ p.date | date: "%m.%d" }}</span><span class="row__main"><span class="row__title">{{ p.project_name | default: p.title }}</span></span></a></li>{% endfor %}</ul>
+</div>
+</div>
+</div>
 
 <div class="section-head"><h2>GitHub 잔디</h2><span class="section-head__aside"><a href="https://github.com/paaaraaaeaaa" target="_blank" rel="noopener">github.com/paaaraaaeaaa</a></span></div>
 

@@ -879,7 +879,43 @@ document.addEventListener('DOMContentLoaded', function () {
     place();
   }
 
+  // 둘러보기 미리보기(홈): 왼쪽 행에 마우스·포커스가 가면 오른쪽 미리보기를 그 섹션으로 바꾼다.
+  // 아래 행으로 가면 오른쪽에서, 위 행으로 가면 왼쪽에서 들어온다(모션 줄임이면 바로 바뀐다)
+  document.querySelectorAll('[data-browse]').forEach(function (box) {
+    var rows = [].slice.call(box.querySelectorAll('[data-browse-key]'));
+    var cur = 0;
+    var show = function (i) {
+      if (i === cur) return;
+      var from = cur; cur = i;
+      rows.forEach(function (r, k) { r.classList.toggle('is-active', k === i); });
+      var key = rows[i].getAttribute('data-browse-key');
+      box.querySelectorAll('[data-browse-pane]').forEach(function (p) {
+        var on = p.getAttribute('data-browse-pane') === key;
+        p.hidden = !on;
+        if (on) {
+          p.style.setProperty('--dx', (i > from ? 24 : -24) + 'px');
+          p.classList.remove('is-entering'); void p.offsetWidth; p.classList.add('is-entering');
+        }
+      });
+    };
+    rows.forEach(function (r, i) {
+      r.addEventListener('mouseenter', function () { show(i); });
+      r.addEventListener('focus', function () { show(i); });
+    });
+  });
+
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // 카드 펼치기(홈 최근 글): 화면에 들어올 때마다 다시 펼쳐진다. 완전히 나가면 다시 접어 둔다
+  if ('IntersectionObserver' in window) {
+    var dealIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.intersectionRatio >= 0.15) e.target.classList.add('is-dealt');
+        else if (!e.isIntersecting) e.target.classList.remove('is-dealt');
+      });
+    }, { threshold: [0, 0.15] });
+    document.querySelectorAll('[data-deal]').forEach(function (d) { d.classList.add('will-deal'); dealIo.observe(d); });
+  }
 
   // 탭·필터로 영역이 새로 보일 때 호출 (cloud.md, Database.md)
   window.swapIn = function (el) {
@@ -913,7 +949,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
     document.querySelectorAll(SEL).forEach(function (el) {
       // 태그·용어집 목록은 등장 효과 없이 바로 보인다(태그를 바꾸거나 걸러 보기를 지울 때 다시 나타나지 않게)
-      if (el.closest('.term__body, [data-tag-view], [data-gloss-group]')) return;
+      if (el.closest('.term__body, [data-tag-view], [data-gloss-group], [data-deal], .browse__view')) return;   // 최근 글 카드·둘러보기 미리보기는 따로 움직인다
       var sibs = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
       el.style.setProperty('--i', Math.min(sibs, 8));
       el.classList.add('will-reveal');
