@@ -5,6 +5,8 @@ main:
     url: /database/
   - title: "Projects"
     url: /projects/
+  - title: "Guestbook"
+    url: /guestbook/
   - title: "Portfolio"
     url: https://paaaraaaeaaa.github.io/my-portfolio/
     target: "_blank"

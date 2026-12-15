@@ -113,6 +113,7 @@ a:visited { color: var(--c-signal); }
 .greedy-nav .visible-links a[href*="/cloud/"]    { --cat: var(--c-cloud); }
 .greedy-nav .visible-links a[href*="/database/"] { --cat: var(--c-database); }
 .greedy-nav .visible-links a[href*="/projects/"] { --cat: var(--c-projects); }
+.greedy-nav .visible-links a[href*="/guestbook/"] { --cat: var(--c-signal); }
 
 .greedy-nav button, .search__toggle { color: var(--c-text-2) !important; }
 .greedy-nav__toggle .navicon,
@@ -750,6 +751,7 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .is-warning  { --cat: var(--c-warning); }
 .is-danger   { --cat: var(--c-danger); }
 .is-database { --cat: var(--c-database); }
+.mnav__link.is-guestbook { --cat: var(--c-signal); }
 .is-projects { --cat: var(--c-projects); }
 
 /* 카테고리 표시: 색 점 + 이름 */
@@ -2242,24 +2244,24 @@ a.chip:hover { color: var(--c-text) !important; }
 .related-posts .section-head h2 { margin: 0; padding: 0; border: 0; font-size: var(--fs-lg); font-weight: var(--fw-heavy); }
 .related-posts .section-head h2::before { content: "## "; color: var(--c-text-3); font-weight: var(--fw-regular); }
 
-/* 홈 첫 구역: 상태 창 + 방명록 2열. 둘째 구역부터는 오른쪽 패널이 없으므로 가운데가 그 자리까지 쓴다 */
+/* 홈 첫 구역: 상태 창 하나(방명록은 /guestbook/ 로 분리). 둘째 구역부터는 오른쪽 패널이 없으므로 가운데가 그 자리까지 쓴다 */
 .home-page .page { padding-inline-end: 0 !important; }
-.home-top { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr); gap: var(--s-5); align-items: stretch; }
 .home-top > .term { margin: 0; }
-.home-top > .guestbook { display: flex; flex-direction: column; }
-.home-top > .guestbook .term__body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-/* 댓글이 쌓여도 상태 창보다 길어지지 않게: 위젯 칸만 높이를 제한하고 안쪽에서 스크롤한다 (두 칸 높이가 같아진다) */
-.home-top > .guestbook .guestbook__box { flex: 1; max-height: 20rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--c-line-strong) transparent; }
-@media (max-width: 1023px) { .home-top { grid-template-columns: minmax(0, 1fr); } }
+/* 상태 창 안쪽 2열: 왼쪽 일차·진행 막대, 오른쪽 modules · this week · goal. 1023px 이하 1열 */
+@media (min-width: 1024px) {
+  .home-top .term__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-6); align-content: start; }
+  .home-top .term__metarow { grid-column: 1 / -1; }
+  .home-top .mission__block--first { grid-row: span 3; padding-right: var(--s-6); border-right: 1px solid var(--c-line); }
+  .home-top .mission__block--first + .mission__block { margin-top: 0; padding-top: 0; border-top: 0; }
+}
 .mission__block--first { margin-top: 0; padding-top: 0; border-top: 0; }
 .mission__key.mission__key--split { display: flex; justify-content: space-between; margin-bottom: var(--s-2); }
 .mission__key--split b { color: var(--c-text-2); font-weight: var(--fw-bold); }
 .mission__block .mbars__note { display: block; margin-top: var(--s-2); }
-/* 첫 구역은 조금 촘촘하게: 안쪽 여백과 덩어리 사이 간격을 줄여 방명록 칸과 높이가 비슷해지게 */
+/* 첫 구역은 조금 촘촘하게 */
 .home-top .term__body { padding: var(--s-4) var(--s-5) var(--s-5); }
 .home-top .term__metarow { margin-bottom: var(--s-4); }
 .home-top .mission__block { margin-top: var(--s-4); padding-top: var(--s-3); }
-.home-top .mission__block--first { margin-top: 0; padding-top: 0; border-top: 0; }
 
 /* 홈 미션 창 정리: last login 줄(오른쪽에 방문자) · 얇은 진행 막대 · 구분선으로 나뉜 세 덩어리 */
 .term__metarow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-1) var(--s-4); margin-bottom: var(--s-5); }
@@ -2328,7 +2330,7 @@ a.chip:hover { color: var(--c-text) !important; }
 .gloss-find__input::placeholder { color: var(--c-text-3); }
 [data-gloss-group][hidden], [data-gloss-item][hidden] { display: none; }
 
-/* 방명록 (홈) — 터미널 창(.term)을 재사용한다. 첫 구역(.home-top)에서 상태 창 옆 칸 */
+/* 방명록 — 터미널 창(.term)을 재사용한다. /guestbook/ 페이지에서만 쓴다 */
 .guestbook { margin: 0; }
 /* 홈 왼쪽 프로필: 화면을 따라다니되 안쪽 스크롤은 없다. 테마의 max-height + overflow-y: auto를 끄고, 패널이 화면보다 크면 top을 음수로 줘서(JS) 페이지를 내리는 동안 아래쪽까지 보이게 한다 */
 .home-page .sidebar.sticky { max-height: none !important; overflow: visible !important; }

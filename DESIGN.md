@@ -183,7 +183,7 @@
 
 - 사이트 최대 폭 `--site-max-width`(1320px). 넓은 모니터에서 줄 길이가 끝없이 늘어나지 않게 한다.
 - 모든 글자는 **왼쪽 정렬**. 가운데 정렬은 빈 상태 안내문(`.empty-note`)뿐.
-- 1023px 이하에서는 1열. 홈 첫 구역(상태 창 + 방명록)도 1열로 쌓인다.
+- 1023px 이하에서는 1열. 홈 상태 창의 안쪽 2열도 1열로 쌓인다.
 
 ### 3.1 정보 구조: "모듈"이 모든 것을 잇는다
 
@@ -197,13 +197,13 @@
 
 | 페이지 | 구조 (위에서 아래로) |
 |---|---|
-| 홈 `index.md` | 오른쪽 패널이 없다. **머리**(`.page-intro.is-signal`: `$ cat ~/README.md` + 제목 + 한 줄 소개, 다른 섹션 페이지와 같은 컴포넌트) → **첫 구역**(`.home-top`, 2열): 왼쪽 상태 창(맨 위 `last login` + 오른쪽 오늘·누적 방문자 · 일차 + 4px 진행 막대 · modules 6칸 · this week · goal)과 오른쪽 **방명록**(giscus, 6장). **둘째 구역부터**는 가운데+오른쪽을 합친 폭: **최근에 쓴 글 5편**(한 줄 설명은 `summary`, 없으면 `excerpt`) → **둘러보기** 띠(카테고리 색으로 물든 카드 3개) → GitHub 잔디. 왼쪽 프로필은 화면을 따라다니되 안쪽 스크롤이 없다(패널이 화면보다 크면 JS가 `top`을 음수로 줘서 페이지를 내리는 동안 아래끝까지 보인다 — `footer/custom.html` "홈 왼쪽 프로필"). 프로필 아래에 **자주 쓴 태그**(최대 3줄, 누르면 `/tags/#태그`), **기술 스택** 아이콘(글 수 많은 순 최대 5개), **개념 용어집**(최근 글의 용어 최대 2줄 + 모두 보기) 바로가기 — `_includes/home-tags.html`. 1023px 이하는 1열이고, 이때 프로필 소개만 맨 위에 남고 태그·기술 스택·용어집은 본문 맨 뒤로 간다 |
+| 홈 `index.md` | 오른쪽 패널이 없다. **머리**(`.page-intro.is-signal`: `$ cat ~/README.md` + 제목 + 한 줄 소개, 다른 섹션 페이지와 같은 컴포넌트) → **첫 구역**(`.home-top`): 상태 창 하나. 맨 위 `last login` + 오른쪽 오늘·누적 방문자, 그 아래 안쪽 2열로 왼쪽 일차 + 4px 진행 막대, 오른쪽 modules 6칸 · this week · goal. 방명록은 홈에 없다(`/guestbook/`). **둘째 구역부터**는 가운데+오른쪽을 합친 폭: **최근에 쓴 글 5편**(한 줄 설명은 `summary`, 없으면 `excerpt`) → **둘러보기** 띠(카테고리 색으로 물든 카드 3개) → GitHub 잔디. 왼쪽 프로필은 화면을 따라다니되 안쪽 스크롤이 없다(패널이 화면보다 크면 JS가 `top`을 음수로 줘서 페이지를 내리는 동안 아래끝까지 보인다 — `footer/custom.html` "홈 왼쪽 프로필"). 프로필 아래에 **자주 쓴 태그**(최대 3줄, 누르면 `/tags/#태그`), **기술 스택** 아이콘(글 수 많은 순 최대 5개), **개념 용어집**(최근 글의 용어 최대 2줄 + 모두 보기) 바로가기 — `_includes/home-tags.html`. 1023px 이하는 1열이고, 이때 프로필 소개만 맨 위에 남고 태그·기술 스택·용어집은 본문 맨 뒤로 간다 |
 | Cloud `cloud.md` | 섹션 머리 → **모듈 스테이지 6칸**(클릭 시 전환) → 모듈 제목 + **통계 타일 4개**(기간·학습노트는 중립, 문제풀이는 핑크·결과물은 라임 링크 타일) → (그 모듈에 `_data/lecture_sources.yml` 항목이 있으면) **원본 코드 목록** → **주 단위 달력** |
 | Database `Database.md` | 섹션 머리 → **섹션 칩**(아티팩트 · 문제와 풀이 · 게임 순서, 항상 하나만 선택. 처음엔 아티팩트가 열리고 전체 보기·초기화 버튼은 없다. 같은 칩을 다시 눌러도 그대로이고, `/database/#problems`처럼 주소로 바로 열 수 있다) → 고른 섹션 하나. **문제와 풀이**는 **모듈 칩**(M1·M2 … 모듈이 생기면 저절로 늘어남. 하나만 선택, 같은 칩을 다시 누르면 해제) → 모듈별 `.group` 묶음 안에 문제 카드 + Lv 단계(`/database/#problems-m2`처럼 주소로 그 모듈만 열기). **아티팩트**도 모듈 칩(M1·M2 …) + 걸러 보기 입력줄 → 모듈 묶음 없이 접는 **시리즈 묶음 + 행 목록**(모듈은 시리즈 머리의 `M2` 글자). **게임** 등 `series`가 없는 자료는 카드 격자. 섹션 순서·톤·설명은 `_data/database_sections.yml`(이름이 `문제`인 항목이 문제와 풀이 자리), 거기 없는 분류는 기본 모양으로 맨 뒤 |
 | Projects `Projects.md` | 섹션 머리 → **모듈 타임라인**. 완료 = 2열 카드(왼쪽 결과물 요약, 오른쪽 연동기 상세), 진행 중 = 안내, 시작 전 모듈은 맨 아래 **다음 정거장** 한 줄로 |
 | 태그 `tags.md` (`/tags/`) | 머리 → 태그 글자 목록(2편 이상, 많이 쓴 순) + 1편짜리 접기 → 고른 태그(기본 가장 많이 쓴 태그) 하나의 `.group` + 얇은 `.row-list`. 상단 탭에는 없고 글 머리·홈의 태그 칩으로 들어온다 |
 | 용어집 `glossary.md` (`/glossary/`) | 머리 → 걸러 보기 입력줄 → 모듈별 `.group` + `.row-list`. 상단 탭에는 없고 홈 왼쪽 프로필 아래의 "개념 용어집 · 모두 보기" 링크로 들어온다. 글의 개념 카드(`- **용어**` + 하위 목록)를 빌드 때 자동 수집: 첫 하위 항목이 설명, 행을 누르면 그 글로 이동 |
-| 방명록 `guestbook.md` (`/guestbook/`) | 머리(`.page-intro`) → 2열(`.board`): 넓은 방명록(`.guestbook--wide`, 같은 giscus 스레드) + 오른쪽 안내·둘러보기(`.board-side`). 상단 탭에는 없고 홈 방명록의 `./guestbook 전체 보기` 링크로 들어온다 |
+| 방명록 `guestbook.md` (`/guestbook/`) | 머리(`.page-intro`) → 2열(`.board`): 넓은 방명록(`.guestbook--wide`, 같은 giscus 스레드) + 오른쪽 안내·둘러보기(`.board-side`). 상단 메뉴 `./guestbook`(`_data/navigation.yml`)으로 들어온다 |
 | 게시글 | 제목 → (선택) `#` 부제목 → 본문 → 이전/다음 → **관련 글**(같은 태그 최대 3편, 자동) → 댓글. 우측 목차(`##`부터) |
 
 섹션 페이지(Cloud/Database/Projects)는 사이드바가 없으므로 본문이 사이트 폭 전체를 쓴다.
@@ -248,7 +248,7 @@
 | `.module-stats` > `.stat` / `.stat--link` / `.stat--muted` | 모듈 통계 타일. 링크 타일은 `is-섹션`색 |
 | `.jump-nav` > `.jump[data-filter]` | Database 섹션 칩. 항상 하나가 `.is-active`이고(전체 보기 없음), 누르면 그 섹션(`[data-sec]`)만 보인다. `.jump-nav--sub` > `.jump[data-mod]`는 문제와 풀이 안의 모듈 칩(`M1`·`M2`, 하나만 선택, 같은 칩을 다시 누르면 해제, 숫자는 그 모듈의 문제 카드 수), `.jump[data-smod-chip]`는 아티팩트 안의 모듈 칩(같은 동작, 숫자는 자료 수). Cloud 모듈 통계 타일의 문제풀이 링크는 `#problems-m모듈번호`로 연결한다 |
 | `.mbars` > `.mbar.is-done/.is-current/.is-upcoming` | 모듈 진척 막대(홈 상태 창 안, 링크 → `/projects/`). 진행 중 막대는 `_data/module_schedule.yml` 날짜 비율, 없으면 빗금 |
-| `.section-head--band` | 홈에서 첫 구역(상태 창·방명록)과 아래 영역을 나누는 구분 머리("최근에 쓴 글") |
+| `.section-head--band` | 홈에서 첫 구역(상태 창)과 아래 영역을 나누는 구분 머리("최근에 쓴 글") |
 | `.src-links` · `.row.code-popup-trigger` | Cloud 모듈 패널의 "원본 코드" 목록(머리는 `.section-head`: `## 원본 코드` + 오른쪽 안내). `.row-list--compact`를 재사용하고, 행 전체가 코드 팝업을 여는 버튼이다(`code-popup.html`을 `trigger=false`로 불러 데이터만 내보내고, 버튼은 `class="row code-popup-trigger" data-dir="lecture/<폴더>"`로 직접 만든다). 새 컴포넌트를 만들지 않고 `.row`의 버튼 변형만 `site.css` "11. Cloud"에 둔다. 왼쪽 폴더 이름(`01_Git` 등, 11.5rem 칸, 640px 이하에서는 윗줄에 폴더 이름·수업 기간, 아랫줄에 제목) · 제목 · 오른쪽 `수업 기간 · N개 ▸`(예: `10.26 – 10.27 · 49개`). 설명은 행 위에 올리면 `title` 툴팁으로만 보인다. 수업 기간은 `scripts/sync-lecture.ps1`이 `_data/lecture_dates.yml`에 만든다(복사한 파일 수정일의 최소~최대, 손으로 고치지 않는다) |
 | `.res-section` (+ `__head` `__title` `__desc` `__count`) | Database 자료 섹션 머리. `is-색이름`으로 톤 지정. 첫 섹션(`--first`)을 뺀 섹션은 위에 `--c-line` 구분선이 있어 섹션끼리 갈라 보인다(JS가 켜져 있으면 항상 한 섹션만 보여서 선은 쓰이지 않고, JS가 없어 섹션이 모두 펼쳐질 때 서로를 가르는 용도다). 다른 카테고리 탭의 색(Cloud 시안·Projects 앰버)은 톤으로 쓰지 않는다. 아티팩트는 `database` 톤 |
 | `.res-grid` > `.res-card` | 자료 카드: 파비콘 + 도메인, 제목(카드 전체 클릭), 설명, 첨부파일 버튼. `series`가 없는 자료 섹션(게임 등)에서 쓴다 |
@@ -267,7 +267,7 @@
 | `.proj-slot` | 진행 중인 모듈의 빈 결과물 자리 |
 | `.proj-card` | Projects 대표 카드 |
 | `.project-hero` | 게시글 안 프로젝트 소개 박스 |
-| `.term` (+ `__bar` `__path` `__now` `__body` `__cmd` `__cursor`) | 터미널 창. 홈 미션 패널·방명록과 404에서 사용. `__now`(제목줄 오른쪽 상태 문구)는 글자를 보조색(`--c-text-2`)으로 쓰고 앞의 `●` 점만 `--c-signal`로 칠한다(라이트에서 초록 글자는 대비 4.5:1 미만이라서). `.term__cmd`는 앞에 `$ `가 자동으로 붙는다 |
+| `.term` (+ `__bar` `__path` `__now` `__body` `__cmd` `__cursor`) | 터미널 창. 홈 미션 패널·`/guestbook/`과 404에서 사용. `__now`(제목줄 오른쪽 상태 문구)는 글자를 보조색(`--c-text-2`)으로 쓰고 앞의 `●` 점만 `--c-signal`로 칠한다(라이트에서 초록 글자는 대비 4.5:1 미만이라서). `.term__cmd`는 앞에 `$ `가 자동으로 붙는다 |
 | `.mission__day` (`-value` `-unit`) `.mission__ends` `.goal` | 홈 상태 창 안의 큰 일차 숫자·시작/끝 날짜·목표 문장 |
 | `.readout` `.pbar` (+ `__fill`) | 홈 진행 상황 (큰 일차 숫자, key-value, 4px 얇은 막대. 막대는 `transform: scaleX`로 왼쪽에서 차오름) |
 | `.term__metarow` + `.term__visits` | 홈 미션 창 맨 위 한 줄: 왼쪽 `last login`, 오른쪽 오늘·누적 방문자 뱃지 |
@@ -288,9 +288,9 @@
 | `.home-side` (+ `__head` `__tags` `__tags--terms` `__stack`) | 홈 왼쪽 프로필 아래 바로가기. 태그는 글자만, 최대 3줄(`max-height: 5.4em`)에서 잘린다. `__tags--terms`는 개념 용어집 미리보기로(용어 앞에 `· `를 붙여 여러 단어 용어가 따로 읽히지 않게 한다), 가장 최근 글의 용어를 같은 글자 목록으로 보여주되 2줄(`max-height: 3.6em`)에서 잘리고 누르면 그 용어를 설명한 글로 간다(중복 용어는 한 번만). `__stack`은 `_data/skills.yml` 기준 글 수가 많은 기술 아이콘 최대 5개(skillicons 이미지, 1열에서는 `max-width: 17.5rem`). 1023px 이하에서는 `.sidebar`를 `display: contents`로 풀어 프로필 소개 → 본문 → `.home-side`(태그·기술 스택·용어집) 순서로 `order` 정렬한다(눈에 보이는 순서만 바뀌고 탭·읽기 순서는 DOM 순서인 프로필 → 태그 → 본문이다. 이 폭에서는 `display: contents`라 아래 "홈 왼쪽 프로필" sticky 계산은 의미가 없다). 태그·기술 스택·용어집 링크를 담은 `_includes/home-tags.html`을 `_includes/sidebar-custom.html`이 홈(`home_side: true`)에서만 불러온다 |
 | `.tag-cloud` (+ `__n`) · `.tag-more` · `.row-list--compact` | `/tags/` 태그 목록(상자 없는 글자, 고른 태그는 `.is-active`로 `--c-signal` 밑줄), 1편짜리 태그를 접는 `<details>`, 제목 옆에 짧은 `summary`만 흐리게 붙인 얇은 글 줄(`.row-list--compact`). 고른 태그 하나의 `.group`만 보이는 동작은 `[data-tag-view]`(footer JS), JS가 꺼지면 전부 펼쳐진다. 글 머리의 링크 칩은 `a.chip`(테마 링크색을 덮어씀) |
 | `.gloss-find` (+ `__prompt` `__input`) | `/glossary/` 걸러 보기 입력줄. `[data-gloss-find]`, `[data-gloss-item]`, `[data-gloss-group]` 속성을 `footer/custom.html`이 쓴다. 결과 개수는 `.jump-status`(`[data-gloss-status]`)에 표시 |
-| `.guestbook` (+ `__hint` `__box` `__loading`) | 홈 방명록. 터미널 창(`.term`)을 재사용하고 giscus 위젯이 들어온다(`_includes/guestbook.html`). 홈 첫 구역(`.home-top`)에서 상태 창 옆 칸을 차지하고, 위젯은 화면에 가까워질 때 불러온다. 반응(이모지)은 끈다. giscus iframe 안의 모양은 사이트 CSS가 닿지 않아서 `assets/css/giscus-dark.css`·`giscus-light.css`(giscus 기본 테마 + 모양만 더함)로 정한다: 입력창은 2줄 높이로 고정, 댓글 목록(`.gsc-timeline`)은 `max-height: 16rem`에서 안쪽 스크롤 |
-| `.guestbook--wide` · `.guestbook__more` | `/guestbook/` 전체 보기 방명록(`include guestbook.html wide=true`). 위젯 최소 높이 12rem. 바깥 `.board` 2열 격자(방명록 : `.board-side` = 1.6 : 1, 오른쪽 칸 최소 16rem, 1023px 이하 1열)의 왼쪽 칸이고, 오른쪽 `.board-side`는 안내(`.panel`) + 둘러보기(`.row-list`). giscus 테마는 댓글 목록 스크롤 제한이 없는 `assets/css/giscus-board-dark.css`·`giscus-board-light.css`(입력창 3줄)를 쓴다. `__more`는 홈 방명록의 전체 보기 링크 |
-| `.home-top` | 홈 첫 구역 2열 격자(상태 창 : 방명록 = 1.6 : 1, 방명록 칸 최소 18rem, 1023px 이하 1열). 두 칸은 같은 높이다(`align-items: stretch`). 방명록 위젯 칸(`.guestbook__box`)은 `max-height: 20rem`에서 안쪽 스크롤이라, 댓글이 쌓여도 방명록이 상태 창보다 아래로 길어지지 않는다. 홈 전용 |
+| `.guestbook` (+ `__hint` `__box` `__loading`) | 방명록. 터미널 창(`.term`)을 재사용하고 giscus 위젯이 들어온다(`_includes/guestbook.html`). 지금은 `/guestbook/`(`wide=true`)에서만 쓴다. 위젯은 화면에 가까워질 때 불러온다. 반응(이모지)은 끈다. giscus iframe 안의 모양은 사이트 CSS가 닿지 않아서 `assets/css/giscus-dark.css`·`giscus-light.css`(giscus 기본 테마 + 모양만 더함)로 정한다: 입력창은 2줄 높이로 고정, 댓글 목록(`.gsc-timeline`)은 `max-height: 16rem`에서 안쪽 스크롤 |
+| `.guestbook--wide` · `.guestbook__more` | `/guestbook/` 전체 보기 방명록(`include guestbook.html wide=true`). 위젯 최소 높이 12rem. 바깥 `.board` 2열 격자(방명록 : `.board-side` = 1.6 : 1, 오른쪽 칸 최소 16rem, 1023px 이하 1열)의 왼쪽 칸이고, 오른쪽 `.board-side`는 안내(`.panel`) + 둘러보기(`.row-list`). giscus 테마는 댓글 목록 스크롤 제한이 없는 `assets/css/giscus-board-dark.css`·`giscus-board-light.css`(입력창 3줄)를 쓴다. `__more`는 좁은 방명록(wide 없이 include)의 전체 보기 링크 — 지금은 쓰는 곳 없음 |
+| `.home-top` | 홈 첫 구역. 상태 창 하나만 있고, 1024px 이상에서 창 안(`.term__body`)이 2열 격자: `last login` 줄은 두 칸을 걸치고, 왼쪽 칸은 일차·진행 막대(오른쪽 세로선), 오른쪽 칸은 modules · this week · goal. 1023px 이하 1열. 홈 전용 |
 | `.toc__toggle` · `nav.toc.has-toggle` / `.is-open` | 게시글 목차 접기. 1023px 이하(1열)에서만 쓴다: 목차를 본문 위에 펼치지 않고, 경로(breadcrumb) 줄 아래 오른쪽의 `[ 목차 보기 ]` 버튼(연한 면 색 `--c-surface` + 테두리)으로 접어 둔다. 누르면 버튼 아래로 패널(`.toc__menu`, `min(22rem, 100vw - 2 * --s-4)`)이 열리고, 항목 선택·바깥 클릭·Esc로 닫힌다. 1024px 이상은 기존 오른쪽 고정 목차. 버튼은 JS(`footer/custom.html` "목차 접기")가 만들고 `.page__inner-wrap`에 `.has-toc-toggle`을 붙인다. 위치·접힘 규칙은 모두 이 클래스 아래에 있어서(`:has()` 미사용) JS가 꺼지면 목차가 본문 위에 그대로 펼쳐진다. 패널은 본문 위에 뜨므로 `--shadow-pop`을 쓴다. 키보드: `aria-expanded`·`aria-controls`, Esc로 닫으면 포커스가 버튼으로 돌아오고 Tab으로 밖으로 나가도 닫힌다. 640px 이하에서 버튼 높이 2.5rem |
 | `.code-popup__body.highlight` | 원본 코드 팝업의 문법 색. 파일 확장자(java·sql·gradle·css·html·jsp·xml·properties·yaml·md)에 따라 JS가 게시글 코드(Rouge)와 같은 클래스(`k` `s` `c1` `nf` 등)로 색을 입히고, 색 값은 테마가 정한 것을 그대로 쓴다. `.out.txt`(실행 결과)는 색 없이 보여준다 |
 

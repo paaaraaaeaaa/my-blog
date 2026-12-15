@@ -8,7 +8,7 @@ home_side: true
 
 {%- comment -%}
   홈 = 한눈에 보는 대시보드. 스타일은 assets/css/site.css "10. 홈" 섹션.
-  순서: 첫 구역(상태 창 + 방명록, 2열) → 최근 글 → 섹션 바로가기 → GitHub 활동 (둘째 구역부터는 가운데+오른쪽 폭을 합쳐 쓴다)
+  순서: 첫 구역(상태 창, 안쪽 2열) → 최근 글 → 섹션 바로가기 → GitHub 활동 (둘째 구역부터는 가운데+오른쪽 폭을 합쳐 쓴다)
 {%- endcomment -%}
 
 {%- comment -%}
@@ -138,7 +138,6 @@ home_side: true
 </div>
 </div>
 </section>
-{% include guestbook.html %}
 </div>
 
 {% assign empty_array = "" | split: "," %}

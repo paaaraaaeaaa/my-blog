@@ -1073,14 +1073,14 @@ document.addEventListener('DOMContentLoaded', function () {
   fit();
   window.addEventListener('resize', fit);
   window.addEventListener('load', fit);
-  if (window.ResizeObserver) {            // 방명록(giscus)이 늦게 커지거나 글이 쌓여 높이가 바뀌어도 다시 맞춘다
+  if (window.ResizeObserver) {            // 글이 쌓여 높이가 바뀌어도 다시 맞춘다
     var ro = new ResizeObserver(fit);
     panels.forEach(function (p) { ro.observe(p); });
   }
 })();
 </script>
 <script>
-/* [my-blog] 용어집 걸러 보기(/glossary/) · 홈 방명록(giscus) 불러오기와 테마 전환 */
+/* [my-blog] 용어집 걸러 보기(/glossary/) · /guestbook/ 방명록(giscus) 불러오기와 테마 전환 */
 (function () {
   // 태그 모아보기(/tags/): 주소의 #태그 하나의 글만 보여준다(없으면 가장 많이 쓴 태그). JS가 없으면 전부 보인다
   var tagView = document.querySelector('[data-tag-view]');
@@ -1132,7 +1132,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // 방명록(홈 첫 구역): 화면에 가까워질 때 giscus 스크립트를 한 번 불러온다.
+  // 방명록(/guestbook/): 화면에 가까워질 때 giscus 스크립트를 한 번 불러온다.
   var books = [].slice.call(document.querySelectorAll('[data-guestbook]'));
   if (books.length) {
     var themeName = function () { return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; };
