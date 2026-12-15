@@ -50,7 +50,7 @@
 | `--c-text-3` | `#8B949E` | 날짜, 캡션, 기호(`##`, `[ ]`) |
 | `--c-signal` | `#10B981` | **메인 포인트(에메랄드)**: `$`, 링크, 활성, 진행 막대, 포커스 |
 
-**카테고리 색** — 상단 탭 점, 섹션 머리, 카드 윗선(`.res-card`), 카테고리 배지(`.cat-label--tint`), 홈 둘러보기(`.folder__name` 고른 폴더 이름, `cd ~/…` 링크)에만 쓴다. 모두 어느 섹션인지 알려주는 정보다. 넓은 면에는 단색 반투명 틴트(`color-mix(in srgb, var(--cat) 12%, transparent)`)만 깐다 — 그라데이션이 아니다.
+**카테고리 색** — 상단 탭 점, 섹션 머리, 카드 윗선(`.res-card`), 카테고리 배지(`.cat-label--tint`), 홈 둘러보기(`.folder__name` 고른 폴더 이름, `cd ~/…` 링크, `.split__art` 선 그림 포인트 — 지금 고른 폴더를 그림으로도 알려준다)에만 쓴다. 모두 어느 섹션인지 알려주는 정보다. 넓은 면에는 단색 반투명 틴트(`color-mix(in srgb, var(--cat) 12%, transparent)`)만 깐다 — 그라데이션이 아니다.
 
 | 토큰 | 값 | 카테고리 |
 |---|---|---|
@@ -147,6 +147,7 @@
 | 점 격자 | 홈 README 칸 뒤(`canvas[data-dots]`) | 18px 간격 점. 마우스 반경 90px 안의 점만 `--c-signal`로 물들고 최대 2.4배로 커졌다가 천천히 돌아옴(빨리 들어오고 천천히 빠짐). 가라앉으면 그리기를 멈춘다. 모션 줄임이면 점만 찍힌다 |
 | 슬라이딩 하이라이트 | 홈 최근 글 행, 둘러보기 패널 목록(`[data-glide]`) | `--c-surface-2` 판 하나가 마우스·포커스가 있는 행으로 `translateY`로 미끄러짐(높이는 1px 판을 `scaleY`). 목록에 처음 들어올 때는 그 자리에서 나타나고, 나가면 사라짐 |
 | 패널 교체 | 홈 둘러보기(`[data-split]`) | 왼쪽 폴더 이름에 마우스·포커스가 오면 오른쪽 패널이 바뀜: 나가는 패널은 흐려지고, 들어오는 패널은 80ms 뒤 아래 12px에서 올라오며 나타남(`opacity` + `translateY`). 고른 이름은 스프링으로 오른쪽 `--s-2` |
+| 선 그림 | 홈 둘러보기 `.split__art` | 패널이 들어올 때 선이 0.9초 동안 그려지듯 나타남(`pathLength=1` + `stroke-dashoffset` 1→0, 0.12초 뒤 시작). 나갈 때는 바로 지움. 모션 줄임·JS 꺼짐·1023px 이하에서는 처음부터 다 그려져 있다 |
 | 칸 상세 | 홈 modules · this-week 칸 | 마우스·포커스가 오면 본문(`.dash__body`)이 스프링으로 4px 뜨고 상세(`.dash__more`: 모듈 6개 이름, 이번 주 goal)가 아래 8px에서 올라옴. 마우스가 있는 1024px 이상에서만 숨겨 두고, 터치·좁은 화면은 처음부터 보임 |
 | 상태 펄스 | 홈 `● 지금 상태` 점(`.bento__dot`) | 1px 링이 3.2배로 퍼지며 사라지기를 2초마다 반복 |
 | 카운트업 | 홈 숫자(`[data-count]`: 일차·%·D-day·완료 모듈 수) | 0부터 제 값까지 0.9초(ease-out). 부팅 화면이 걷힌 뒤 시작. 모션 줄임이면 처음부터 제 값 |
@@ -172,7 +173,7 @@
 
 규칙:
 - **무한 반복은 커서와 홈 상태 펄스 둘뿐.** 나머지는 한 번 재생되고 끝나거나 마우스에 반응한다.
-- 움직이는 속성은 `transform` `opacity` `clip-path`뿐. `width`·`height`·`top` 등 레이아웃 속성은 애니메이션하지 않는다.
+- 움직이는 속성은 `transform` `opacity` `clip-path`뿐이고, SVG 선 그림에 한해 `stroke-dashoffset`(레이아웃을 바꾸지 않는다)도 쓴다. `width`·`height`·`top` 등 레이아웃 속성은 애니메이션하지 않는다.
 - 페이지를 열 때 처음부터 재생되는 종류는 **3가지 이하**(홈: ① 대시보드 등장 + 헤드라인·숫자 마스크 리빌(같은 첫 등장이라 한 종류로 센다) ② 명령·last login 타이핑 ③ 막대 채움 + 숫자 카운트업 — 같은 진행 값). 스크롤 등장은 화면에 들어올 때 따로 재생된다. 한 번의 재생은 1.2초를 넘기지 않는다. 상태 펄스는 등장이 아니라 상시 표시다.
 - 새 색·그림자·그라데이션을 모션 때문에 추가하지 않는다.
 - 부팅 화면은 `head/custom.html`이 `html.is-booting`을 먼저 붙여 깜빡임을 막는다. **2.2초(+페이드 0.3초 = 2.5초)가 지나면 무조건 걷고**, `prefers-reduced-motion`이거나 같은 세션의 두 번째 페이지부터는 아예 뜨지 않는다. 내용(글)을 가리는 시간을 늘리지 않는다 — 1.2초를 넘기지 않는다.
@@ -261,7 +262,7 @@
 | `.module-stats` > `.stat` / `.stat--link` / `.stat--muted` | 모듈 통계 타일. 링크 타일은 `is-섹션`색 |
 | `.jump-nav` > `.jump[data-filter]` | Database 섹션 칩. 항상 하나가 `.is-active`이고(전체 보기 없음), 누르면 그 섹션(`[data-sec]`)만 보인다. `.jump-nav--sub` > `.jump[data-mod]`는 문제와 풀이 안의 모듈 칩(`M1`·`M2`, 하나만 선택, 같은 칩을 다시 누르면 해제, 숫자는 그 모듈의 문제 카드 수), `.jump[data-smod-chip]`는 아티팩트 안의 모듈 칩(같은 동작, 숫자는 자료 수). Cloud 모듈 통계 타일의 문제풀이 링크는 `#problems-m모듈번호`로 연결한다 |
 | `.mbars` > `.mbar.is-done/.is-current/.is-upcoming` | 모듈 진척 막대(홈 모듈 카드 안, 링크 → `/projects/`). 진행 중 막대는 `_data/module_schedule.yml` 날짜 비율, 없으면 빗금 |
-| `.section-head--band` | 홈에서 벤토와 아래 영역을 나누는 구분 머리("최근에 쓴 글") |
+| `.section-head--idx` + `.sec-idx` | 홈 아래 챕터 머리. `01` `02` `03` 번호(`--c-signal`, 고정폭, `## ` 기호 대신) + 위쪽 1px `--c-line`으로 박스 없이 섹션을 나눈다 |
 | `.src-links` · `.row.code-popup-trigger` | Cloud 모듈 패널의 "원본 코드" 목록(머리는 `.section-head`: `## 원본 코드` + 오른쪽 안내). `.row-list--compact`를 재사용하고, 행 전체가 코드 팝업을 여는 버튼이다(`code-popup.html`을 `trigger=false`로 불러 데이터만 내보내고, 버튼은 `class="row code-popup-trigger" data-dir="lecture/<폴더>"`로 직접 만든다). 새 컴포넌트를 만들지 않고 `.row`의 버튼 변형만 `site.css` "11. Cloud"에 둔다. 왼쪽 폴더 이름(`01_Git` 등, 11.5rem 칸, 640px 이하에서는 윗줄에 폴더 이름·수업 기간, 아랫줄에 제목) · 제목 · 오른쪽 `수업 기간 · N개 ▸`(예: `10.26 – 10.27 · 49개`). 설명은 행 위에 올리면 `title` 툴팁으로만 보인다. 수업 기간은 `scripts/sync-lecture.ps1`이 `_data/lecture_dates.yml`에 만든다(복사한 파일 수정일의 최소~최대, 손으로 고치지 않는다) |
 | `.res-section` (+ `__head` `__title` `__desc` `__count`) | Database 자료 섹션 머리. `is-색이름`으로 톤 지정. 첫 섹션(`--first`)을 뺀 섹션은 위에 `--c-line` 구분선이 있어 섹션끼리 갈라 보인다(JS가 켜져 있으면 항상 한 섹션만 보여서 선은 쓰이지 않고, JS가 없어 섹션이 모두 펼쳐질 때 서로를 가르는 용도다). 다른 카테고리 탭의 색(Cloud 시안·Projects 앰버)은 톤으로 쓰지 않는다. 아티팩트는 `database` 톤 |
 | `.res-grid` > `.res-card` | 자료 카드: 파비콘 + 도메인, 제목(카드 전체 클릭), 설명, 첨부파일 버튼. `series`가 없는 자료 섹션(게임 등)에서 쓴다 |
@@ -288,7 +289,7 @@
 | `[data-glide]` + `.glide` | 슬라이딩 하이라이트(2.4). 목록(`ul`)에 `data-glide`만 붙이면 JS가 판을 넣고 `.has-glide`를 붙여 행 자체의 hover 배경을 끈다 |
 | `.cat-label--tint` | 카테고리 배지에 옅은 카테고리 색 면(12%). 홈 최근 글 |
 | `.arr` | `↗` 링크 화살표. 링크 hover·포커스 때 오른쪽 위로 3px |
-| `.split` (+ `__nav` `__item` `__panes` `__pane` `__label` `__more`) + `[data-split]` | 홈 둘러보기 스플릿. 상자 없이 왼쪽 목록 오른편 선 하나로만 나눈다. 패널은 한 칸에 겹쳐 두고 `.is-on`만 보인다(JS가 마우스·포커스로 교체). 폴더 글자는 `.folder__name` `__count` `__desc` `__list` `__date` `__title`, `.is-cloud` 등으로 `--cat` |
+| `.split` (+ `__nav` `__item` `__panes` `__pane` `__label` `__art` `__more`) + `[data-split]` | 홈 둘러보기 스플릿. 상자 없이 왼쪽 목록 오른편 선 하나로만 나눈다. 패널은 한 칸에 겹쳐 두고 `.is-on`만 보인다(JS가 마우스·포커스로 교체). 폴더 이름 `--fs-xl`, 목록 글자 `--fs-base`. `__art`는 폴더마다 1.5px 선 그림 SVG(cloud: 서버·연결선, database: 테이블 스키마, projects: 브랜치 병합·배포): 바탕 `.art-base`는 `--c-text-3`(라이트에서 `--c-line-strong`은 너무 옅다), 포인트 `.art-cat`은 `--cat`, 원 안은 `--c-bg`. 장식이라 `aria-hidden`. 폴더 글자는 `.folder__name` `__count` `__desc` `__list` `__date` `__title`, `.is-cloud` 등으로 `--cat` |
 | `.home-sec` | 홈 아래 섹션 묶음. 스크롤 등장이 덩어리째 한 번 걸리고, 안의 카드·행은 개별 등장에서 빠진다 |
 | `.home-ch` (+ `--top`) | 홈 챕터. 1024px 이상 `min-height: calc(100svh - var(--fixed-offset))` + 세로 가운데 + 위아래 `--s-8`, 1023px 이하 높이 자동 + 위 80px |
 | `.will-reveal` / `.is-in` | 스크롤 등장. JS가 붙이는 클래스라 직접 쓰지 않는다. `--i`로 시차 |
@@ -384,7 +385,7 @@
 - [ ] 목록을 카드 대신 `.row`로 만들 수 있는지 먼저 검토했는가?
 - [ ] 390px 폭(모바일)에서 가로 스크롤이 생기지 않는가?
 - [ ] 키보드 Tab으로 이동할 때 포커스 링이 보이는가?
-- [ ] 새 모션이 2.4 규칙(transform·opacity·clip-path만, 한 번 재생, 1.2초 이내, 무한 반복은 커서와 홈 상태 펄스 둘뿐)을 지키는가?
+- [ ] 새 모션이 2.4 규칙(transform·opacity·clip-path만(SVG 선은 stroke-dashoffset), 한 번 재생, 1.2초 이내, 무한 반복은 커서와 홈 상태 펄스 둘뿐)을 지키는가?
 - [ ] `prefers-reduced-motion: reduce`에서 내용이 모두 보이는가? (`.will-reveal`이 숨긴 채 남지 않는가)
 - [ ] 부팅 화면이 2.5초 안에 걷히는가? 같은 세션 두 번째 페이지에서 안 뜨는가?
 - [ ] hover `transform`이 `animation` 고정(`forwards`/`both`)에 덮이지 않는가?

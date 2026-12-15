@@ -150,7 +150,7 @@ home_side: true
 {% assign db_items = site.data.database_links | default: empty_array %}
 
 <div class="home-sec home-ch">
-<div class="section-head section-head--band"><h2>최근에 쓴 글</h2><span class="section-head__aside">최근 3편</span></div>
+<div class="section-head section-head--idx"><span class="sec-idx" aria-hidden="true">01</span><h2>최근에 쓴 글</h2><span class="section-head__aside">최근 3편</span></div>
 {%- comment -%} 최근 글 3편: 날짜 | 제목 + 한 줄 | 카테고리 배지. 마우스를 따라 하이라이트 판이 미끄러진다(data-glide) {%- endcomment -%}
 {% assign recent_posts = site.posts | slice: 0, 3 %}
 {% if recent_posts.size > 0 %}
@@ -171,7 +171,7 @@ home_side: true
 </div>
 
 <div class="home-sec home-ch">
-<div class="section-head"><h2>둘러보기</h2><span class="section-head__aside">ls -l ~/</span></div>
+<div class="section-head section-head--idx"><span class="sec-idx" aria-hidden="true">02</span><h2>둘러보기</h2><span class="section-head__aside">ls -l ~/</span></div>
 {%- comment -%} 스플릿: 왼쪽 큰 폴더 이름 3개, 오른쪽은 고른 폴더의 최근 3개(마우스·포커스로 교체, JS [data-split]). 1023px 이하는 세 폴더를 차례로 {%- endcomment -%}
 {% assign db_recent = db_items | reverse %}
 <div class="split" data-split>
@@ -183,18 +183,21 @@ home_side: true
 <div class="split__panes">
 <section class="split__pane is-cloud is-on" data-pane="cloud" aria-label="cloud 최근 글">
 <p class="split__label folder__name">~/cloud</p>
+<svg class="split__art" viewBox="0 0 240 96" aria-hidden="true" focusable="false"><g class="art-base"><rect class="draw" x="8" y="28" width="44" height="40" rx="2" pathLength="1"/><path class="draw" d="M14 40H46M14 52H46" pathLength="1"/><path class="draw" d="M52 48H112M127 44L186 22M127 52L186 74" pathLength="1"/><rect class="draw" x="186" y="6" width="46" height="32" rx="2" pathLength="1"/><rect class="draw" x="186" y="58" width="46" height="32" rx="2" pathLength="1"/></g><g class="art-cat"><circle class="draw" cx="120" cy="48" r="8" pathLength="1"/><circle class="draw" cx="44" cy="60" r="2" pathLength="1"/><circle class="draw" cx="224" cy="22" r="2" pathLength="1"/><circle class="draw" cx="224" cy="74" r="2" pathLength="1"/></g></svg>
 <p class="folder__desc">모듈별 일차 학습노트</p>
 <ul class="folder__list" data-glide>{% for p in cloud_posts limit: 3 %}<li><a href="{{ p.url | relative_url }}"><span class="folder__date">{{ p.date | date: "%m.%d" }}</span><span class="folder__title">{{ p.title }}</span></a></li>{% endfor %}</ul>
 <a class="split__more" href="{{ '/cloud/' | relative_url }}">cd ~/cloud <span class="arr" aria-hidden="true">↗</span></a>
 </section>
 <section class="split__pane is-database" data-pane="database" aria-label="database 최근 자료">
 <p class="split__label folder__name">~/database</p>
+<svg class="split__art" viewBox="0 0 240 96" aria-hidden="true" focusable="false"><g class="art-base"><rect class="draw" x="8" y="8" width="70" height="80" rx="2" pathLength="1"/><path class="draw" d="M8 24H78M8 40H78M8 56H78M8 72H78" pathLength="1"/><rect class="draw" x="150" y="6" width="82" height="32" rx="2" pathLength="1"/><path class="draw" d="M150 18H232" pathLength="1"/><rect class="draw" x="150" y="58" width="82" height="32" rx="2" pathLength="1"/><path class="draw" d="M150 70H232" pathLength="1"/></g><g class="art-cat"><path class="draw" d="M78 32H110V22H150M110 32V74H150" pathLength="1"/><circle class="draw" cx="16" cy="32" r="2" pathLength="1"/><circle class="draw" cx="16" cy="48" r="2" pathLength="1"/></g></svg>
 <p class="folder__desc">문제와 풀이, 게임, 아티팩트</p>
 <ul class="folder__list" data-glide>{% for d in db_recent limit: 3 %}<li><a href="{{ d.url | default: '/database/' | relative_url }}"{% if d.url %} target="_blank" rel="noopener"{% endif %}><span class="folder__date">{{ d.category | downcase | truncate: 6, "" }}</span><span class="folder__title">{{ d.title }}</span></a></li>{% endfor %}</ul>
 <a class="split__more" href="{{ '/database/' | relative_url }}">cd ~/database <span class="arr" aria-hidden="true">↗</span></a>
 </section>
 <section class="split__pane is-projects" data-pane="projects" aria-label="projects 최근 글">
 <p class="split__label folder__name">~/projects</p>
+<svg class="split__art" viewBox="0 0 240 96" aria-hidden="true" focusable="false"><g class="art-base"><path class="draw" d="M8 64H216" pathLength="1"/><circle class="draw" cx="24" cy="64" r="4" pathLength="1"/><circle class="draw" cx="96" cy="28" r="4" pathLength="1"/><circle class="draw" cx="124" cy="28" r="4" pathLength="1"/></g><g class="art-cat"><path class="draw" d="M40 64C60 64 60 28 80 28H140C160 28 160 64 176 64" pathLength="1"/><circle class="draw" cx="176" cy="64" r="6" pathLength="1"/><path class="draw" d="M216 56L230 64L216 72" pathLength="1"/></g></svg>
 <p class="folder__desc">모듈별 결과물과 연동기</p>
 <ul class="folder__list" data-glide>{% for p in proj_posts limit: 3 %}<li><a href="{{ p.url | relative_url }}"><span class="folder__date">{{ p.date | date: "%m.%d" }}</span><span class="folder__title">{{ p.project_name | default: p.title }}</span></a></li>{% endfor %}</ul>
 <a class="split__more" href="{{ '/projects/' | relative_url }}">cd ~/projects <span class="arr" aria-hidden="true">↗</span></a>
@@ -204,7 +207,7 @@ home_side: true
 </div>
 
 <div class="home-sec home-ch">
-<div class="section-head"><h2>GitHub 잔디</h2><span class="section-head__aside"><a href="https://github.com/paaaraaaeaaa" target="_blank" rel="noopener">github.com/paaaraaaeaaa <span class="arr" aria-hidden="true">↗</span></a></span></div>
+<div class="section-head section-head--idx"><span class="sec-idx" aria-hidden="true">03</span><h2>GitHub 잔디</h2><span class="section-head__aside"><a href="https://github.com/paaaraaaeaaa" target="_blank" rel="noopener">github.com/paaaraaaeaaa <span class="arr" aria-hidden="true">↗</span></a></span></div>
 {%- comment -%} 외부 이미지 두 개를 같은 벤토 카드 틀에 넣는다. 1024px 이상 streak 2칸 : contributions 4칸 {%- endcomment -%}
 <div class="bento bento--gh">
 <section class="bento__card gh-card gh-card--streak" aria-label="GitHub 연속 기여">
