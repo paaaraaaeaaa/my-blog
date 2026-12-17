@@ -1002,7 +1002,10 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .home-page .page { padding-inline-end: 0 !important; }   /* 오른쪽 패널이 없으므로 가운데가 그 자리까지 쓴다 */
 /* 왼쪽 프로필 첫 줄(사진 윗선)과 오른쪽 `$ cat ~/README.md` 윗선을 같은 높이에 둔다. 프로필과 본문 사이는 테마 여백 1rem + --s-7 = 약 --s-8 */
 .home-page .sidebar .h-card { margin-top: 0; }
-@media (min-width: 1024px) { .home-page .page { padding-inline-start: var(--s-7) !important; } }
+@media (min-width: 1024px) {
+  .home-page .page { padding-inline-start: var(--s-7) !important; }
+  .page__content .home-intro__cmd { position: relative; top: -.35em; }   /* 줄 높이의 위쪽 여백만큼 올려 글자 윗선을 사진 윗선에 맞춘다(자리는 그대로) */
+}
 .home-sec { margin-top: var(--s-8); }
 .page__content .home-sec > .section-head { margin: 0 0 var(--s-5); }
 
@@ -1023,7 +1026,7 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 
 /* 둘러보기: 스플릿. 왼쪽 큰 폴더 이름(.split__item), 오른쪽 패널(.split__pane)은 한 칸에 겹쳐 두고 고른 것만 보인다(JS [data-split]).
    박스 없이 선 하나(왼쪽 목록 오른편)로만 나눈다 */
-.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-6); align-items: start; }   /* 가운데 선 양쪽 여백 = --s-6 (nav padding-right와 같음) */
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-6); align-items: stretch; }   /* 가운데 선 양쪽 여백 = --s-6 (nav padding-right와 같음). stretch라 선이 탭이 아니라 패널 높이만큼 이어진다 */
 .page__content .split__nav { display: flex; flex-direction: column; gap: var(--s-1); margin: 0; padding: 0 var(--s-6) 0 0; list-style: none; border-right: 1px solid var(--c-line); }
 .page__content .split__nav li { margin: 0; }
 .split__item:focus { outline: none; }   /* 테마 button:focus 대신 전역 :focus-visible 링 */
@@ -1068,7 +1071,8 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 /* 학습 여정: 왼쪽 모듈 트랙(3) | 오른쪽 최근 4주 기록(2). 위아래와 사이 1px 선만 */
 .journey { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); border-block: 1px solid var(--c-line); }
 .journey > * { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; padding: var(--s-5) 0; }
-.page__content .journey .track__detail, .page__content .journey .journey__count { margin-top: auto; }   /* 두 칸의 마지막 줄(모듈 설명 · 개수)을 같은 높이에 */
+.page__content .journey .journey__count { margin-top: auto; }   /* 두 칸의 마지막 줄(모듈 설명 · 개수)을 같은 높이에 */
+.page__content .journey .track__wrap { margin-block: auto; }   /* 오른쪽 히트맵이 더 높아 남는 세로 여백은 막대 위·아래로 반씩 나눈다(막대 아래만 비지 않게). 설명 줄은 자연히 맨 아래 */
 .journey__track { padding-right: var(--s-6); }
 .journey__log { padding-left: var(--s-6); border-left: 1px solid var(--c-line); }
 .page__content .journey p { margin: 0; }
@@ -1080,7 +1084,7 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 /* 모듈 트랙: 모듈마다 날짜 길이만큼(flex-grow) 칸, 칸 안은 지난 날짜만큼 채움. 오늘 자리에 세로 눈금 */
 .track__wrap { position: relative; }
 .page__content .track__mods { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
-.page__content .track__mod { display: flex; flex-direction: column; gap: var(--s-1); flex-basis: 0; min-width: 0; margin: 0; }
+.page__content .track__mod { display: flex; flex-direction: column; gap: var(--s-1); flex-basis: 0; min-width: 0; margin: 0; container-type: inline-size; }
 .track__seg { position: relative; display: block; height: 6px; border-radius: var(--r-sm); background: var(--c-line); overflow: hidden; }
 .track__mod.is-upcoming .track__seg { box-sizing: border-box; border: 1px dashed var(--c-line-strong); background: transparent; }
 .track__fill { display: block; height: 100%; background: var(--c-signal); }
@@ -1089,6 +1093,7 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .track__mod.is-done .track__key { color: var(--c-text-2); }
 .track__mod.is-current .track__key { font-weight: var(--fw-bold); color: var(--c-signal); }
 .track__key:hover, .track__key.is-on { color: var(--c-text); }
+@container (max-width: 8rem) { .track__name { display: none; } }   /* 칸이 좁아 이름이 잘려 옆 칸 M번호에 붙을 때는 숨긴다. 이름은 아래 설명 줄이 보여 준다 */
 .track__now { position: absolute; top: -4px; width: 2px; height: 14px; margin-left: -1px; background: var(--c-text); pointer-events: none; }
 .page__content .track__detail { min-height: 1.6em; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-2); }
 /* 최근 4주 기록: 줄 = 주(월요일 날짜), 칸 = 월~금. 쓴 날은 채운 칸 = 그날 노트 링크 */
