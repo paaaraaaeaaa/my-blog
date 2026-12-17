@@ -173,7 +173,7 @@ home_side: true
 
 <section class="home-sec" aria-labelledby="h-recent">
 <div class="section-head"><h2 id="h-recent">최근 기록</h2><span class="section-head__aside">note · practice · project</span></div>
-{%- comment -%} 최근 3편: 날짜 | 종류(note·practice·project) + 제목 + 요약 한 줄 | 카테고리. 구분선과 여백만 {%- endcomment -%}
+{%- comment -%} 최근 3편: 날짜 | 종류(note·practice·project) | 제목 + 요약 한 줄 | 카테고리. 날짜·종류는 고정 칸이라 제목 시작선이 한 줄로 맞는다 {%- endcomment -%}
 {% assign recent_posts = site.posts | slice: 0, 3 %}
 {% if recent_posts.size > 0 %}
 <ul class="row-list row-list--recent">
@@ -183,7 +183,8 @@ home_side: true
 {% if post.type == "practice" %}{% assign kind = "practice" %}{% elsif cat == "Projects" %}{% assign kind = "project" %}{% else %}{% assign kind = "note" %}{% endif %}
 <li><a class="row is-{{ cat_key }}" href="{{ post.url | relative_url }}">
 <span class="row__date">{{ post.date | date: "%Y.%m.%d" }}</span>
-<span class="row__main"><span class="row__kind">{{ kind }}</span><span class="row__title">{{ post.title }}</span><span class="row__sub">{{ post.summary | default: post.excerpt | strip_html | strip_newlines | truncate: 100 }}</span></span>
+<span class="row__kind">{{ kind }}</span>
+<span class="row__main"><span class="row__title">{{ post.title }}</span><span class="row__sub">{{ post.summary | default: post.excerpt | strip_html | strip_newlines | truncate: 100 }}</span></span>
 <span class="row__aside"><span class="cat-label">{{ cat | default: "글" }}</span></span>
 </a></li>
 {% endfor %}

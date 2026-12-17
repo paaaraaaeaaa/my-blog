@@ -1000,6 +1000,9 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
    상자 대신 섹션 머리(## 제목)와 1px 선으로 나눈다. 움직이는 것은 아카이브 탭 교체·선 그림, 모듈 트랙 설명 줄 교체뿐.
    --------------------------------------------------------------------- */
 .home-page .page { padding-inline-end: 0 !important; }   /* 오른쪽 패널이 없으므로 가운데가 그 자리까지 쓴다 */
+/* 왼쪽 프로필 첫 줄(사진 윗선)과 오른쪽 `$ cat ~/README.md` 윗선을 같은 높이에 둔다. 프로필과 본문 사이는 테마 여백 1rem + --s-7 = 약 --s-8 */
+.home-page .sidebar .h-card { margin-top: 0; }
+@media (min-width: 1024px) { .home-page .page { padding-inline-start: var(--s-7) !important; } }
 .home-sec { margin-top: var(--s-8); }
 .page__content .home-sec > .section-head { margin: 0 0 var(--s-5); }
 
@@ -1007,9 +1010,9 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .home-intro { padding-bottom: var(--s-2); }
 .page__content .home-intro__cmd { margin: 0 0 var(--s-3) !important; font-size: var(--fs-sm); color: var(--c-text-2); }
 .page__content .home-intro__lead { margin: 0 0 var(--s-2); font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); letter-spacing: var(--ls-tight); color: var(--c-text); }
-.page__content .home-intro__sub { margin: 0 0 var(--s-4); color: var(--c-text-2); }
+.page__content .home-intro__sub { margin: 0 0 var(--s-3); color: var(--c-text-2); }
 /* 지금 한 줄: 일차 · 지금 모듈 · 최근 노트 링크 */
-.page__content .home-intro__now { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-4); margin: 0 0 var(--s-2); font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--c-text-2); }
+.page__content .home-intro__now { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-4); margin: 0 0 var(--s-2); font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--c-text-2); }
 .home-intro__mark { margin-right: calc(-1 * var(--s-2)); font-size: .6em; color: var(--c-signal); }
 .page__content .home-intro__now a { min-width: 0; color: var(--c-text) !important; text-decoration: none; }
 .page__content .home-intro__now a:hover { color: var(--c-signal) !important; }
@@ -1020,7 +1023,7 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 
 /* 둘러보기: 스플릿. 왼쪽 큰 폴더 이름(.split__item), 오른쪽 패널(.split__pane)은 한 칸에 겹쳐 두고 고른 것만 보인다(JS [data-split]).
    박스 없이 선 하나(왼쪽 목록 오른편)로만 나눈다 */
-.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-6) var(--s-8); align-items: start; }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-6); align-items: start; }   /* 가운데 선 양쪽 여백 = --s-6 (nav padding-right와 같음) */
 .page__content .split__nav { display: flex; flex-direction: column; gap: var(--s-1); margin: 0; padding: 0 var(--s-6) 0 0; list-style: none; border-right: 1px solid var(--c-line); }
 .page__content .split__nav li { margin: 0; }
 .split__item:focus { outline: none; }   /* 테마 button:focus 대신 전역 :focus-visible 링 */
@@ -1053,7 +1056,8 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .page__content .folder__desc { font-size: var(--fs-sm); color: var(--c-text-2); }
 .page__content .folder__list { margin: 0; padding: 0; list-style: none; }
 .page__content .folder__list li { margin: 0; }
-.folder__list a { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: var(--s-3); padding: var(--s-3) var(--s-4); font-size: var(--fs-base); color: var(--c-text-2) !important; text-decoration: none !important; }
+.page__content .folder__list { border-top: 1px solid var(--c-line); }
+.folder__list a { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: baseline; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--c-line); font-size: var(--fs-base); line-height: 1.5; color: var(--c-text-2) !important; text-decoration: none !important; }
 .folder__list a:hover { color: var(--c-text) !important; }
 .folder__date { font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); overflow: hidden; white-space: nowrap; }
 .folder__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1064,13 +1068,14 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 /* 학습 여정: 왼쪽 모듈 트랙(3) | 오른쪽 최근 4주 기록(2). 위아래와 사이 1px 선만 */
 .journey { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); border-block: 1px solid var(--c-line); }
 .journey > * { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; padding: var(--s-5) 0; }
+.page__content .journey .track__detail, .page__content .journey .journey__count { margin-top: auto; }   /* 두 칸의 마지막 줄(모듈 설명 · 개수)을 같은 높이에 */
 .journey__track { padding-right: var(--s-6); }
 .journey__log { padding-left: var(--s-6); border-left: 1px solid var(--c-line); }
 .page__content .journey p { margin: 0; }
 .page__content .journey__label { display: flex; justify-content: space-between; gap: var(--s-3); font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
 .journey__label b { font-size: var(--fs-sm); color: var(--c-text); font-variant-numeric: tabular-nums; }
-.page__content .journey__count { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
-.journey__count b { color: var(--c-text); font-variant-numeric: tabular-nums; }
+.page__content .journey__count { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
+.journey__count b { margin-left: var(--s-1); color: var(--c-text); font-variant-numeric: tabular-nums; }
 .page__content .journey__goal { margin: var(--s-3) 0 0; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
 /* 모듈 트랙: 모듈마다 날짜 길이만큼(flex-grow) 칸, 칸 안은 지난 날짜만큼 채움. 오늘 자리에 세로 눈금 */
 .track__wrap { position: relative; }
@@ -1087,17 +1092,19 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .track__now { position: absolute; top: -4px; width: 2px; height: 14px; margin-left: -1px; background: var(--c-text); pointer-events: none; }
 .page__content .track__detail { min-height: 1.6em; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-2); }
 /* 최근 4주 기록: 줄 = 주(월요일 날짜), 칸 = 월~금. 쓴 날은 채운 칸 = 그날 노트 링크 */
-.log { display: grid; gap: 4px; }
-.log__row { display: grid; grid-template-columns: 3rem repeat(5, 1.5rem); gap: 4px; align-items: center; }
+.log { display: grid; gap: var(--s-2); }
+.log__row { display: grid; grid-template-columns: 3.5rem repeat(5, 1.5rem); gap: var(--s-2); align-items: center; }
+.log__wk { font-variant-numeric: tabular-nums; }
 .log__row--head span, .log__wk { font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
 .log__row--head span { text-align: center; }
 .log .wdot { width: 1.5rem; height: 1.5rem; }
 
-/* 최근 기록: 날짜 | 종류 + 제목 + 요약 | 카테고리. 구분선과 여백만 */
-.row-list--recent .row { grid-template-columns: 7rem minmax(0, 1fr) auto; padding: var(--s-4) 0; }
+/* 최근 기록: 날짜 | 종류 | 제목 + 요약 | 카테고리. 날짜·종류는 고정 칸이라 제목 시작선이 일직선 */
+.row-list--recent .row { grid-template-columns: 6.5rem 5.5rem minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--s-4); padding: var(--s-5) 0; }
 .row-list--recent .row:hover { background: transparent; }
 .row-list--recent .row__title { font-size: var(--fs-md); }
-.row__kind { display: block; margin-bottom: 2px; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
+.row__kind { font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); white-space: nowrap; }
+.row-list--recent .row__sub { margin-top: var(--s-2); }
 
 /* 1024~1279px: 왼쪽 프로필 때문에 탭 칸이 좁아 개수를 이름 아래 줄로 */
 @media (min-width: 1024px) and (max-width: 1279px) {
@@ -1121,11 +1128,13 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
   .split__art .draw { stroke-width: 1.1; }   /* 작게 그려지는 만큼 굵게 */
 }
 @media (max-width: 640px) {
-  .row-list--recent .row { grid-template-columns: minmax(0, 1fr); }
+  .row-list--recent .row { grid-template-columns: auto minmax(0, 1fr); gap: var(--s-1) var(--s-3); padding: var(--s-4) 0; }   /* 윗줄 날짜 · 종류, 아래 제목 + 요약 · 카테고리 */
+  .row-list--recent .row__main, .row-list--recent .row__aside { grid-column: 1 / -1; }
+  .row-list--recent .row__aside { justify-self: start; }
   .page__content .home-sec > .section-head { flex-wrap: wrap; row-gap: var(--s-1); }   /* 제목은 한 줄, 보조 글은 아래로 */
   .page__content .home-sec > .section-head h2 { white-space: nowrap; }
   .track__name { display: none; }   /* 좁은 칸에는 M번호만 */
-  .log__row { grid-template-columns: 3rem repeat(5, 2.25rem); }
+  .log__row { grid-template-columns: 3.5rem repeat(5, 2.25rem); }
   .log .wdot { width: 2.25rem; height: 2.25rem; }   /* 눌러지는 칸이라 터치 대상으로 키운다 */
 }
 

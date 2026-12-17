@@ -1042,9 +1042,10 @@ document.addEventListener('DOMContentLoaded', function () {
 (function () {
   var panels = [].slice.call(document.querySelectorAll('.home-page .sidebar.sticky'));
   if (!panels.length) return;
-  var GAP = 24;
   var fit = function () {
-    var offset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fixed-offset')) || 0;
+    var root = getComputedStyle(document.documentElement);
+    var offset = parseFloat(root.getPropertyValue('--fixed-offset')) || 0;
+    var GAP = parseFloat(root.fontSize) * 1.5;   // --s-5 = 본문 첫 줄 위 여백(.page__inner-wrap). 같아야 프로필 윗선과 README 윗선이 맞는다
     panels.forEach(function (p) {
       var normal = offset + GAP;                                   // 평소 위치(상단바 아래)
       var bottomFit = window.innerHeight - p.offsetHeight - GAP;   // 패널 아래끝이 화면 아래끝에 닿는 위치
