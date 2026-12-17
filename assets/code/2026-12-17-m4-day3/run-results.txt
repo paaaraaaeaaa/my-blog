@@ -1,0 +1,138 @@
+# 실행 결과 기록 (Claude Code가 curl로 직접 확인한 것)
+# - 수업 코드(module01-spring-event)는 MySQL(menudb)을 쓴다. 수업 DB를 건드리지 않으려고, 수업 폴더 밖의 복사본에서
+#   DB만 메모리 H2(MySQL 모드)로 바꿔 실행했다. 스프링 트랜잭션·이벤트 동작은 같지만 MySQL에서 돌린 결과는 아니다.
+#   섹션 코드는 수정하지 않았다. 다만 마지막 변형에서는 일부러 EnrollmentEventListener 의 @Transactional(REQUIRES_NEW) 한 줄을 주석 처리했다.
+# - 포트는 8080 대신 8091~8094. 요청 순서는 http/*.http 의 1~5번과 같다.
+# - [B]는 수업 코드가 아니라 확인용으로 따로 만든 example/ 코드의 실행 결과이다. (@Async, @Cacheable 은 수업 폴더에 코드가 없다.)
+# - 실행 환경: Java 21, Spring Boot 4.2.0
+
+# =====================================================================
+# [A] 수업 코드 section01~03, 그리고 REQUIRES_NEW 를 주석 처리한 변형
+# =====================================================================
+
+================ section01 (이벤트 없이 직접 호출)
+--- 1. POST /payments?enrollmentId=1&amount=150000
+HTTP 200
+{"enrollmentId":1,"amount":150000,"paymentId":1,"requestedAt":"2026-12-17T17:16:35.8650608","status":"COMPLETED"}
+--- 2. PUT /notification/fail-mode?enabled=true
+HTTP 200
+알림 시스템 장애 모드 : true
+--- 3. POST /payments?enrollmentId=2&amount=100000
+HTTP 500
+{"timestamp":"2026-12-17T08:16:36.497Z","status":500,"error":"Internal Server Error","path":"/payments"}
+--- 4. GET /payments
+HTTP 200
+[{"enrollmentId":1,"amount":150000,"paymentId":1,"requestedAt":"2026-12-17T17:16:35.865061","status":"COMPLETED"}]
+--- 5. GET /enrollments
+HTTP 200
+[{"enrollmentId":1,"status":"APPROVED","studentName":"홍길동"},{"enrollmentId":2,"status":"APPLIED","studentName":"유관순"}]
+--- 서버 로그 (결제·수강·알림·예외)
+17:16:35.934 [nio-8091-exec-2] PaymentService                 : [결제] 결제 완료됨 - paymentId=1
+17:16:35.945 [nio-8091-exec-2] EnrollmentService              : [수강] 수강 승인됨 - enrollmentId=1, 트랜잭션=com.wanted.event.section01.coupling.PaymentService.pay
+17:16:35.946 [nio-8091-exec-2] NotificationSender             : [알림] 150000원 결제가 완료되었습니다.
+17:16:36.464 [nio-8091-exec-6] PaymentService                 : [결제] 결제 완료됨 - paymentId=2
+17:16:36.465 [nio-8091-exec-6] EnrollmentService              : [수강] 수강 승인됨 - enrollmentId=2, 트랜잭션=com.wanted.event.section01.coupling.PaymentService.pay
+java.lang.IllegalStateException: 알림 시스템 장애로 알림을 보내지 못했습니다.
+
+================ section02 (@EventListener)
+--- 1. POST /payments?enrollmentId=1&amount=150000
+HTTP 200
+{"enrollmentId":1,"amount":150000,"paymentId":1,"requestedAt":"2026-12-17T17:16:48.166364","status":"COMPLETED"}
+--- 2. PUT /notification/fail-mode?enabled=true
+HTTP 200
+알림 시스템 장애 모드 : true
+--- 3. POST /payments?enrollmentId=2&amount=100000
+HTTP 500
+{"timestamp":"2026-12-17T08:16:48.806Z","status":500,"error":"Internal Server Error","path":"/payments"}
+--- 4. GET /payments
+HTTP 200
+[{"enrollmentId":1,"amount":150000,"paymentId":1,"requestedAt":"2026-12-17T17:16:48.166364","status":"COMPLETED"}]
+--- 5. GET /enrollments
+HTTP 200
+[{"enrollmentId":1,"status":"APPROVED","studentName":"홍길동"},{"enrollmentId":2,"status":"APPLIED","studentName":"유관순"}]
+--- 서버 로그 (결제·수강·알림·예외)
+17:16:48.233 [nio-8092-exec-2] PaymentService                 : [결제] 결제 완료됨 - paymentId=1
+17:16:48.252 [nio-8092-exec-2] EnrollmentService              : [수강] 수강 승인됨 - enrollmentId=1, 트랜잭션=com.wanted.event.section02.event.PaymentService.pay
+17:16:48.252 [nio-8092-exec-2] NotificationSender             : [알림] 150000원 결제가 정상 완료 되었습니다!
+17:16:48.297 [nio-8092-exec-2] PaymentService                 : [결제] 결제하기 메서드 끝 (아직 커밋 전)
+17:16:48.771 [nio-8092-exec-6] PaymentService                 : [결제] 결제 완료됨 - paymentId=2
+17:16:48.773 [nio-8092-exec-6] EnrollmentService              : [수강] 수강 승인됨 - enrollmentId=2, 트랜잭션=com.wanted.event.section02.event.PaymentService.pay
+java.lang.IllegalStateException: 알림 시스템 장애로 알림을 보내지 못했습니다.
+
+================ section03 (@TransactionalEventListener + REQUIRES_NEW)
+--- 1. POST /payments?enrollmentId=1&amount=150000
+HTTP 200
+{"enrollmentId":1,"amount":150000,"paymentId":1,"requestedAt":"2026-12-17T17:17:05.2124859","status":"COMPLETED"}
+--- 2. PUT /notification/fail-mode?enabled=true
+HTTP 200
+알림 시스템 장애 모드 : true
+--- 3. POST /payments?enrollmentId=2&amount=100000
+HTTP 200
+{"enrollmentId":2,"amount":100000,"paymentId":2,"requestedAt":"2026-12-17T17:17:05.8684989","status":"COMPLETED"}
+--- 4. GET /payments
+HTTP 200
+[{"enrollmentId":1,"amount":150000,"paymentId":1,"requestedAt":"2026-12-17T17:17:05.212486","status":"COMPLETED"},{"enrollmentId":2,"amount":100000,"paymentId":2,"requestedAt":"2026-12-17T17:17:05.868499","status":"COMPLETED"}]
+--- 5. GET /enrollments
+HTTP 200
+[{"enrollmentId":1,"status":"APPROVED","studentName":"홍길동"},{"enrollmentId":2,"status":"APPROVED","studentName":"유관순"}]
+--- 서버 로그 (결제·수강·알림·예외)
+17:17:05.271 [nio-8093-exec-2] PaymentService                 : [결제] 결제 완료됨 - paymentId=1
+17:17:05.276 [nio-8093-exec-2] PaymentService                 : [결제] 결제하기 메서드 끝 (아직 커밋 전)
+17:17:05.304 [nio-8093-exec-2] EnrollmentService              : [수강] 수강 승인됨 - enrollmentId=1, 트랜잭션=com.wanted.event.section03.transaction.EnrollmentEventListener.approve
+17:17:05.320 [nio-8093-exec-2] NotificationSender             : [알림] 150000원 결제 완료!
+17:17:05.871 [nio-8093-exec-6] PaymentService                 : [결제] 결제 완료됨 - paymentId=2
+17:17:05.872 [nio-8093-exec-6] PaymentService                 : [결제] 결제하기 메서드 끝 (아직 커밋 전)
+17:17:05.875 [nio-8093-exec-6] EnrollmentService              : [수강] 수강 승인됨 - enrollmentId=2, 트랜잭션=com.wanted.event.section03.transaction.EnrollmentEventListener.approve
+java.lang.IllegalStateException: 알림 시스템 장애로 알림을 보내지 못했습니다.
+
+================ section03 변형 (REQUIRES_NEW 주석 처리)
+--- 1. POST /payments?enrollmentId=1&amount=150000
+HTTP 200
+{"enrollmentId":1,"amount":150000,"paymentId":1,"requestedAt":"2026-12-17T17:17:26.9200376","status":"COMPLETED"}
+--- 2. PUT /notification/fail-mode?enabled=true
+HTTP 200
+알림 시스템 장애 모드 : true
+--- 3. POST /payments?enrollmentId=2&amount=100000
+HTTP 200
+{"enrollmentId":2,"amount":100000,"paymentId":2,"requestedAt":"2026-12-17T17:17:27.486343","status":"COMPLETED"}
+--- 4. GET /payments
+HTTP 200
+[{"enrollmentId":1,"amount":150000,"paymentId":1,"requestedAt":"2026-12-17T17:17:26.920038","status":"COMPLETED"},{"enrollmentId":2,"amount":100000,"paymentId":2,"requestedAt":"2026-12-17T17:17:27.486343","status":"COMPLETED"}]
+--- 5. GET /enrollments
+HTTP 200
+[{"enrollmentId":1,"status":"APPLIED","studentName":"홍길동"},{"enrollmentId":2,"status":"APPLIED","studentName":"유관순"}]
+--- 서버 로그 (결제·수강·알림·예외)
+17:17:26.984 [nio-8094-exec-2] PaymentService                 : [결제] 결제 완료됨 - paymentId=1
+17:17:26.987 [nio-8094-exec-2] PaymentService                 : [결제] 결제하기 메서드 끝 (아직 커밋 전)
+17:17:27.012 [nio-8094-exec-2] EnrollmentService              : [수강] 수강 승인됨 - enrollmentId=1, 트랜잭션=com.wanted.event.common.enrollment.EnrollmentService.approve
+17:17:27.013 [nio-8094-exec-2] NotificationSender             : [알림] 150000원 결제 완료!
+17:17:27.488 [nio-8094-exec-6] PaymentService                 : [결제] 결제 완료됨 - paymentId=2
+17:17:27.488 [nio-8094-exec-6] PaymentService                 : [결제] 결제하기 메서드 끝 (아직 커밋 전)
+17:17:27.490 [nio-8094-exec-6] EnrollmentService              : [수강] 수강 승인됨 - enrollmentId=2, 트랜잭션=com.wanted.event.common.enrollment.EnrollmentService.approve
+java.lang.IllegalStateException: 알림 시스템 장애로 알림을 보내지 못했습니다.
+
+# =====================================================================
+# [B] example/ 확인용 코드 (@Async, @Cacheable)
+# =====================================================================
+
+##### [1] @Async 호출 (프록시를 거치는 외부 호출)
+호출 반환까지 2ms, 호출한 스레드=main
+  [work:외부호출] 실행 스레드=task-1
+##### [2] @Async self-invocation (같은 클래스 안에서 this 로 호출)
+  [inner] 실행 스레드=main
+호출 반환까지 304ms
+##### [3] 이벤트: 동기 리스너 vs @Async 리스너
+  [동기 리스너] 스레드=main
+  [@Async 리스너] 스레드=task-2
+publishEvent 반환까지 306ms
+##### [4] @Cacheable
+1회차 -> 상품1(v1) (DB 조회 횟수=1)
+2회차 -> 상품1(v1) (DB 조회 횟수=1)
+다른 키(2L) -> 상품2(v1) (DB 조회 횟수=2)
+##### [5] @CacheEvict 뒤 다시 조회
+evict 뒤 1L -> 상품1(v1) (DB 조회 횟수=3)
+##### [6] @CachePut
+put -> 상품1(v2) (DB 조회 횟수=4)
+put 뒤 1L -> 상품1(v2) (DB 조회 횟수=4)
+##### [7] @Cacheable self-invocation
+viaSelf 2번 호출 -> DB 조회 2회 (캐시가 적용되면 1회)

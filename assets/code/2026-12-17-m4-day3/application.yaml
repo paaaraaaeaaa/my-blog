@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: module01-spring-event
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/menudb
+    username: wanted
+    password: ********
+  jpa:
+    # JPA 가 실행하는 SQL 을 콘솔에 출력한다. (리스너가 언제 DB 에 접근하는지 확인하는 용도)
+    show-sql: true
+    # 웹 요청이 끝날 때까지 영속성 컨텍스트를 열어 두는 기능(OSIV)을 끈다.
+    # -> 트랜잭션 경계가 서비스 계층에서 끝나는 것을 그대로 확인하기 위해서이다.
+    open-in-view: false
+    hibernate:
+      # sql/lms-script.sql 로 생성한 테이블을 그대로 사용한다.
+      ddl-auto: none
+
+logging:
+  pattern:
+    # 이벤트 수업의 핵심은 "어느 스레드에서, 어느 순서로" 실행되었는가 이다.
+    # 그래서 로그에 시간(ms), 스레드 이름, 클래스 이름이 잘 보이도록 패턴을 지정한다.
+    console: "%d{HH:mm:ss.SSS} [%-15.15thread] %-30.30logger{0} : %msg%n"
+  level:
+    root: warn
+    com.wanted: info
+    # 트랜잭션 시작/커밋/롤백 시점을 보고 싶다면 아래 주석을 해제한다.
+    # org.springframework.orm.jpa.JpaTransactionManager: debug

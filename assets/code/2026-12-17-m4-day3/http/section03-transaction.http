@@ -1,0 +1,23 @@
+### =====================================================================
+### section03. @TransactionalEventListener - 결제가 커밋된 뒤에 리스너를 실행한다.
+### - 실행 : Section03Application
+### - 실행 전 sql/lms-script.sql 로 데이터를 초기화한다.
+### =====================================================================
+
+### 1. 결제하기 (1번 수강, 15만원) -> 콘솔 : "결제하기 메서드 끝" 다음에 리스너가 실행된다. 수강 승인은 새 트랜잭션(EnrollmentEventListener.approve)에서 실행된다.
+POST http://localhost:8080/payments?enrollmentId=1&amount=150000
+
+### 2. 알림 시스템 장애 모드 켜기
+PUT http://localhost:8080/notification/fail-mode?enabled=true
+
+### 3. 결제하기 (2번 수강) -> 200 : 알림은 실패했지만(콘솔에 예외 로그) 결제는 이미 커밋되었다.
+POST http://localhost:8080/payments?enrollmentId=2&amount=100000
+
+### 4. 2번 결제가 저장되어 있다.
+GET http://localhost:8080/payments
+
+### 5. 2번 수강도 APPROVED 이다.
+GET http://localhost:8080/enrollments
+
+### [실습] EnrollmentEventListener 의 @Transactional(REQUIRES_NEW) 를 주석 처리하고, DB 를 초기화하고, 재시작한 뒤
+###        1번 요청을 다시 보내 보자. -> "수강 승인됨" 로그는 찍히지만 5번에서 1번 수강은 APPLIED 그대로이다.

@@ -1,0 +1,20 @@
+### =====================================================================
+### section02. 스프링 이벤트 - 결제는 이벤트만 발행하고, 수강·알림이 구독한다.
+### - 실행 : Section02Application
+### - 실행 전 sql/lms-script.sql 로 데이터를 초기화한다.
+### =====================================================================
+
+### 1. 결제하기 (1번 수강, 15만원) -> 콘솔 : 리스너가 같은 스레드(nio-8080-exec-N), 같은 트랜잭션(PaymentService.pay)에서 실행된다. 15만원 이상이라 관리자 알림도 실행된다.
+POST http://localhost:8080/payments?enrollmentId=1&amount=150000
+
+### 2. 알림 시스템 장애 모드 켜기
+PUT http://localhost:8080/notification/fail-mode?enabled=true
+
+### 3. 결제하기 (2번 수강) -> 500 : 리스너도 같은 트랜잭션이므로 알림 실패가 결제까지 롤백시킨다.
+POST http://localhost:8080/payments?enrollmentId=2&amount=100000
+
+### 4. 2번 결제는 저장되지 않았다. (롤백)
+GET http://localhost:8080/payments
+
+### 5. 2번 수강도 APPLIED 그대로이다. (롤백)
+GET http://localhost:8080/enrollments

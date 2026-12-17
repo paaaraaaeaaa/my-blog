@@ -1,0 +1,20 @@
+### =====================================================================
+### section01. 이벤트가 없을 때 - 결제가 수강, 알림 컨텍스트를 직접 호출
+### - 실행 : Section01Application
+### - 실행 전 sql/lms-script.sql 로 데이터를 초기화한다.
+### =====================================================================
+
+### 1. 결제하기 (1번 수강, 15만원) -> 결제 완료됨 + 수강 승인됨 + 알림
+POST http://localhost:8080/payments?enrollmentId=1&amount=150000
+
+### 2. 알림 시스템 장애 모드 켜기
+PUT http://localhost:8080/notification/fail-mode?enabled=true
+
+### 3. 결제하기 (2번 수강) -> 500 : 알림 실패 때문에 결제까지 실패한다.
+POST http://localhost:8080/payments?enrollmentId=2&amount=100000
+
+### 4. 2번 결제는 저장되지 않았다. (롤백)
+GET http://localhost:8080/payments
+
+### 5. 2번 수강도 APPLIED 그대로이다. (롤백)
+GET http://localhost:8080/enrollments

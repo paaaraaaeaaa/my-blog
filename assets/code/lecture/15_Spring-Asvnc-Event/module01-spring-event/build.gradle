@@ -1,0 +1,44 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.wanted'
+version = '0.0.1-SNAPSHOT'
+description = 'module01-spring-event'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // 이벤트(ApplicationEventPublisher, @EventListener)는 spring-context 에 포함되어 있어서 별도 의존성이 필요 없다.
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    compileOnly 'org.projectlombok:lombok'
+    runtimeOnly 'com.mysql:mysql-connector-j'
+    annotationProcessor 'org.projectlombok:lombok'
+}
+
+// 한글 문자열이 깨지지 않도록 소스 파일 인코딩을 UTF-8 로 지정한다.
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// 섹션마다 실행 클래스(SectionXXApplication)가 따로 있기 때문에
+// 하나의 메인 클래스를 찾는 작업과 실행 가능한 jar(bootJar) 생성은 하지 않는다.
+// -> 실습할 섹션의 SectionXXApplication 의 main 메서드를 IDE 에서 직접 실행한다.
+tasks.named('resolveMainClassName') {
+    enabled = false
+}
+
+tasks.named('bootJar') {
+    enabled = false
+}
