@@ -1,0 +1,195 @@
+module02-async 실행 결과 (2026-12-18, 직접 실행)
+=====================================================================
+환경
+- 수업 폴더를 수정하지 않고, 폴더 밖에 복사본을 만들어 실행했다.
+- 복사본에서 바꾼 것 : DB 를 MySQL 대신 메모리 H2(MySQL 모드)로, 테이블은 JPA 가 생성(ddl-auto: create), 포트는 8091.
+  (수업에서는 MySQL menudb, 포트 8080, sql/lms-script.sql 로 테이블을 만든다. MySQL 에서 돌린 결과는 아니다.)
+- Java 21.0.12, Spring Boot 4.2.0 (실행 클래스패스에서 확인한 스프링 프레임워크 7.1.0). 스레드 풀 설정은 수업 application.yaml 그대로(core 2, queue 10, max 4).
+- 한글 쿼리스트링(to=홍길동)은 퍼센트 인코딩해서 보냈다. 그대로 보내면 Tomcat 이 400 을 돌려준다. (호출 방식 문제이며 코드 문제가 아니다.)
+- 시간(ms)은 응답 본문의 "응답까지 N ms" 와 curl 로 잰 실측 시간이다.
+
+---------------------------------------------------------------------
+[A] section01 - 수업 폴더 그대로 (sendAsync, send 에 @Async 가 아직 없는 상태)
+---------------------------------------------------------------------
+### 1 sync : 동기 : 응답까지 2011ms [HTTP 200] (실측 2165ms)
+### 2 async(as-is) : 비동기 : 응답까지 2013ms [HTTP 200] (실측 2155ms)
+### 3 parallel(as-is) : 이메일 발송 완료, 문자 발송 완료 : 응답까지 4015ms [HTTP 200] (실측 4185ms)
+### 4 error : 요청 성공 (예외는 콘솔 로그에만 남는다.) [HTTP 200] (실측 208ms)
+### 5 self-invocation : self-invocation : 응답까지 4020ms [HTTP 200] (실측 4190ms)
+
+로그 (스레드 이름 : nio-8091-exec-N 은 톰캣 요청 스레드, async-N 은 @Async 스레드 풀)
+12:14:26.334 [nio-8091-exec-2] NotificationService            : [알림] 홍길동 에게 발송 완료
+12:14:28.539 [nio-8091-exec-3] NotificationService            : [알림] 홍길동 에게 발송 완료
+12:14:30.749 [nio-8091-exec-4] NotificationService            : [알림] 홍길동 에게 이메일 발송 완료
+12:14:32.759 [nio-8091-exec-4] NotificationService            : [알림] 홍길동 에게 문자 발송 완료
+12:14:33.569 [async-1        ] eAsyncUncaughtExceptionHandler : Unexpected exception occurred invoking async method: public void ...NotificationService.sendWithError(java.lang.String)
+java.lang.IllegalStateException: 홍길동 에게 알림 발송 실패
+12:14:36.396 [nio-8091-exec-6] NotificationService            : [알림] 홍길동 에게 발송 완료
+12:14:38.412 [nio-8091-exec-6] NotificationService            : [알림] 홍길동 에게 발송 완료
+
+해석
+- 2 번(async) 도 응답까지 2초가 걸리고 요청 스레드가 발송한다. @Async 가 없기 때문이다.
+- 3 번(parallel) 은 이메일과 문자가 2초 간격으로 같은 요청 스레드에서 순서대로 실행되어 4초가 걸린다.
+- 4 번(error) 만 @Async 가 붙어 있다. 요청은 즉시 성공하고, 예외는 async-1 스레드의 로그에만 남는다.
+- 5 번(self-invocation) 은 4초. 같은 클래스 안 호출이라 프록시를 거치지 않는다.
+
+---------------------------------------------------------------------
+[A-2] section01 - 같은 상태에서 bulk (10건 / 20건)
+---------------------------------------------------------------------
+- bulk 10 : 응답이 20.4초 뒤에 돌아왔다(실측 20386ms, 10건 x 2초, 요청 스레드 nio-8091-exec-7 혼자 순서대로 처리).
+- bulk 20 : 40초가 걸렸다(curl 제한 30초에 먼저 끊겼지만 로그에는 20건이 모두 nio-8091-exec-8 에서 순서대로 찍혔다). 거절은 없다.
+
+---------------------------------------------------------------------
+[B] section01 - 예시 : TODO 2·3 자리에 @Async 를 붙인 복사본 (example/NotificationService.java)
+---------------------------------------------------------------------
+### 2 async : 비동기 : 응답까지 2ms [HTTP 200] (실측 155ms)
+### 3 parallel : 이메일 발송 완료, 문자 발송 완료 : 응답까지 2015ms [HTTP 200] (실측 2172ms)
+### 5 self-invocation : self-invocation : 응답까지 4014ms [HTTP 200] (실측 4173ms)
+### 6 bulk 10 : 10건 중 10건 접수, 0건 거절 [HTTP 200] (실측 151ms)
+### 7 bulk 20 : 20건 중 14건 접수, 6건 거절 [HTTP 200] (실측 251ms)
+
+로그 (12:15:05 ~ 12:15:14 : async / parallel / self-invocation, 12:15:17 ~ 25 : bulk 10, 12:15:43 ~ : bulk 20)
+12:15:05.651 [async-1        ] NotificationService            : [알림] 홍길동 에게 발송 완료
+12:15:08.902 [async-1        ] NotificationService            : [알림] 홍길동 에게 문자 발송 완료
+12:15:08.902 [async-2        ] NotificationService            : [알림] 홍길동 에게 이메일 발송 완료
+12:15:12.172 [nio-8091-exec-5] NotificationService            : [알림] 홍길동 에게 발송 완료
+12:15:14.184 [nio-8091-exec-5] NotificationService            : [알림] 홍길동 에게 발송 완료
+12:15:17.474 [async-2        ] NotificationService            : [알림] 수강생2 에게 발송 완료
+12:15:17.474 [async-1        ] NotificationService            : [알림] 수강생1 에게 발송 완료
+12:15:19.486 [async-2        ] NotificationService            : [알림] 수강생4 에게 발송 완료
+12:15:19.486 [async-1        ] NotificationService            : [알림] 수강생3 에게 발송 완료
+12:15:21.489 [async-2        ] NotificationService            : [알림] 수강생5 에게 발송 완료
+12:15:21.489 [async-1        ] NotificationService            : [알림] 수강생6 에게 발송 완료
+12:15:23.491 [async-1        ] NotificationService            : [알림] 수강생8 에게 발송 완료
+12:15:23.491 [async-2        ] NotificationService            : [알림] 수강생7 에게 발송 완료
+12:15:25.496 [async-1        ] NotificationService            : [알림] 수강생9 에게 발송 완료
+12:15:25.496 [async-2        ] NotificationService            : [알림] 수강생10 에게 발송 완료
+12:15:43.851 [async-2        ] NotificationService            : [알림] 수강생2 에게 발송 완료
+12:15:43.851 [async-1        ] NotificationService            : [알림] 수강생1 에게 발송 완료
+12:15:43.851 [async-3        ] NotificationService            : [알림] 수강생13 에게 발송 완료
+12:15:43.851 [async-4        ] NotificationService            : [알림] 수강생14 에게 발송 완료
+12:15:45.854 [async-2        ] NotificationService            : [알림] 수강생3 에게 발송 완료
+12:15:45.854 [async-4        ] NotificationService            : [알림] 수강생6 에게 발송 완료
+12:15:45.854 [async-1        ] NotificationService            : [알림] 수강생4 에게 발송 완료
+12:15:45.854 [async-3        ] NotificationService            : [알림] 수강생5 에게 발송 완료
+12:15:47.859 [async-1        ] NotificationService            : [알림] 수강생9 에게 발송 완료
+12:15:47.859 [async-4        ] NotificationService            : [알림] 수강생8 에게 발송 완료
+12:15:47.859 [async-2        ] NotificationService            : [알림] 수강생7 에게 발송 완료
+12:15:47.859 [async-3        ] NotificationService            : [알림] 수강생10 에게 발송 완료
+12:15:49.862 [async-4        ] NotificationService            : [알림] 수강생12 에게 발송 완료
+12:15:49.862 [async-1        ] NotificationService            : [알림] 수강생11 에게 발송 완료
+
+해석
+- async 는 응답까지 2ms. 발송은 async-1 스레드가 한다.
+- parallel 은 이메일과 문자가 async-1, async-2 에서 같은 순간(12:15:08.902)에 끝나서 4초가 아니라 2초.
+- self-invocation 은 @Async 를 붙여도 여전히 4초, 요청 스레드에서 실행된다.
+- bulk 10 : 응답 151ms. 로그에는 async-1, async-2 만 보이고 2건씩 2초 간격으로 처리된다. (core 2, 나머지는 큐 대기)
+- bulk 20 : 14건 접수, 6건 거절. core 2 + 큐 10 으로 12건, 큐가 찬 뒤 스레드가 4개까지 늘어 2건(수강생13, 14)이 더 접수된다. 
+  나머지 6건은 TaskRejectedException.
+
+---------------------------------------------------------------------
+[C] section02 - 결제 시스템을 비동기로 호출 (결제 시스템 응답 3초)
+---------------------------------------------------------------------
+### 1 POST 결제하기(1번 수강) : {"enrollmentId":1,"amount":100000,"paymentId":1,"requestedAt":"2026-12-18T12:16:33.7061096","status":"REQUESTED"} [HTTP 202] (실측 307ms)
+### 1b 곧바로 GET 1 : {"enrollmentId":1,"amount":100000,"paymentId":1,"requestedAt":"2026-12-18T12:16:33.70611","status":"REQUESTED"} [HTTP 200] (실측 214ms)
+### 2 3초 뒤 GET 1 : {"enrollmentId":1,"amount":100000,"paymentId":1,"requestedAt":"2026-12-18T12:16:33.70611","status":"COMPLETED"} [HTTP 200] (실측 166ms)
+### 3 거절 모드 켜기 : 결제 시스템 거절 모드 : true [HTTP 200] (실측 176ms)
+### 4 POST 결제하기(2번 수강) : {"enrollmentId":2,"amount":100000,"paymentId":2,"requestedAt":"2026-12-18T12:16:38.3848618","status":"REQUESTED"} [HTTP 202] (실측 165ms)
+### 4b 곧바로 GET 2 : {"enrollmentId":2,"amount":100000,"paymentId":2,"requestedAt":"2026-12-18T12:16:38.384862","status":"REQUESTED"} [HTTP 200] (실측 171ms)
+### 5 3초 뒤 GET 2 : {"enrollmentId":2,"amount":100000,"paymentId":2,"requestedAt":"2026-12-18T12:16:38.384862","status":"FAILED"} [HTTP 200] (실측 149ms)
+
+로그
+12:16:33.756 [nio-8091-exec-2] PaymentService                 : [결제] 결제 시작됨 - paymentId=1
+12:16:33.768 [async-1        ] PaymentGateway                 : [결제 시스템] 승인 요청 - paymentId=1, amount=100000 (3초 소요)
+12:16:36.778 [async-1        ] PaymentGateway                 : [결제 시스템] 승인 응답 - paymentId=1, 승인=true
+12:16:36.781 [async-1        ] PaymentService                 : [결제] 결제 완료됨 - paymentId=1
+12:16:38.385 [nio-8091-exec-9] PaymentService                 : [결제] 결제 시작됨 - paymentId=2
+12:16:38.386 [async-2        ] PaymentGateway                 : [결제 시스템] 승인 요청 - paymentId=2, amount=100000 (3초 소요)
+12:16:41.399 [async-2        ] PaymentGateway                 : [결제 시스템] 승인 응답 - paymentId=2, 승인=false
+12:16:41.401 [async-2        ] PaymentService                 : [결제] 결제 실패됨 - paymentId=2
+
+해석
+- POST /payments 는 3초를 기다리지 않고 202 + REQUESTED 로 바로 돌아온다. 곧바로 조회해도 REQUESTED.
+- 결제 시스템 호출(승인 요청/응답)은 async-1 이 하고, 그 결과를 반영하는 결제 완료됨/결제 실패됨도 같은 async 스레드에서 실행된다.
+- 거절 모드를 켜면 3초 뒤 FAILED.
+
+---------------------------------------------------------------------
+[D] section03 - 재시도(@Retryable)와 스케줄러(@Scheduled)
+---------------------------------------------------------------------
+### 12:17:08 1-1 timeout 2회 : 다음 2번의 호출은 응답 시간 초과 [HTTP 200] (실측 176ms)
+### 12:17:08 1-2 결제하기(1번) : {"enrollmentId":1,"amount":100000,"paymentId":1,"requestedAt":"2026-12-18T12:17:08.6688374","status":"REQUESTED"} [HTTP 202] (실측 244ms)
+### 12:17:16 1-3 7초 뒤 GET 1 : {"enrollmentId":1,"amount":100000,"paymentId":1,"requestedAt":"2026-12-18T12:17:08.668837","status":"COMPLETED"} [HTTP 200] (실측 151ms)
+### 12:17:16 2-1 timeout 10회 : 다음 10번의 호출은 응답 시간 초과 [HTTP 200] (실측 162ms)
+### 12:17:16 2-2 결제하기(2번) : {"enrollmentId":2,"amount":100000,"paymentId":2,"requestedAt":"2026-12-18T12:17:16.6249797","status":"REQUESTED"} [HTTP 202] (실측 149ms)
+### 12:17:27 2-3 10초 뒤 GET 2 : {"enrollmentId":2,"amount":100000,"paymentId":2,"requestedAt":"2026-12-18T12:17:16.62498","status":"REQUESTED"} [HTTP 200] (실측 146ms)
+### 12:17:41 2-4 24초 뒤 GET 2 : {"enrollmentId":2,"amount":100000,"paymentId":2,"requestedAt":"2026-12-18T12:17:16.62498","status":"COMPLETED"} [HTTP 200] (실측 162ms)
+### 12:17:41 3-1 timeout 0 : 다음 0번의 호출은 응답 시간 초과 [HTTP 200] (실측 148ms)
+### 12:17:41 3-1b reject 켜기 : 결제 시스템 거절 모드 : true [HTTP 200] (실측 166ms)
+### 12:17:42 3-2 결제하기(3번) : {"enrollmentId":3,"amount":100000,"paymentId":3,"requestedAt":"2026-12-18T12:17:42.0880774","status":"REQUESTED"} [HTTP 202] (실측 161ms)
+### 12:17:45 3-3 3초 뒤 GET 3 : {"enrollmentId":3,"amount":100000,"paymentId":3,"requestedAt":"2026-12-18T12:17:42.088077","status":"FAILED"} [HTTP 200] (실측 186ms)
+
+로그
+12:17:08.719 [nio-8091-exec-3] PaymentService                 : [결제] 결제 시작됨 - paymentId=1
+12:17:08.736 [async-1        ] PaymentGateway                 : [결제 시스템] 승인 요청 - paymentId=1
+12:17:09.747 [async-1        ] PaymentGateway                 : [결제 시스템] 결제 처리 (paymentId 당 한 번만 실행된다.) - paymentId=1, 승인=true
+12:17:09.748 [async-1        ] PaymentGateway                 : [결제 시스템] 응답 시간 초과 - paymentId=1
+12:17:10.266 [async-1        ] PaymentGateway                 : [결제 시스템] 승인 요청 - paymentId=1
+12:17:11.272 [async-1        ] PaymentGateway                 : [결제 시스템] 응답 시간 초과 - paymentId=1
+12:17:12.280 [async-1        ] PaymentGateway                 : [결제 시스템] 승인 요청 - paymentId=1
+12:17:13.291 [async-1        ] PaymentService                 : [결제] 결제 완료됨 - paymentId=1
+12:17:16.625 [nio-8091-exec-7] PaymentService                 : [결제] 결제 시작됨 - paymentId=2
+12:17:16.627 [async-2        ] PaymentGateway                 : [결제 시스템] 승인 요청 - paymentId=2
+12:17:17.637 [async-2        ] PaymentGateway                 : [결제 시스템] 결제 처리 (paymentId 당 한 번만 실행된다.) - paymentId=2, 승인=true
+12:17:17.637 [async-2        ] PaymentGateway                 : [결제 시스템] 응답 시간 초과 - paymentId=2
+12:17:18.140 [async-2        ] PaymentGateway                 : [결제 시스템] 승인 요청 - paymentId=2
+12:17:19.148 [async-2        ] PaymentGateway                 : [결제 시스템] 응답 시간 초과 - paymentId=2
+12:17:20.152 [async-2        ] PaymentGateway                 : [결제 시스템] 승인 요청 - paymentId=2
+12:17:21.161 [async-2        ] PaymentGateway                 : [결제 시스템] 응답 시간 초과 - paymentId=2
+12:17:23.176 [async-2        ] PaymentGateway                 : [결제 시스템] 승인 요청 - paymentId=2
+12:17:24.181 [async-2        ] PaymentGateway                 : [결제 시스템] 응답 시간 초과 - paymentId=2
+12:17:24.181 [async-2        ] PaymentController              : [결제] 재시도 모두 실패 (결제 시스템 응답 시간 초과 - paymentId=2) -> REQUESTED 로 두고 스케줄러가 다시 확인한다.
+12:17:32.265 [scheduling-1   ] PaymentService                 : [결제 재확인] paymentId=2
+12:17:42.090 [nio-8091-exec-6] PaymentService                 : [결제] 결제 시작됨 - paymentId=3
+12:17:42.090 [async-1        ] PaymentGateway                 : [결제 시스템] 승인 요청 - paymentId=3
+12:17:43.093 [async-1        ] PaymentGateway                 : [결제 시스템] 결제 처리 (paymentId 당 한 번만 실행된다.) - paymentId=3, 승인=false
+12:17:43.095 [async-1        ] PaymentService                 : [결제] 결제 실패됨 - paymentId=3
+
+해석
+- [1] 시간 초과 2번 : 승인 요청이 3번 찍힌다(첫 호출 + 재시도 2번). 간격은 약 0.5초 -> 1초. 마지막 호출이 성공해서 COMPLETED. "결제 처리" 는 한 번만 찍힌다(멱등).
+- [2] 시간 초과 10번 : 승인 요청 4번(첫 호출 + 재시도 3번, 간격 0.5 -> 1 -> 2초) 뒤 "재시도 모두 실패" 로그와 함께 REQUESTED 로 남는다.
+  10초 시점의 조회는 REQUESTED. 요청 후 15초가 지난 12:17:32 에 scheduling-1 스레드가 재확인해서 COMPLETED 로 마무리한다.
+  (시간 초과 카운터 10 중 4를 쓰고 6이 남는다. 이후 timeout?count=0 으로 초기화했다.)
+- [3] 거절 : 승인 요청이 한 번만 찍히고 FAILED.
+
+---------------------------------------------------------------------
+[E] 예시 프로필 application-load.yaml (core 8, queue 100, max 16) 로 section01(예시 B 상태) bulk 20
+---------------------------------------------------------------------
+12:18:33.770 [main           ] Section01Application           : The following 1 profile is active: "load"
+[load] 20건 중 20건 접수, 0건 거절
+사용된 스레드(건수) : async-1(2) async-2(2) async-3(2) async-4(2) async-5(3) async-6(3) async-7(3) async-8(3)
+- 같은 요청이 기본 설정(2/10/4)에서는 14건 접수, 6건 거절이었다.
+
+---------------------------------------------------------------------
+[F] section03 - .http 의 [실습] "서버가 꺼지면?" 을 재현 (수업 폴더 코드 그대로 / 수정본)
+---------------------------------------------------------------------
+이 실험만 DB 를 H2 파일 모드로 바꿨다. (서버를 껐다 켜도 결제 행이 남아야 하기 때문이다.)
+1. 결제하기(202) 직후 서버를 종료했다. 로그는 "승인 요청 - paymentId=1" 까지만 찍혔다. (결제 시스템의 "결제 처리" 는 1초 뒤라 기록되지 않았다.)
+2. 서버를 다시 켠 뒤 22초 동안 지켜봤다. (수업 코드 그대로)
+   - 22초 뒤 조회 : status = REQUESTED  (FAILED 로 정리되지 않는다.)
+   - scheduling-1 스레드가 3초마다 NullPointerException 을 냈다. (22초 동안 8번)
+     Cannot invoke "java.lang.Boolean.booleanValue()" because the return value of "...PaymentGateway.findResult(java.lang.Long)" is null
+   - 원인 : recheckRequestedPayments() 가 findResult() 의 반환값(Boolean, 기록이 없으면 null)을 boolean 으로 바로 받는다.
+            주석의 TODO 5 ("기록이 없으면(null) 실패로 처리한다") 가 아직 코드에 반영되지 않은 상태이다.
+3. example/PaymentService.java (두 줄 수정 : Boolean result = ...; boolean approved = Boolean.TRUE.equals(result);) 로 바꿔 같은 DB 로 다시 켰다.
+   - 결제 1번 조회 : status = FAILED, 로그 "[결제 재확인] paymentId=1" 한 번, NullPointerException 없음.
+
+---------------------------------------------------------------------
+[G] 수업 환경(IntelliJ, MySQL, 포트 8080)에서 직접 실행한 로그 — 글 본문에 옮긴 것
+---------------------------------------------------------------------
+위 [A]~[F] 와 달리 이 로그는 이 저장소의 복사본이 아니라 수업 환경(IntelliJ 실행, MySQL, 8080 포트)에서 내가 직접 실행해 본 결과를 글에 옮긴 것이다.
+09:37:17  [main]             Section01Application : Starting Section01Application
+10:11:05  [nio-8080-exec-3]  NotificationService  : [알림] 홍길동 에게 이메일 발송 완료
+10:11:07  [nio-8080-exec-3]  NotificationService  : [알림] 홍길동 에게 문자 발송 완료   (이메일과 문자가 같은 요청 스레드에서 2초 간격 -> @Async 가 없는 상태, [A] 3번과 같은 모양)
+10:39:06.173  [nio-8080-exec-1]  PaymentService  : [결제] 결제 시작됨 - paymentId=10
+10:39:06.188  [async-1]          PaymentGateway  : [결제 시스템] 승인 요청 - paymentId=10, amount=100000 (3초 소요)
+10:39:09.193  [async-1]          PaymentGateway  : [결제 시스템] 승인 응답 - paymentId=10, 승인=true   ([C] 와 같은 모양)

@@ -1,0 +1,25 @@
+### =====================================================================
+### section02. 결제 시스템을 비동기로 호출하기
+### - 실행 : Section02Application
+### - 실행 전 sql/lms-script.sql 로 데이터를 초기화한다.
+### =====================================================================
+
+### 1. 결제하기 -> 202 Accepted, REQUESTED (결제 시스템의 3초를 기다리지 않는다.)
+POST http://localhost:8080/payments?enrollmentId=1&amount=100000
+
+> {% client.global.set("paymentId", response.body.paymentId); %}
+
+### 2. 3초 뒤 결제 조회 -> COMPLETED (콘솔 : 결제 시스템 호출과 결과 반영은 async-N 스레드)
+GET http://localhost:8080/payments/{{paymentId}}
+
+### 3. 결제 시스템 거절 모드 켜기
+### 외부 시스템 오류 사항 가정
+PUT http://localhost:8080/payment-gateway/fail-mode?enabled=true
+
+### 4. 결제하기 (2번 수강)
+POST http://localhost:8080/payments?enrollmentId=2&amount=100000
+
+> {% client.global.set("paymentId", response.body.paymentId); %}
+
+### 5. 3초 뒤 결제 조회 -> FAILED
+GET http://localhost:8080/payments/{{paymentId}}
