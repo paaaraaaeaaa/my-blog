@@ -85,4 +85,4 @@
 - dir: "15_Spring-Asvnc-Event"
   module: 4
   title: "Spring Event / Async / Cache"
-  desc: "module01-spring-event(LMS 수강 신청·결제 도메인): section01 이벤트 없이 컨텍스트를 직접 호출할 때의 강한 결합과 롤백 전파, section02 ApplicationEventPublisher·@EventListener·@Order·condition, section03 @TransactionalEventListener(AFTER_COMMIT)와 REQUIRES_NEW, .http 파일로 호출 확인"
+  desc: "module01-spring-event(LMS 수강 신청·결제 도메인): section01 이벤트 없이 컨텍스트를 직접 호출할 때의 강한 결합과 롤백 전파, section02 ApplicationEventPublisher·@EventListener·@Order·condition, section03 @TransactionalEventListener(AFTER_COMMIT)와 REQUIRES_NEW, .http 파일로 호출 확인 / module02-async(결제 비동기·재시도): section01 @EnableAsync·@Async·CompletableFuture와 스레드 풀(core·queue·max), section02 외부 결제 시스템을 비동기로 호출하고 결과 반영, section03 @Retryable 재시도와 @Scheduled 재확인, .http 파일로 호출 확인"

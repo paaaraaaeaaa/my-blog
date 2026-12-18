@@ -1,0 +1,10 @@
+# [예시 코드] 수업 폴더에는 없는 파일이다. 수업 폴더에는 application.yaml 하나뿐이다.
+# 부하 테스트 환경처럼 요청이 몰리는 곳을 가정해 스레드 풀을 크게 잡은 예시.
+# 실행 : --spring.profiles.active=load  (application.yaml 위에 이 파일의 값이 덮어쓰인다.)
+spring:
+  task:
+    execution:
+      pool:
+        core-size: 8
+        queue-capacity: 100
+        max-size: 16

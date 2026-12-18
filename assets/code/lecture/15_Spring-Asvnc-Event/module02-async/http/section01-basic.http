@@ -1,0 +1,27 @@
+### =====================================================================
+### section01. @Async 기본
+### - 실행 : Section01Application
+### - 응답 시간과 콘솔의 스레드 이름(nio-8080-exec-N / async-N)을 함께 비교한다.
+### - 스레드 풀은 2개뿐이다. (application.yaml) 앞 요청의 알림(2초)이 끝난 뒤 다음 요청을 보낸다.
+### =====================================================================
+
+### 1. 동기 : 응답까지 2초 (요청 스레드가 알림을 직접 보낸다.)
+POST http://localhost:8080/notifications/sync?to=홍길동
+
+### 2. 비동기 : 응답까지 수 ms (알림은 async-N 스레드가 보낸다.)
+POST http://localhost:8080/notifications/async?to=홍길동
+
+### 3. CompletableFuture : 이메일과 문자를 동시에 보내고 결과를 모은다. -> 4초가 아니라 2초
+POST http://localhost:8080/notifications/parallel?to=홍길동
+
+### 4. void 비동기 메서드의 예외 : 요청은 성공, 예외는 콘솔 로그(Unexpected exception occurred invoking async method)에만 남는다.
+POST http://localhost:8080/notifications/error?to=홍길동
+
+### 5. self-invocation : 같은 클래스 안에서 부르면 @Async 가 동작하지 않는다. -> 4초, 요청 스레드에서 실행
+POST http://localhost:8080/notifications/self-invocation?to=홍길동
+
+### 6. 스레드 풀 : 10건 -> 스레드 2개가 처리하고 8건은 큐에서 기다린다. (콘솔에 async-1, async-2 만 보인다.)
+POST http://localhost:8080/notifications/bulk?count=10
+
+### 7. 스레드 풀 : (6번이 모두 끝난 뒤) 20건 -> 큐(10)가 차면 스레드를 4개까지 늘리고, 그래도 넘치는 6건은 거절된다.
+POST http://localhost:8080/notifications/bulk?count=20
