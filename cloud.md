@@ -185,5 +185,8 @@ classes: section-page
       });
     });
   });
+  // /cloud/#m3 처럼 주소로 모듈을 바로 연다(홈 로드맵 링크)
+  var m = /^#m(\d)$/.exec(location.hash), t = m && document.querySelector('.stages .stage[data-tab="m' + m[1] + '"]');
+  if (t) t.click();
 })();
 </script>
