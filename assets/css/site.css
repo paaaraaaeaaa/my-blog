@@ -997,7 +997,7 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 /* ---------------------------------------------------------------------
    10. 홈 (index.md)
    "지금 → 최근 → 전체": 소개(+ 지금 한 줄) → 학습 여정 → 최근 기록 → 아카이브. 섹션 사이 여백은 모두 --s-8.
-   상자 대신 섹션 머리(## 제목)와 1px 선으로 나눈다. 움직이는 것은 아카이브 탭 교체·선 그림, 모듈 트랙 설명 줄 교체뿐.
+   상자 대신 섹션 머리(## 제목)와 1px 선으로 나눈다. 움직이는 것은 아카이브 탭 교체·선 그림뿐.
    --------------------------------------------------------------------- */
 .home-page .page { padding-inline-end: 0 !important; }   /* 오른쪽 패널이 없으므로 가운데가 그 자리까지 쓴다 */
 /* 왼쪽 프로필 첫 줄(사진 윗선)과 오른쪽 `$ cat ~/README.md` 윗선을 같은 높이에 둔다. 프로필과 본문 사이는 테마 여백 1rem + --s-7 = 약 --s-8 */
@@ -1010,7 +1010,25 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .page__content .home-sec > .section-head { margin: 0 0 var(--s-5); }
 
 /* 소개: 명령 한 줄 + 한 문장 + 보조 설명 + 상태 줄 */
-.home-intro { padding-bottom: var(--s-2); }
+.home-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: var(--s-6); align-items: start; padding-bottom: var(--s-2); }
+.page__content .home-intro__links { display: flex; flex-wrap: wrap; gap: var(--s-3); margin: var(--s-4) 0 0; }
+.page__content .home-intro__links .btn-line { text-decoration: none; }
+/* 기록 루프: 네 칸이 모서리에, 사이 칸은 1px 선 + 방향 글자. 숫자는 실제 글 수, 칸은 그 폴더로 간다 */
+.loop { display: grid; grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr); grid-template-rows: auto 2rem auto; font-family: var(--font-ui); }
+.page__content .loop__node { display: flex; flex-direction: column; gap: 2px; padding: var(--s-3); border: 1px solid var(--c-line); border-top: 2px solid var(--cat, var(--c-signal)); border-radius: var(--r-md); background: var(--c-surface); color: var(--c-text-2) !important; text-decoration: none !important; transition: border-color var(--dur-fast), background-color var(--dur-fast); }
+.page__content .loop__node:hover, .page__content .loop__node:focus-visible { border-color: var(--cat, var(--c-signal)); background: var(--c-surface-2); }
+.loop__key { font-size: var(--fs-sm); font-weight: var(--fw-bold); letter-spacing: .04em; color: var(--cat, var(--c-signal)); }
+.loop__cmd { font-size: var(--fs-xs); color: var(--c-text-3); }
+.loop__n { font-size: var(--fs-xs); color: var(--c-text-3); font-variant-numeric: tabular-nums; }
+.loop__n b { color: var(--c-text); }
+.loop__node--1 { grid-area: 1 / 1; } .loop__node--2 { grid-area: 1 / 3; } .loop__node--3 { grid-area: 3 / 3; } .loop__node--4 { grid-area: 3 / 1; }
+.loop__edge { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; font-size: var(--fs-xs); line-height: 1; color: var(--c-text-2); }
+.loop__edge::before { content: ""; position: absolute; z-index: -1; background: var(--c-line-strong); }   /* 1px 연결선, 방향 글자는 그 위 */
+.loop__edge--top { grid-area: 1 / 2; } .loop__edge--bottom { grid-area: 3 / 2; }
+.loop__edge--right { grid-area: 2 / 3; } .loop__edge--left { grid-area: 2 / 1; }
+.loop__edge--top::before, .loop__edge--bottom::before { left: 0; right: 0; top: 50%; height: 1px; }
+.loop__edge--left::before, .loop__edge--right::before { top: 0; bottom: 0; left: 50%; width: 1px; }
+.loop__core { grid-area: 2 / 2; display: flex; align-items: center; justify-content: center; font-size: var(--fs-xs); color: var(--c-text-3); white-space: nowrap; }
 .page__content .home-intro__cmd { margin: 0 0 var(--s-3) !important; font-size: var(--fs-sm); color: var(--c-text-2); }
 .page__content .home-intro__lead { margin: 0 0 var(--s-2); font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); letter-spacing: var(--ls-tight); color: var(--c-text); }
 .page__content .home-intro__sub { margin: 0 0 var(--s-3); color: var(--c-text-2); }
@@ -1071,7 +1089,7 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 /* 학습 여정: 왼쪽 모듈 트랙(3) | 오른쪽 최근 4주 기록(2). 위아래와 사이 1px 선만 */
 .journey { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); border-block: 1px solid var(--c-line); }
 .journey > * { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; padding: var(--s-5) 0; }
-.page__content .journey .journey__count { margin-top: auto; }   /* 두 칸의 마지막 줄(모듈 설명 · 개수)을 같은 높이에 */
+.page__content .journey .journey__count { margin-top: auto; }   /* 두 칸의 마지막 줄(로드맵 · 개수)을 같은 높이에 */
 .page__content .journey .track__wrap { margin-block: auto; }   /* 오른쪽 히트맵이 더 높아 남는 세로 여백은 막대 위·아래로 반씩 나눈다(막대 아래만 비지 않게). 설명 줄은 자연히 맨 아래 */
 .journey__track { padding-right: var(--s-6); }
 .journey__log { padding-left: var(--s-6); border-left: 1px solid var(--c-line); }
@@ -1095,7 +1113,22 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .track__key:hover, .track__key.is-on { color: var(--c-text); }
 @container (max-width: 8rem) { .track__name { display: none; } }   /* 칸이 좁아 이름이 잘려 옆 칸 M번호에 붙을 때는 숨긴다. 이름은 아래 설명 줄이 보여 준다 */
 .track__now { position: absolute; top: -4px; width: 2px; height: 14px; margin-left: -1px; background: var(--c-text); pointer-events: none; }
-.page__content .track__detail { min-height: 1.6em; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-2); }
+.page__content .track__key { text-decoration: none !important; }
+/* 모듈 로드맵: 다섯 정거장 한 줄씩. 줄을 누르면 Cloud의 그 모듈(/cloud/#mN), 완료 모듈은 결과물 링크가 붙는다 */
+.page__content .roadmap { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--c-line); font-family: var(--font-ui); font-size: var(--fs-xs); }
+.page__content .roadmap__stop { display: flex; align-items: baseline; gap: var(--s-3); margin: 0; border-bottom: 1px solid var(--c-line); }
+.page__content .roadmap__main { flex: 1; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: baseline; gap: var(--s-1) var(--s-3); min-width: 0; padding: var(--s-2) 0; color: var(--c-text-2) !important; text-decoration: none !important; }
+.page__content .roadmap__main:hover .roadmap__name { color: var(--c-signal); }
+.roadmap__st { color: var(--c-text-3); white-space: nowrap; }
+.roadmap__stop.is-done .roadmap__st { color: var(--c-text-2); }
+.roadmap__stop.is-current .roadmap__st, .roadmap__stop.is-current .roadmap__name { font-weight: var(--fw-bold); color: var(--c-signal); }
+.roadmap__stop.is-upcoming .roadmap__name { color: var(--c-text-3); }
+.roadmap__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); color: var(--c-text); }
+.roadmap__meta { color: var(--c-text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.page__content .roadmap__res { flex: none; color: var(--c-text-2) !important; text-decoration: none !important; white-space: nowrap; }
+.page__content .roadmap__res:hover { color: var(--c-projects) !important; }
+.page__content .folder__stats { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); margin: 0; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
+.folder__stats b { margin-left: var(--s-1); color: var(--c-text); font-variant-numeric: tabular-nums; }
 /* 최근 4주 기록: 줄 = 주(월요일 날짜), 칸 = 월~금. 쓴 날은 채운 칸 = 그날 노트 링크 */
 .log { display: grid; gap: var(--s-2); }
 .log__row { display: grid; grid-template-columns: 3.5rem repeat(5, 1.5rem); gap: var(--s-2); align-items: center; }
@@ -1131,6 +1164,8 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
   .split__item .folder__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-sm); }
   .split__art { height: 5.5rem; }
   .split__art .draw { stroke-width: 1.1; }   /* 작게 그려지는 만큼 굵게 */
+  .home-intro { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }   /* 1열: 소개 글 먼저, 루프는 아래 */
+  .loop { max-width: 26rem; }
 }
 @media (max-width: 640px) {
   .row-list--recent .row { grid-template-columns: auto minmax(0, 1fr); gap: var(--s-1) var(--s-3); padding: var(--s-4) 0; }   /* 윗줄 날짜 · 종류, 아래 제목 + 요약 · 카테고리 */
@@ -1139,6 +1174,8 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
   .page__content .home-sec > .section-head { flex-wrap: wrap; row-gap: var(--s-1); }   /* 제목은 한 줄, 보조 글은 아래로 */
   .page__content .home-sec > .section-head h2 { white-space: nowrap; }
   .track__name { display: none; }   /* 좁은 칸에는 M번호만 */
+  .page__content .roadmap__main { grid-template-columns: 5.5rem minmax(0, 1fr); }
+  .page__content .roadmap__meta { grid-column: 2; }
   .log__row { grid-template-columns: 3.5rem repeat(5, 2.25rem); }
   .log .wdot { width: 2.25rem; height: 2.25rem; }   /* 눌러지는 칸이라 터치 대상으로 키운다 */
 }
