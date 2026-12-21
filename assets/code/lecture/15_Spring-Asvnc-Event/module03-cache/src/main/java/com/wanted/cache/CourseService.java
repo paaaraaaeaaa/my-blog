@@ -28,9 +28,6 @@ public class CourseService {
      *   - 캐시에 값이 있으면 메서드를 실행하지 않고 캐시의 값을 돌려준다.
      *   - 없으면 메서드를 실행하고 결과를 캐시에 저장한다.
      *   - 파라미터가 없으면 키는 SimpleKey.EMPTY 하나뿐이다.
-     *  ------------------------------------------------- (이 밑의 주석 내용은 중요함. 이 괄호 안의 주석만 코드에서 제외하고 블로그로만 강조 내용으로 추가 바람.)
-     *  캐시는 무작위로 적용하는 것이 아닌, 시스템 요구사항에 맞추어 캐시 적용 대상 후보를 선정하는 것이 중요하다.
-     *  LMS 도메인 프로젝트라면, client 는 강의를 수강하기 위해 course 조회를 많이 할 것이다.
      *  */
     // TODO 2. 결과를 "availableCourses" 캐시에 저장한다.
     @Transactional(readOnly = true)
@@ -39,7 +36,7 @@ public class CourseService {
     @Cacheable("availableCourses")
     public List<CourseDTO> findAvailableCourses() {
         log.info("[DB 조회] 수강 가능 강좌 목록");
-        slowQuery();    // 의도적인 네트워크 지연 (왜? 했는지 블로그에 작성하기, 실제 블로그에는 코드에 괄호 포함ㄴㄴ)
+        slowQuery();    // 의도적인 네트워크 지연
         return courseRepository.findAvailableCourses().stream().map(CourseDTO::from).toList();
     }
 
@@ -52,7 +49,7 @@ public class CourseService {
     * */
     // TODO 3. 결과를 "course" 캐시에 courseId 를 키로 저장한다.
     @Transactional(readOnly = true)
-    @Cacheable(value = "course", key = "#courseId") // #? Spring 의 단축 표헌법으로, 블로그에 기술 시 더 내용 찾아서 기술 바람. 이 주석은 코드에서 제외.
+    @Cacheable(value = "course", key = "#courseId")
     public CourseDTO findCourse(Long courseId) {
         log.info("[DB 조회] 강좌 - courseId={}", courseId);
         slowQuery();
