@@ -1,0 +1,39 @@
+### =====================================================================
+### module03. 캐시 - 보드의 Read Model "수강 가능 강좌 목록"
+### - 실행 : Module03CacheApplication
+### - 콘솔에 [DB 조회] 로그와 SQL 이 찍히면 캐시 미스, 찍히지 않으면 캐시 적중이다.
+### - [응답 시간] 로그로 걸린 시간을 본다. (DB 조회는 무거운 쿼리를 흉내 내어 1초씩 걸린다.)
+### - [캐시 삭제] 로그로 캐시가 지워진 이유(cause)를 본다. EXPIRED(TTL 만료), EXPLICIT(@CacheEvict), REPLACED(@CachePut)
+### =====================================================================
+
+### 1. 수강 가능 강좌 목록 -> [DB 조회], [응답 시간] 약 1000 ms
+GET http://localhost:8080/courses
+
+### 2. 10초 안에 한 번 더 -> [DB 조회] 없음 (캐시 적중), [응답 시간] 1 ms 미만
+GET http://localhost:8080/courses
+
+### 3. 캐시 미스와 캐시 적중 비교 -> 목록 캐시를 비우고 두 번 조회, StopWatch 표와 감소율이 찍힌다.
+GET http://localhost:8080/courses/compare
+
+### 4. [TTL 만료] 3번을 실행하고 10초(CacheConfig 의 expireAfterWrite)를 기다린다.
+###    -> 요청하지 않아도 콘솔에 [캐시 삭제] key=SimpleKey [], cause=EXPIRED 가 찍힌다.
+###    -> 그 뒤에 조회하면 다시 [DB 조회], [응답 시간] 약 1000 ms
+GET http://localhost:8080/courses
+
+### 5. 강좌 상세 (key = courseId) -> 1번 강좌만 캐시된다. 2번을 조회하면 다시 [DB 조회]
+GET http://localhost:8080/courses/1
+
+### 6. 강좌 수정하기 -> @CachePut 으로 1번 상세 캐시를 새 값으로 덮고(cause=REPLACED), @CacheEvict 로 목록 캐시를 지운다.(cause=EXPLICIT)
+###    (5번 이후 10초가 지나 1번 상세가 이미 만료되었다면 REPLACED 대신 새로 저장만 된다.)
+PATCH http://localhost:8080/courses/1/price?price=110000
+
+### 7. 1번 상세 -> 로그 없이 새 가격 (CachePut 으로 넣어 둔 값)
+GET http://localhost:8080/courses/1
+
+### 8. 목록 -> 지워졌으므로 [DB 조회], 새 가격
+GET http://localhost:8080/courses
+
+### 9. [TTL 동안은 옛날 값] MySQL 에서 직접 가격을 바꾼다. (캐시는 이 변경을 모른다.)
+###    UPDATE tbl_course SET price = 99000 WHERE course_id = 2;
+###    -> 목록을 바로 조회하면 옛날 가격(150000), cause=EXPIRED 가 찍힌 뒤(10초) 조회하면 새 가격
+GET http://localhost:8080/courses

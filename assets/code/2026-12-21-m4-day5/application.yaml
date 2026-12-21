@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: module03-cache
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/menudb
+    username: wanted
+    password: ********
+  jpa:
+    # 캐시 수업에서는 "SQL 이 실행되었는가?" 로 캐시 적중(hit)과 미스(miss)를 확인한다.
+    show-sql: true
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  # Caffeine 캐시 설정(최대 개수, 만료 시간)은 CacheConfig 에 있다.
+  # 아래처럼 yaml 로도 설정할 수 있지만, 이 값이 있으면 CacheConfig 의 설정(캐시 삭제 로그)이 무시된다.
+  # cache:
+  #   caffeine:
+  #     spec: maximumSize=100,expireAfterWrite=10s
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%-15.15thread] %-30.30logger{0} : %msg%n"
+  level:
+    root: warn
+    com.wanted: info
