@@ -8,8 +8,8 @@ home_side: true
 
 {%- comment -%}
   홈. "지금 → 최근 → 전체" 순서로 읽힌다. 스타일은 assets/css/site.css "10. 홈", JS는 footer/custom.html
-  (월 달력 [data-cal], 아카이브 탭 [data-split], last login).
-  순서: 소개(+ 기록 고리) → 학습 여정(모듈 트랙 + 월 달력) → 최근 기록(최신 1편 크게 + 5편 한 줄씩) → 아카이브(폴더 탭 + 선 그림 + 폴더 지도).
+  (아카이브 탭 [data-split], last login).
+  순서: 소개(+ 기록 고리) → 학습 여정(모듈 트랙 + GitHub 잔디) → 최근 기록(최신 1편 크게 + 5편 한 줄씩) → 아카이브(폴더 탭 + 선 그림 + 폴더 지도).
   기술 스택·태그·용어집, GitHub·방명록 링크는 왼쪽 프로필(_includes/sidebar-custom.html).
 {%- endcomment -%}
 
@@ -149,16 +149,15 @@ home_side: true
 </div>
 <ol class="roadmap" aria-label="모듈 로드맵">{{ tr_roadmap }}</ol>
 </div>
-{%- comment -%} 월 달력: 칸은 JS([data-cal])가 보는 사람의 오늘 날짜로 그린다. 여기서는 글 목록(날짜·주소·제목·요약·종류, 이른 글 먼저)과 휴일, 프로젝트 기간만 넘긴다 {%- endcomment -%}
-<div class="journey__log" data-cal data-start="2026-08">
-<p class="journey__label"><span>~/log</span><span class="cal__nav"><button type="button" data-cal-prev aria-label="이전 달">‹</button><b data-cal-month aria-live="polite">{{ site.time | date: "%Y.%m" }}</b><button type="button" data-cal-next aria-label="다음 달">›</button></span></p>
-<div class="cal">
-<div class="cal__head" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
-<div class="cal__grid" data-cal-grid></div>
-<noscript><a href="{{ '/cloud/' | relative_url }}">cd ~/cloud</a></noscript>
-</div>
-<p class="journey__count"><span>기록한 날 <b data-cal-days>-</b>일</span><span>이 달 글 <b data-cal-count>-</b>편</span><span>전체 <b>{{ site.posts.size }}</b>편</span><span class="cal__key" data-cal-key hidden>프로젝트 기간</span></p>
-<script type="application/json" data-cal-data>{"off":{{ site.data.holidays | jsonify }},"proj":{{ site.data.project_periods | jsonify | replace: "</", "<\/" }},"posts":[{%- for p in site.posts reversed -%}{%- assign c = p.categories | first -%}{%- if p.type == "practice" -%}{%- assign k = "practice" -%}{%- elsif c == "Projects" -%}{%- assign k = "project" -%}{%- else -%}{%- assign k = "note" -%}{%- endif -%}{%- assign u = p.url | relative_url -%}{%- assign d = p.date | date: "%Y-%m-%d" -%}{%- assign x = p.summary | default: p.excerpt | strip_html | strip_newlines | truncate: 60 -%}[{{ d | jsonify }},{{ u | jsonify }},{{ p.title | jsonify | replace: "</", "<\/" }},{{ x | jsonify | replace: "</", "<\/" }},"{{ k }}","{{ c | downcase }}"]{% unless forloop.last %},{% endunless %}{%- endfor -%}]}</script>
+{%- comment -%} GitHub 잔디: 1년치 이미지에서 최근 21주만 보이게 CSS로 자른다(.grass). 아래는 글을 쓴 날 수와 전체 글 수 {%- endcomment -%}
+{%- assign log_days = site.posts | map: "date" | join: "|" | split: "|" -%}
+{%- assign log_seen = "" | split: "" -%}
+{%- for d in log_days -%}{%- assign dd = d | slice: 0, 10 -%}{%- assign log_seen = log_seen | push: dd -%}{%- endfor -%}
+{%- assign log_seen = log_seen | uniq -%}
+<div class="journey__log">
+<p class="journey__label"><span>~/github</span><span>최근 21주</span></p>
+<a class="grass" href="https://github.com/paaaraaaeaaa" target="_blank" rel="noopener"><img src="https://ghchart.rshah.org/0F766E/paaaraaaeaaa" alt="GitHub 프로필, 최근 21주 기여 잔디" loading="lazy" /></a>
+<p class="journey__count"><span>기록한 날 <b>{{ log_seen.size }}</b>일</span><span>전체 글 <b>{{ site.posts.size }}</b>편</span></p>
 </div>
 </div>
 <p class="journey__goal">goal · 하루도 빠짐없이 기록하고, 막혔던 부분은 반드시 다시 정리하기</p>

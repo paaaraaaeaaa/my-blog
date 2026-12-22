@@ -1083,11 +1083,11 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .folder__list .is-empty a { color: var(--c-text-3) !important; }   /* 아직 노트가 없는 모듈 */
 
 
-/* 학습 여정: 왼쪽 모듈 트랙(3) | 오른쪽 월 달력(2). 위아래와 사이 1px 선만 */
+/* 학습 여정: 왼쪽 모듈 트랙(3) | 오른쪽 GitHub 잔디(2). 위아래와 사이 1px 선만 */
 .journey { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); border-block: 1px solid var(--c-line); }
 .journey > * { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; padding: var(--s-5) 0; }
 .page__content .journey .journey__count { margin-top: auto; }   /* 두 칸의 마지막 줄(로드맵 · 개수)을 같은 높이에 */
-.page__content .journey .track__wrap { margin-block: auto; }   /* 오른쪽 달력이 더 높아 남는 세로 여백은 막대 위·아래로 반씩 나눈다(막대 아래만 비지 않게). 로드맵은 자연히 맨 아래 */
+.page__content .journey .track__wrap { margin-block: auto; }   /* 오른쪽 칸이 더 높아 남는 세로 여백은 막대 위·아래로 반씩 나눈다(막대 아래만 비지 않게). 로드맵은 자연히 맨 아래 */
 .journey__track { padding-right: var(--s-6); }
 .journey__log { padding-left: var(--s-6); border-left: 1px solid var(--c-line); }
 .page__content .journey p { margin: 0; }
@@ -1124,35 +1124,10 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .roadmap__meta { color: var(--c-text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .page__content .roadmap__res { flex: none; color: var(--c-text-2) !important; text-decoration: none !important; white-space: nowrap; }
 .page__content .roadmap__res:hover { color: var(--c-projects) !important; }
-/* 월 달력: 월요일 시작 7칸 × 6줄. 글을 쓴 날은 채운 칸, 올리면 그날 글 목록이 뜬다 */
-.cal { --cell-h: 2.25rem; --pop-w: 15rem; font-family: var(--font-ui); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
-.cal__head, .cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-1); }
-.cal__head { margin-bottom: var(--s-2); color: var(--c-text-3); text-align: center; }
-.cal__grid { grid-template-rows: repeat(6, var(--cell-h)); }   /* 달마다 주 수가 달라도 높이는 그대로 */
-.cal__day { position: relative; }
-.page__content .cal__cell { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; margin: 0; padding: 0; border: 1px solid transparent; border-radius: var(--r-sm); background: none; font: inherit; color: var(--c-text-3); text-decoration: none !important; }
-.page__content .cal__cell.is-off { border: 1px dashed var(--c-line-strong); }
-.page__content .cal__cell.is-project { background: var(--c-signal-line); color: var(--c-text); }   /* 글이 없는 프로젝트 기간 */
-.cal__key::before { content: ""; display: inline-block; width: .75rem; height: .75rem; margin-right: var(--s-1); border-radius: var(--r-sm); background: var(--c-signal-line); vertical-align: -1px; }
-.page__content .cal__cell.is-on { background: var(--c-signal); color: var(--c-bg) !important; font-weight: var(--fw-bold); cursor: pointer; }
-.page__content .cal__cell:focus, .page__content .cal__nav button:focus { outline: none; }   /* 테마의 마우스 포커스 테두리 제거. 키보드는 아래 focus-visible */
-.page__content .cal__cell.is-today { outline: 1px solid var(--c-text-2); outline-offset: 1px; color: var(--c-text); }
-.page__content .cal__cell:focus-visible, .page__content .cal__nav button:focus-visible { outline: 2px solid var(--c-signal); outline-offset: 2px; }
-/* 그날 쓴 글: 칸에 바로 붙어 떠서 마우스를 목록으로 옮길 수 있다. 위 세 줄은 상단바에 가리지 않게 아래로, 나머지는 위로 */
-.cal__pop { position: absolute; z-index: 5; bottom: 100%; right: 0; width: var(--pop-w); max-height: 16rem; overflow-y: auto; padding: var(--s-3); border: 1px solid var(--c-line-strong); border-radius: var(--r-md); background: var(--c-surface); text-align: left; visibility: hidden; }
-.cal__grid > :nth-child(-n+21) .cal__pop { top: 100%; bottom: auto; }
-.cal__day:not(.is-closed):hover .cal__pop, .cal__day:not(.is-closed):focus-within .cal__pop { visibility: visible; transition: visibility 0s .08s; }   /* 스쳐 지나갈 때는 뜨지 않게 */
-.cal__grid:has(.cal__day:hover > .cal__pop) .cal__day:not(:hover) .cal__pop { visibility: hidden; }   /* 목록은 한 번에 하나만 */
-.page__content .cal__date { margin: 0; color: var(--c-text-3); }
-.page__content .cal__post { display: block; margin-top: var(--s-2); padding-top: var(--s-2); border-top: 1px solid var(--c-line); color: var(--c-text-2) !important; text-decoration: none !important; }
-.cal__post b { font-size: var(--fs-sm); color: var(--c-text); }
-.page__content .cal__post:hover b { color: var(--cat, var(--c-signal)); }
-.cal__kind { margin-right: var(--s-2); color: var(--cat, var(--c-signal)); }
-.cal__sum { display: block; margin-top: 2px; font-family: var(--font-sans); line-height: 1.5; }
-.cal__nav { display: inline-flex; align-items: center; gap: var(--s-2); }
-.page__content .cal__nav button { width: 1.75rem; height: 1.75rem; margin: 0; padding: 0; border: 1px solid var(--c-line); border-radius: var(--r-sm); background: none; font: inherit; color: var(--c-text-2); cursor: pointer; }
-.page__content .cal__nav button:hover:not(:disabled) { border-color: var(--c-signal); color: var(--c-signal); }
-.page__content .cal__nav button:disabled { opacity: .35; cursor: default; }
+/* GitHub 잔디: ghchart 이미지(663×104, 한 주 12px)에서 이번 주까지 최근 21주(x 411~663)만 보이게 자른다. 달 이름 줄(위 19px)은 매주 밀리며 반쯤 잘리므로 뺀다 */
+.page__content .grass { display: block; width: 100%; max-width: 28rem; margin-block: auto; overflow: hidden; }
+.page__content .grass img { display: block; aspect-ratio: 663 / 104; width: 263.1%; max-width: none; margin: -7.5% 0 0 -163.1%; filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.92); }   /* 밝은 배경 전용 이미지라 다크에서만 반전 */
+:root[data-theme="light"] .page__content .grass img { filter: none; }
 
 /* 최근 기록: 왼쪽 최신 글 하나 | 오른쪽 그 앞 5편을 한 줄씩 */
 .recent { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s-7); padding-top: var(--s-6); border-top: 1px solid var(--c-line); }
@@ -1191,7 +1166,6 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 @media (min-width: 1024px) and (max-height: 820px) {
   .home-intro { gap: var(--s-5); }
   .page__content .roadmap__main { padding: var(--s-3) 0; }
-  .cal { --cell-h: 1.875rem; }
   .split__pane { gap: var(--s-3); }
   .split__art { max-height: 28vh; }
 }
@@ -1206,9 +1180,6 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
   .journey { grid-template-columns: minmax(0, 1fr); }
   .journey__track { padding-right: 0; }
   .journey__log { padding-left: 0; border-left: 0; border-top: 1px solid var(--c-line); }
-  /* 달력이 화면 왼쪽 끝부터 시작하므로 왼쪽 칸의 목록은 오른쪽으로 편다 */
-  .cal__grid > :nth-child(7n+1) .cal__pop, .cal__grid > :nth-child(7n+2) .cal__pop, .cal__grid > :nth-child(7n+3) .cal__pop { left: 0; right: auto; }
-  .cal__grid > :nth-child(7n+4) .cal__pop { left: calc(50% - var(--pop-w) / 2); right: auto; }
   .split { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
   /* 좁은 화면: 폴더 탭이 위에 가로로, 패널은 그 아래 하나만 */
   .page__content .split__nav { display: flex; flex-direction: row; gap: var(--s-3); padding: 0; border-right: 0; border-bottom: 1px solid var(--c-line); }
@@ -1226,8 +1197,6 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
   .loop { --node-w: calc((100% - 1.5rem) / 2); }
   .loop__edge--top, .loop__edge--bottom { padding: 0; }
   .track__name { display: none; }   /* 좁은 칸에는 M번호만 */
-  .page__content .cal__nav button { width: 2.5rem; height: 2.5rem; }
-  .cal { --cell-h: 2.75rem; --pop-w: min(15rem, 56vw); }   /* 눌러지는 칸이라 터치 대상으로 키운다 */
 }
 
 .chip--btn { cursor: pointer; font: inherit; font-size: var(--fs-xs); }
