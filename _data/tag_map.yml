@@ -1,0 +1,102 @@
+# /tags/ "모든 태그" 지도: 대분류 → 소분류 → 태그.
+# 새 태그는 맞는 소분류의 tags에 한 단어 추가하면 된다. 안 적은 태그는 지도 맨 아래 "아직 분류 전"에 저절로 모인다.
+# 대소문자·띄어쓰기는 상관없다(slugify로 비교). 순서도 상관없다(많이 쓴 태그가 앞에 온다).
+
+- name: 웹 화면
+  branches:
+    - name: 문서 구조
+      tags: [html, 태그, tag, attribute, dom, 웹개발기초, seo]
+    - name: 배치
+      tags: [css, flexbox, grid, 레이아웃, layout, overflow, selector, 반응형웹, tailwind, CSS Modules, 다크모드]
+    - name: 움직임
+      tags: [transition, animation, transform, hover]
+    - name: 디자인
+      tags: [Claude Design, 디자인시스템, design-system, design-token, 디자인토큰, Figma, 와이어프레임, 프로토타이핑]
+
+- name: 프론트엔드
+  branches:
+    - name: JavaScript
+      tags: [javascript, arrow-function, higher-order-function, hoisting, spread-syntax, destructuring, iteration]
+    - name: 비동기
+      tags: [async, 비동기, event-loop, promise, fetch, event]
+    - name: TypeScript
+      tags: [typescript, union, type-alias]
+    - name: React
+      tags: [react, React State, 상태관리, state, props, jsx, component, virtual-dom, vite, spa, csr, ssr, 로컬스토리지]
+    - name: Next.js
+      tags: [Next.js, nextjs, app-router, routing]
+
+- name: Java
+  branches:
+    - name: 문법
+      tags: [java, method, array, variable, operator, switch, loop, parameter, exception, fileio]
+    - name: 객체지향
+      tags: [class, constructor, encapsulation, abstraction, polymorphism, inheritance, static, singleton]
+    - name: 자료구조
+      tags: [generic, collection, list, set, map]
+    - name: 실행 환경
+      tags: [heap, jvm, jdk, thread, timezone]
+
+- name: Spring·서버
+  branches:
+    - name: 핵심
+      tags: [spring, ioc, di, bean, aop, advice, pointcut, aspectj]
+    - name: 요청 처리
+      tags: [spring-mvc, servlet, mvc, http, forward, redirect, interceptor, filter, exceptionhandler, requestmapping, requestparam, modelattribute, viewresolver, thymeleaf, validation, file-upload, multipart]
+    - name: API 설계
+      tags: [rest-api, http-status, postman, swagger]
+    - name: 이벤트·도메인
+      tags: [ddd, event-storming, msa, spring-event, 도메인경계]
+    - name: 비동기·캐시·지표
+      tags: [spring-async, completablefuture, retry, cache, caffeine, distributed-cache, actuator, micrometer]
+
+- name: 데이터베이스
+  branches:
+    - name: SQL
+      tags: [mysql, sql, join, select, where, like, groupby, ddl, dml, PostgreSQL, Supabase]
+    - name: 설계
+      tags: [erd, modeling, normalization, constraint, 마이그레이션, DB마이그레이션, 마이그레이션준비]
+    - name: Java 연결
+      tags: [jdbc, statement, preparedstatement, dao, dto]
+    - name: ORM
+      tags: [jpa, orm, hibernate, entitymanager, entity-mapping, persistence-context, dirty-checking, spring-data-jpa, Drizzle ORM]
+    - name: 동시성
+      tags: [동시성, 동시성제어, 경쟁상태, transaction, transactional]
+
+- name: 로그인·보안
+  branches:
+    - name: 세션·토큰
+      tags: [session, 세션관리, cookie, JWT]
+    - name: 인증
+      tags: [spring-security, authentication, 인증, 본인인증, 재인증, bcrypt, 보안진단]
+    - name: 소셜 로그인
+      tags: [OAuth, google, Google 로그인, Google Identity]
+    - name: 이메일
+      tags: [Nodemailer, 이메일인증, SMTP, Resend]
+
+- name: AI 도구
+  branches:
+    - name: Claude Code
+      tags: [claude-code, claude-md, skill, 서브에이전트, subagent, 바이브코딩, cli, vscode]
+    - name: 프롬프트
+      tags: [prompt-engineering, 프롬프트엔지니어링, LLM, Gemini, Gemini API]
+
+- name: 협업·배포
+  branches:
+    - name: Git
+      tags: [git, github, pull-request, issue, git-log, git협업, 버전관리, 브랜치전략]
+    - name: 배포
+      tags: [Vercel, Vercel Functions, github-pages, jekyll, blog]
+    - name: 품질
+      tags: [테스트, 코드리뷰, 디버깅, 프로덕션디버깅]
+    - name: 기획·문서
+      tags: [문서화, 요구사항정의, 요구사항, 기획문서, 서비스기획, 소프트웨어개발프로세스, 애자일, 스크럼, 협업]
+
+- name: 프로젝트
+  branches:
+    - name: 서비스
+      tags: [pinder, 플래너, crm, 협업기능, 백엔드연동]
+    - name: 지도
+      tags: [카카오맵, Kakao API, 역지오코딩, API Rate Limit]
+    - name: 기록
+      tags: [자율실습, devlog, 팀미션, 개인미션, 팀프로젝트, 회고, 발표]

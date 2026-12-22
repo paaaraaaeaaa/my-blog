@@ -1083,44 +1083,105 @@ document.addEventListener('DOMContentLoaded', function () {
 <script>
 /* [my-blog] 용어집 걸러 보기(/glossary/) · /guestbook/ 방명록(giscus) 불러오기와 테마 전환 */
 (function () {
-  // 태그 모아보기(/tags/): 주소의 #태그 하나의 글만 보여준다(없으면 가장 많이 쓴 태그). JS가 없으면 전부 보인다
+  // 태그 모아보기(/tags/): 주소의 #태그 하나의 글만 보여준다(없으면 태그 지도). JS가 없으면 전부 보인다
   var tagView = document.querySelector('[data-tag-view]');
   if (tagView) {
     var tagGroups = [].slice.call(tagView.querySelectorAll('.module-panel'));
-    var tagLinks = [].slice.call(document.querySelectorAll('.browse a[href^="#"]'));
-    var tagNav = document.querySelector('.browse__nav');
+    // 태그끼리의 관계: 같은 글에 함께 붙은 횟수. 화면에 이미 있는 태그별 글 목록에서 센다 → [[태그 id, 횟수], ...]
+    var tagPosts = {};
+    tagGroups.forEach(function (g) { tagPosts[g.id] = [].map.call(g.querySelectorAll('.row'), function (a) { return a.getAttribute('href'); }); });
+    var tagName = function (id) { return document.getElementById(id).querySelector('.browse__title').textContent; };
+    var related = function (id) {
+      var mine = tagPosts[id] || [];
+      return Object.keys(tagPosts).filter(function (k) { return k !== id; }).map(function (k) {
+        return [k, tagPosts[k].filter(function (u) { return mine.indexOf(u) !== -1; }).length];
+      }).filter(function (r) { return r[1]; }).sort(function (a, b) { return b[1] - a[1]; });
+    };
     var pickTag = function () {
       var id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
       var cur = tagGroups.filter(function (g) { return g.id === id; })[0] || tagGroups[0];
       if (!cur) return;
       tagGroups.forEach(function (g) { g.hidden = g !== cur; });
-      // 왼쪽에 없는 태그를 고르면 "모든 태그"를 고른 것으로 표시한다
-      var items = [].slice.call(tagNav.children);
-      var on = items.filter(function (a) { return a.getAttribute('href') === '#' + cur.id; })[0] || items[items.length - 1];
-      items.forEach(function (a) {
-        a.classList.toggle('is-on', a === on);
-        if (a === on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-      });
-      tagNav.scrollLeft = on.offsetLeft - tagNav.offsetLeft;
+      // 고른 태그 아래에 "같이 쓴 태그" 6개를 처음 볼 때 한 번 붙인다
+      var facts = cur.querySelector('.browse__facts'), rel = related(cur.id).slice(0, 6);
+      if (rel.length && !cur.querySelector('.tag-near')) {
+        var near = document.createElement('p');
+        near.className = 'tag-near';
+        near.textContent = '같이 쓴 태그';
+        rel.forEach(function (r) {
+          var a = document.createElement('a');
+          a.href = '#' + r[0];
+          a.textContent = tagName(r[0]);
+          near.appendChild(a);
+        });
+        facts.insertAdjacentElement('afterend', near);
+      }
     };
     window.addEventListener('hashchange', pickTag);
     window.addEventListener('popstate', pickTag);
     // 테마의 부드러운 스크롤(smooth-scroll)이 #링크 클릭을 가로채 pushState만 하고 hashchange를 일으키지 않는다.
     // 그래서 태그 링크는 클릭을 여기서 끝내고 주소를 직접 바꾼 뒤 바로 다시 고른다.
-    tagLinks.forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        e.stopPropagation();
-        e.preventDefault();
-        history.pushState(null, '', a.getAttribute('href'));   // location.hash 는 고른 자리로 화면을 끌어내린다
-        pickTag();
-        if (tagView.contains(a)) {   // 누른 링크가 숨겨지므로 포커스를 새 제목으로 옮긴다
-          var h = tagView.querySelector('.module-panel:not([hidden]) .browse__title');
-          h.tabIndex = -1; h.focus({ preventScroll: true });
-        }
-        var box = document.querySelector('.browse');
-        if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start' });
-      });
+    var tagBox = document.querySelector('.browse');
+    var find = document.querySelector('[data-tag-find]');
+    tagBox.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      e.stopPropagation();
+      e.preventDefault();
+      history.pushState(null, '', a.getAttribute('href'));   // location.hash 는 고른 자리로 화면을 끌어내린다
+      pickTag();
+      if (find && a.hash === '#all-tags') { find.value = ''; find.dispatchEvent(new Event('input')); }   // "모든 태그"는 찾던 글자도 비우고 전부 보인다
+      // 누른 링크가 숨겨지므로 포커스를 새 제목으로 옮긴다
+      var h = tagView.querySelector('.module-panel:not([hidden]) .browse__title');
+      h.tabIndex = -1; h.focus({ preventScroll: true });
+      if (tagBox.getBoundingClientRect().top < 0) tagBox.scrollIntoView({ block: 'start' });
     });
+    // 태그 지도: 태그에 올리거나 포커스하면 같은 글에 쓴 태그만 밝게 남긴다
+    var map = document.querySelector('[data-tag-map]');
+    if (map) {
+      var hint = document.querySelector('[data-tag-hint]'), hintText = hint.textContent;
+      var idOf = function (a) { return decodeURIComponent(a.getAttribute('href').slice(1)); };
+      var trace = function (e) {
+        var a = e.target.closest('a');
+        var ids = a ? related(idOf(a)).map(function (r) { return r[0]; }) : [];
+        map.classList.toggle('is-tracing', !!a);
+        map.querySelectorAll('a').forEach(function (x) { x.classList.toggle('is-linked', x === a || ids.indexOf(idOf(x)) !== -1); });
+        hint.textContent = a ? tagName(idOf(a)) + '와(과) 같은 글에 쓴 태그 ' + ids.length + '개' : hintText;
+      };
+      var clear = function () { trace({ target: map }); };
+      map.addEventListener('mouseover', trace);
+      map.addEventListener('focusin', trace);
+      map.addEventListener('mouseleave', clear);
+      map.addEventListener('focusout', clear);
+      // 태그 찾기: 태그·갈래·주제 이름에 글자가 들어 있으면 남긴다. Enter는 이름이 똑같은 태그, 없으면 첫 태그를 연다
+      var found = document.querySelector('[data-tag-status]');
+      var has = function (el, q) { return !!el && el.textContent.toLowerCase().indexOf(q) !== -1; };
+      find.addEventListener('input', function () {
+        var raw = find.value.trim(), q = raw.toLowerCase().replace(/^#/, ''), n = 0;
+        map.querySelectorAll('.tag-map__topic').forEach(function (topic) {
+          var inTopic = has(topic.querySelector('.tag-map__name'), q), topicHits = 0;
+          topic.querySelectorAll('.tag-map__branch').forEach(function (branch) {
+            var all = inTopic || has(branch.querySelector('.tag-map__label'), q), hits = 0;
+            branch.querySelectorAll('a').forEach(function (a) { a.hidden = !(all || has(a.firstChild, q)); if (!a.hidden) hits++; });
+            var more = branch.querySelector('details');
+            if (more) { more.open = !!q; more.hidden = !more.querySelector('a:not([hidden])'); }
+            branch.hidden = !hits;
+            topicHits += hits;
+          });
+          topic.hidden = !topicHits;
+          n += topicHits;
+        });
+        map.classList.toggle('is-finding', !!q);
+        found.textContent = q ? '"' + raw + '" ' + n + '개' : '';
+      });
+      find.addEventListener('keydown', function (e) {
+        var q = find.value.trim().toLowerCase().replace(/^#/, '');
+        if (e.key !== 'Enter' || e.isComposing || !q) return;
+        var hits = [].slice.call(map.querySelectorAll('a:not([hidden])'));
+        var go = hits.filter(function (a) { return a.firstChild.textContent.toLowerCase() === '#' + q; })[0] || hits[0];
+        if (go) go.click();
+      });
+    }
     pickTag();
     // /tags/#java 로 들어오면 브라우저가 상단바 높이를 알기 전에 멈춰 제목이 가려진다. 다 불러온 뒤 자리를 다시 맞춘다
     if (location.hash) window.addEventListener('load', function () { document.querySelector('.browse').scrollIntoView({ block: 'start' }); });

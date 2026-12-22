@@ -9,7 +9,7 @@ home_side: true
 {%- comment -%}
   홈. "지금 → 최근 → 전체" 순서로 읽힌다. 스타일은 assets/css/site.css "10. 홈", JS는 footer/custom.html
   (월 달력 [data-cal], 아카이브 탭 [data-split], last login).
-  순서: 소개(+ 기록 고리) → 학습 여정(모듈 트랙 + 월 달력) → 최근 기록 5편 → 아카이브(폴더 탭 + 선 그림 + 폴더 지도).
+  순서: 소개(+ 기록 고리) → 학습 여정(모듈 트랙 + 월 달력) → 최근 기록(최신 1편 크게 + 5편 한 줄씩) → 아카이브(폴더 탭 + 선 그림 + 폴더 지도).
   기술 스택·태그·용어집, GitHub·방명록 링크는 왼쪽 프로필(_includes/sidebar-custom.html).
 {%- endcomment -%}
 
@@ -165,23 +165,32 @@ home_side: true
 </section>
 
 <section class="home-sec" aria-labelledby="h-recent">
-<div class="section-head"><h2 id="h-recent">최근 기록</h2><span class="section-head__aside">git log -5</span></div>
-{%- comment -%} 최근 5편: 날짜 | 종류(note·practice·project) | 제목 + 요약 한 줄 | 카테고리. 날짜·종류는 고정 칸이라 제목 시작선이 한 줄로 맞는다 {%- endcomment -%}
-{% assign recent_posts = site.posts | slice: 0, 5 %}
+<div class="section-head"><h2 id="h-recent">최근 기록</h2><span class="section-head__aside">git log -6</span></div>
+{%- comment -%}
+  왼쪽은 최신 글 하나(제목 + 요약 + 태그), 오른쪽은 그 앞 5편을 날짜 | 제목 | 종류 한 줄씩.
+  학습노트는 제목이 "N일차"뿐이라 summary를 제목 자리에 쓰고 "N일차"를 종류 자리에 둔다
+{%- endcomment -%}
+{% assign recent_posts = site.posts | slice: 0, 6 %}
 {% if recent_posts.size > 0 %}
-<ul class="row-list row-list--recent">
-{% for post in recent_posts %}
-{% assign cat = post.categories | first %}
-{% assign cat_key = cat | downcase %}
-{% if post.type == "practice" %}{% assign kind = "practice" %}{% elsif cat == "Projects" %}{% assign kind = "project" %}{% else %}{% assign kind = "note" %}{% endif %}
-<li><a class="row is-{{ cat_key }}" href="{{ post.url | relative_url }}">
-<span class="row__date">{{ post.date | date: "%Y.%m.%d" }}</span>
-<span class="row__kind">{{ kind | upcase }}</span>
-<span class="row__main"><span class="row__title">{{ post.title }}</span><span class="row__sub">{{ post.summary | default: post.excerpt | strip_html | strip_newlines | truncate: 100 }}</span></span>
-<span class="row__aside"><span class="cat-label">{{ cat | default: "글" }}</span></span>
-</a></li>
-{% endfor %}
+<div class="recent">
+{%- for post in recent_posts -%}
+{%- assign cat = post.categories | first -%}
+{%- assign headline = post.title -%}
+{%- if post.type == "practice" -%}{%- assign kind = "PRACTICE" -%}{%- elsif cat == "Projects" -%}{%- assign kind = "PROJECT" -%}{%- else -%}{%- assign kind = "NOTE" -%}{%- if post.summary -%}{%- assign headline = post.summary -%}{%- assign kind = post.title -%}{%- endif -%}{%- endif -%}
+{%- if forloop.first %}
+<article class="recent__lead is-{{ cat | downcase }}">
+<p class="recent__meta"><span>{{ post.date | date: "%Y.%m.%d" }}</span><span>{{ kind }}</span><span class="cat-label">{{ cat | default: "글" }}</span></p>
+<h3 class="recent__title"><a href="{{ post.url | relative_url }}">{{ headline }}</a></h3>
+<p class="recent__desc">{{ post.excerpt | strip_html | strip_newlines | truncate: 160 }}</p>
+<p class="recent__tags">{% for tag in post.tags limit: 4 %}<a href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">#{{ tag }}</a>{% endfor %}</p>
+</article>
+<ul class="row-list recent__list">
+{%- else %}
+<li><a class="row" href="{{ post.url | relative_url }}"><span class="row__date">{{ post.date | date: "%m.%d" }}</span><span class="row__title"><span class="recent__text">{{ headline }}</span></span><span class="row__kind">{{ kind }}</span></a></li>
+{%- endif -%}
+{%- endfor %}
 </ul>
+</div>
 {% else %}
 <p class="empty-note">아직 작성된 글이 없습니다.</p>
 {% endif %}

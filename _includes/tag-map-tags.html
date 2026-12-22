@@ -1,0 +1,17 @@
+{%- comment -%}
+  태그 지도의 소분류 한 칸. want = "|slug|slug|", tag_rank(tags.md)를 많이 쓴 순으로 훑어 맞는 태그만 낸다.
+  많이 쓴 5개는 바로 보이고, 나머지는 "+N"을 눌러 펼친다.
+{%- endcomment -%}
+{%- assign shown = "" -%}{%- assign more = "" -%}{%- assign k = 0 -%}{%- assign more_n = 0 -%}
+{%- for e in tag_rank -%}
+{%- assign parts = e | split: "|" -%}
+{%- assign key = parts[2] | prepend: "|" | append: "|" -%}
+{%- if include.want contains key -%}
+{%- assign n = parts[0] | minus: 1000 -%}{%- assign k = k | plus: 1 -%}
+{%- capture link -%}<a href="#{{ parts[2] }}"{% if n >= 5 %} class="is-main"{% endif %}>#{{ parts[1] }}{% if n > 1 %}<span class="tag-map__n"><span aria-hidden="true">{{ n }}</span><span class="visually-hidden"> {{ n }}편</span></span>{% endif %}</a>{%- endcapture -%}
+{%- if k <= 5 -%}{%- assign shown = shown | append: link -%}{%- else -%}{%- assign more = more | append: link -%}{%- assign more_n = more_n | plus: 1 -%}{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+{%- if k > 0 -%}
+<li class="tag-map__branch"><span class="tag-map__label">{{ include.name }}</span><div class="tag-map__tags">{{ shown }}{% if more_n > 0 %}<details class="tag-map__more"><summary aria-label="{{ include.name }} 나머지 태그 {{ more_n }}개">+{{ more_n }}</summary><div class="tag-map__tags">{{ more }}</div></details>{% endif %}</div></li>
+{%- endif -%}
