@@ -1189,7 +1189,7 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 }
 /* 높이 760px 이상이면 항상 한 섹션에 딱 맞춰 멈춘다(모션 줄임 제외). 푸터에도 멈출 수 있게 한다 */
 @media (min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
-  html:has(.home-page .initial-content:not(.is--hidden)):not(:has(.home-side details[open])) { scroll-snap-type: y mandatory; }   /* 프로필 아래 묶음을 펼치면 길어지므로 느슨하게 */
+  html:has(.home-page .initial-content:not(.is--hidden)) { scroll-snap-type: y mandatory; }
   .home-page .page__footer { scroll-snap-align: end; }
 }
 
@@ -1979,24 +1979,15 @@ a.chip:hover { color: var(--c-text) !important; }
 
 /* 홈 왼쪽(프로필 아래): 자주 쓴 태그 최대 3줄 + 기술 스택 + 용어집 바로가기 */
 .home-side { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--c-line); font-family: var(--font-ui); }
-.home-side__head { display: flex; justify-content: space-between; gap: var(--s-2); margin: 0 0 var(--s-2); font-size: var(--fs-xs); color: var(--c-text-3); }
-/* 세 덩어리(태그·기술 스택·용어집)는 <details>로 접힌다. 제목줄 앞 [+] / [-] */
-.home-side__fold + .home-side__fold { margin-top: var(--s-3); }
-summary.home-side__head { cursor: pointer; list-style: none; flex-wrap: wrap; }
-summary.home-side__head > span { white-space: nowrap; }   /* 좁은 사이드바에서 "기술 스" / "택"처럼 끊기지 않게, 넘치면 오른쪽 글자가 다음 줄로 */
-summary.home-side__head::-webkit-details-marker { display: none; }
-summary.home-side__head > span:first-child::before { content: "[+] "; color: var(--c-text-3); }
-.home-side__fold[open] > summary.home-side__head > span:first-child::before { content: "[-] "; color: var(--c-signal); }
-summary.home-side__head:hover > span:first-child { color: var(--c-text); }
-summary.home-side__head:focus-visible { outline: 2px solid var(--c-signal); outline-offset: 2px; }
-.home-side__fold:not([open]) > summary.home-side__head { margin-bottom: 0; }
-.home-side__all { display: inline-block; margin-top: var(--s-1); font-size: var(--fs-xs); color: var(--c-signal) !important; text-decoration: none !important; }
-.home-side__all:hover { text-decoration: underline !important; text-underline-offset: 3px; }
-.home-side__head a { color: var(--c-signal) !important; text-decoration: none !important; }
-.home-side__head a:hover { text-decoration: underline !important; text-underline-offset: 3px; }
+.home-side__group + .home-side__group { margin-top: var(--s-5); }
+.home-side .home-side__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); margin: 0 0 var(--s-2); font-size: var(--fs-xs); }
+.home-side__head b { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--c-text); }
+.home-side__head a { flex: none; color: var(--c-text-3) !important; text-decoration: none !important; }
+.home-side__head a:hover { color: var(--c-signal) !important; }
 .home-side__tags { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); max-height: 5.4em; overflow: hidden; font-size: var(--fs-xs); line-height: 1.8; }   /* 줄 높이 1.8em x 3줄. 넘치는 태그는 잘린다 */
 .home-side__tags a { color: var(--c-text-2) !important; text-decoration: none !important; white-space: nowrap; }
 .home-side__tags a:hover { color: var(--c-text) !important; }
+.home-side__tags a:focus-visible { box-shadow: none; outline: 2px solid var(--c-signal); outline-offset: -2px; }   /* 바깥 링은 overflow: hidden에 잘린다 */
 .home-side__tags a span { margin-left: 2px; color: var(--c-text-3); }
 .home-side__tags--terms a::before { content: "· "; color: var(--c-text-3); }   /* 여러 단어 용어(풀 테이블 스캔)가 따로 읽히지 않게 */
 .home-side__tags--terms { max-height: 3.6em; }   /* 줄 높이 1.8em x 2줄. 넘치는 용어는 잘린다 */
@@ -2138,7 +2129,6 @@ summary.home-side__head:focus-visible { outline: 2px solid var(--c-signal); outl
 
 
   /* 홈 왼쪽 접기: 펼친 내용이 살짝 올라오며 나타난다 */
-  .home-side__fold[open] > :not(summary) { animation: reveal-up var(--dur-mid) var(--ease) backwards; }
 
   /* 부팅 화면: 세션 첫 방문에서만 약 1초. 줄이 하나씩 찍히고 걷힌다 */
   html.is-booting::before {
