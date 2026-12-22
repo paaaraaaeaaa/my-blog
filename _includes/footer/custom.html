@@ -1187,53 +1187,101 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <script>
 // 홈 학습 여정
-// 최근 4주 기록: 빌드 때 그려 둔 격자가 지난주 기준일 수 있으니, 보는 사람의 오늘 날짜로 4주(월~금)를 다시 맞춘다.
-//    데이터는 index.md의 [data-log][data-week-*]. 같은 주면 손대지 않고 오늘 표시만 바로잡는다.
+// 월 달력: 글을 쓴 날은 채운 칸. 마우스를 올리거나 포커스가 가면 그날 글 목록(.cal__pop)이 CSS로 뜬다.
+//    글이 하나면 칸이 그 글 링크, 여럿이면 버튼이고 목록에서 고른다. 데이터는 index.md의 [data-cal-data].
 document.addEventListener('DOMContentLoaded', function () {
-  var log = document.querySelector('[data-log]');
-  if (!log) return;
-  var rows = log.querySelectorAll('.log__row:not(.log__row--head)');
-  var posts = {}, off = {};
-  try {
-    JSON.parse(log.getAttribute('data-week-posts')).forEach(function (p) { (posts[p[0]] = posts[p[0]] || []).push(p); });   // 같은 날 글이 여럿이면 모두 모은다(이른 글 먼저)
-    JSON.parse(log.getAttribute('data-week-off')).forEach(function (h) { off[h] = true; });
-  } catch (e) { return; }
+  var root = document.querySelector('[data-cal]');
+  if (!root) return;
+  var $ = function (n) { return root.querySelector('[data-cal-' + n + ']'); };
+  var data;
+  try { data = JSON.parse($('data').textContent); } catch (e) { return; }
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
-  var ymd = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
-  var now = new Date(), todayStr = ymd(now);
-  var mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
-  if (ymd(mon) === log.getAttribute('data-week-mon')) {
-    log.querySelectorAll('.wdot').forEach(function (el) {
-      el.classList.toggle('is-today', (el.getAttribute('title') || '').slice(0, 10) === todayStr);
-    });
-    return;
-  }
-  var labels = ['월', '화', '수', '목', '금'], week = 0, total = 0;
-  [].forEach.call(rows, function (row, w) {
-    var wmon = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - (rows.length - 1 - w) * 7);
-    row.textContent = '';
-    var wk = document.createElement('span');
-    wk.className = 'log__wk';
-    wk.textContent = pad(wmon.getMonth() + 1) + '.' + pad(wmon.getDate());
-    row.appendChild(wk);
-    labels.forEach(function (label, i) {
-      var cell = ymd(new Date(wmon.getFullYear(), wmon.getMonth(), wmon.getDate() + i));
-      var day = posts[cell], url = day && day[0][1];
-      var el = document.createElement(url ? 'a' : 'span');
-      el.className = 'wdot' + (url ? ' is-on' : '') + (cell === todayStr ? ' is-today' : '') + (off[cell] ? ' is-off' : '');
-      el.title = cell + ' (' + label + ')' + (url ? day.map(function (p) { return ' · ' + p[2]; }).join('') : (off[cell] ? ' 휴일' : ''));
-      if (url) {
-        el.href = url;
-        el.setAttribute('aria-label', cell + ' ' + label + ' 학습노트 ' + day.length + '편' + (day.length > 1 ? ', 첫 글 보기' : ''));
-        if (day.length > 1) el.textContent = day.length;
-        total++;
-        if (w === rows.length - 1) week++;
+  var make = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var posts = {};
+  data.posts.forEach(function (p) { (posts[p[0]] = posts[p[0]] || []).push(p); });
+  var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  var todayStr = y + '-' + pad(m + 1) + '-' + pad(now.getDate()), last = todayStr.slice(0, 7);
+  var grid = $('grid'), prev = $('prev'), next = $('next');
+
+  function draw() {
+    var ym = y + '-' + pad(m + 1), size = new Date(y, m + 1, 0).getDate(), days = 0, count = 0, hasProj = false;
+    grid.textContent = '';
+    for (var b = (new Date(y, m, 1).getDay() + 6) % 7; b > 0; b--) grid.appendChild(make('span'));   // 1일 앞 빈칸 (월요일 시작)
+    for (var d = 1; d <= size; d++) {
+      var key = ym + '-' + pad(d), list = posts[key], day = make('div', 'cal__day');
+      var cell = make(list ? (list.length > 1 ? 'button' : 'a') : 'span', 'cal__cell', String(d));
+      if (key === todayStr) { cell.classList.add('is-today'); cell.setAttribute('aria-current', 'date'); }
+      if (data.off.indexOf(key) > -1) { cell.classList.add('is-off'); cell.title = '휴일'; }
+      else if (!list && new Date(y, m, d).getDay() % 6) {   // 글이 없는 평일이 프로젝트 기간이면 연한 칸 (Cloud 달력과 같은 규칙)
+        var proj = data.proj.filter(function (p) { return key >= p.start && key <= p.end; })[0];
+        if (proj) { cell.classList.add('is-project'); cell.title = proj.label; cell.appendChild(make('span', 'visually-hidden', ' ' + proj.label)); hasProj = true; }
       }
-      row.appendChild(el);
+      day.appendChild(cell);
+      if (list) {
+        days++; count += list.length;
+        cell.classList.add('is-on');
+        cell.setAttribute('aria-label', (m + 1) + '월 ' + d + '일, ' + (list.length > 1 ? '글 ' + list.length + '편' : list[0][2]));
+        if (list.length > 1) { cell.type = 'button'; cell.setAttribute('aria-expanded', 'false'); } else cell.href = list[0][1];
+        var pop = make('div', 'cal__pop');
+        pop.appendChild(make('p', 'cal__date', ym.replace('-', '.') + '.' + pad(d) + ' · ' + list.length + '편'));
+        list.forEach(function (p) {
+          var a = make('a', 'cal__post is-' + p[5]);
+          a.href = p[1];
+          if (list.length === 1) a.tabIndex = -1;   // 칸과 같은 주소라 Tab이 두 번 멈추지 않게
+          a.appendChild(make('span', 'cal__kind', p[4]));
+          a.appendChild(document.createTextNode(' '));
+          a.appendChild(make('b', '', p[2]));
+          if (p[3] && list.length < 4) a.appendChild(make('span', 'cal__sum', p[3]));   // 많이 쓴 날은 제목만
+          pop.appendChild(a);
+        });
+        day.appendChild(pop);
+      }
+      grid.appendChild(day);
+    }
+    $('month').textContent = ym.replace('-', '.');
+    $('days').textContent = days;
+    $('count').textContent = count;
+    $('key').hidden = !hasProj;
+    prev.disabled = ym <= root.getAttribute('data-start');
+    next.disabled = ym >= last;
+  }
+  function move(n) {
+    var t = new Date(y, m + n, 1); y = t.getFullYear(); m = t.getMonth(); draw();
+    if (prev.disabled && n < 0) next.focus();   // 끝 달에서 꺼지는 버튼이 포커스를 잃지 않게
+    if (next.disabled && n > 0) prev.focus();
+  }
+  prev.addEventListener('click', function () { move(-1); });
+  next.addEventListener('click', function () { move(1); });
+  // 터치는 마우스를 올릴 수 없으니 첫 탭은 목록만 연다. 글은 목록에서 누른다
+  var touch = false;
+  var expand = function (day, on) { var b = day.querySelector('button.cal__cell'); if (b) b.setAttribute('aria-expanded', on); };
+  grid.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; });
+  grid.addEventListener('click', function (e) {
+    var cell = e.target.closest('.cal__cell.is-on');
+    if (!cell) return;
+    if (cell.tagName === 'BUTTON') { cell.parentNode.classList.remove('is-closed'); cell.focus(); expand(cell.parentNode, true); }
+    else if (touch && e.detail) { e.preventDefault(); cell.focus(); }
+  });
+  grid.addEventListener('focusin', function (e) { var day = e.target.closest('.cal__day'); if (day) expand(day, !day.classList.contains('is-closed')); });
+  // Esc로 닫기. 마우스와 포커스가 모두 떠나면 다시 열 수 있다
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    grid.querySelectorAll('.cal__day:hover, .cal__day:focus-within').forEach(function (day) {
+      if (!day.querySelector('.cal__pop')) return;
+      if (day.contains(document.activeElement)) day.querySelector('.cal__cell').focus();
+      day.classList.add('is-closed');
+      expand(day, false);
     });
   });
-  var wEl = log.querySelector('[data-log-week]'), tEl = log.querySelector('[data-log-total]');
-  if (wEl) wEl.textContent = week;
-  if (tEl) tEl.textContent = total;
+  ['mouseout', 'focusout'].forEach(function (t) {
+    grid.addEventListener(t, function (e) {
+      var day = e.target.closest('.cal__day');
+      if (!day || day.contains(e.relatedTarget)) return;
+      if (t === 'mouseout' && day.contains(document.activeElement)) return;
+      day.classList.remove('is-closed');
+      if (t === 'focusout') expand(day, false);
+    });
+  });
+  draw();
 });
 </script>

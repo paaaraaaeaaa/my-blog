@@ -996,8 +996,8 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 
 /* ---------------------------------------------------------------------
    10. 홈 (index.md)
-   "지금 → 최근 → 전체": 소개(+ 지금 한 줄) → 학습 여정 → 최근 기록 → 아카이브. 섹션 사이 여백은 모두 --s-8.
-   상자 대신 섹션 머리(## 제목)와 1px 선으로 나눈다. 움직이는 것은 아카이브 탭 교체·선 그림뿐.
+   "지금 → 최근 → 전체": 소개(+ 기록 고리) → 학습 여정 → 최근 기록 → 아카이브. 1024px 이상은 한 화면에 한 섹션. 칸을 늘려 채우지 않고, 내용은 제 크기로 두고 남는 자리는 비운다.
+   상자 대신 섹션 머리(## 제목)와 1px 선으로 나눈다. 움직이는 것은 기록 고리의 점과 아카이브 탭 교체·선 그림뿐.
    --------------------------------------------------------------------- */
 .home-page .page { padding-inline-end: 0 !important; }   /* 오른쪽 패널이 없으므로 가운데가 그 자리까지 쓴다 */
 /* 왼쪽 프로필 첫 줄(사진 윗선)과 오른쪽 `$ cat ~/README.md` 윗선을 같은 높이에 둔다. 프로필과 본문 사이는 테마 여백 1rem + --s-7 = 약 --s-8 */
@@ -1006,37 +1006,32 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
   .home-page .page { padding-inline-start: var(--s-7) !important; }
   .page__content .home-intro__cmd { position: relative; top: -.35em; }   /* 줄 높이의 위쪽 여백만큼 올려 글자 윗선을 사진 윗선에 맞춘다(자리는 그대로) */
 }
-.home-sec { margin-top: var(--s-8); }
 .page__content .home-sec > .section-head { margin: 0 0 var(--s-5); }
 
 /* 소개: 명령 한 줄 + 한 문장 + 보조 설명 + 상태 줄 */
-.home-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: var(--s-6); align-items: start; padding-bottom: var(--s-2); }
+.home-intro { display: flex; flex-direction: column; gap: var(--s-7); }
 .page__content .home-intro__links { display: flex; flex-wrap: wrap; gap: var(--s-3); margin: var(--s-4) 0 0; }
 .page__content .home-intro__links .btn-line { text-decoration: none; }
-/* 기록 루프: 네 칸이 모서리에, 사이 칸은 1px 선 + 방향 글자. 숫자는 실제 글 수, 칸은 그 폴더로 간다 */
-.loop { display: grid; grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr); grid-template-rows: auto 2rem auto; font-family: var(--font-ui); }
-.page__content .loop__node { display: flex; flex-direction: column; gap: 2px; padding: var(--s-3); border: 1px solid var(--c-line); border-top: 2px solid var(--cat, var(--c-signal)); border-radius: var(--r-md); background: var(--c-surface); color: var(--c-text-2) !important; text-decoration: none !important; transition: border-color var(--dur-fast), background-color var(--dur-fast); }
+/* 기록 고리: 네 칸이 모서리에, 1px 고리(.loop__ring)가 칸 가운데를 지나며 잇는다. 가운데는 지금(일차 · 최근 노트).
+   점(.loop__dot)이 고리를 따라 한 바퀴 돌고 멈추며, 마우스를 올린 동안 다시 돈다(모션 섹션) */
+.loop { --node-w: 14rem; --node-h: 6.25rem; display: grid; grid-template-columns: var(--node-w) minmax(0, 1fr) var(--node-w); grid-template-rows: var(--node-h) clamp(7rem, 20vh, 12rem) var(--node-h); font-family: var(--font-ui); }
+.loop__ring { grid-area: 1 / 1 / -1 / -1; position: relative; margin: calc(var(--node-h) / 2) calc(var(--node-w) / 2); border: 1px solid var(--c-line-strong); border-radius: var(--r-lg); }
+.loop__dot { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--c-signal); offset-path: inset(0 round var(--r-lg)); offset-rotate: 0deg; opacity: 0; }
+.page__content .loop__node { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: var(--s-3) var(--s-4); border: 1px solid var(--c-line); border-top: 2px solid var(--cat, var(--c-signal)); border-radius: var(--r-md); background: var(--c-surface); color: var(--c-text-2) !important; text-decoration: none !important; transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
 .page__content .loop__node:hover, .page__content .loop__node:focus-visible { border-color: var(--cat, var(--c-signal)); background: var(--c-surface-2); }
 .loop__key { font-size: var(--fs-sm); font-weight: var(--fw-bold); letter-spacing: .04em; color: var(--cat, var(--c-signal)); }
-.loop__cmd { font-size: var(--fs-xs); color: var(--c-text-3); }
-.loop__n { font-size: var(--fs-xs); color: var(--c-text-3); font-variant-numeric: tabular-nums; }
+.loop__cmd, .loop__n { font-size: var(--fs-xs); color: var(--c-text-3); font-variant-numeric: tabular-nums; }
 .loop__n b { color: var(--c-text); }
 .loop__node--1 { grid-area: 1 / 1; } .loop__node--2 { grid-area: 1 / 3; } .loop__node--3 { grid-area: 3 / 3; } .loop__node--4 { grid-area: 3 / 1; }
-.loop__edge { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; font-size: var(--fs-xs); line-height: 1; color: var(--c-text-2); }
-.loop__edge::before { content: ""; position: absolute; z-index: -1; background: var(--c-line-strong); }   /* 1px 연결선, 방향 글자는 그 위 */
+.loop__edge { position: relative; place-self: center; padding: var(--s-1) var(--s-2); background: var(--c-bg); font-size: var(--fs-sm); line-height: 1; color: var(--c-text-2); }   /* 고리 위에 얹은 방향 글자 */
 .loop__edge--top { grid-area: 1 / 2; } .loop__edge--bottom { grid-area: 3 / 2; }
 .loop__edge--right { grid-area: 2 / 3; } .loop__edge--left { grid-area: 2 / 1; }
-.loop__edge--top::before, .loop__edge--bottom::before { left: 0; right: 0; top: 50%; height: 1px; }
-.loop__edge--left::before, .loop__edge--right::before { top: 0; bottom: 0; left: 50%; width: 1px; }
-.loop__core { grid-area: 2 / 2; display: flex; align-items: center; justify-content: center; font-size: var(--fs-xs); color: var(--c-text-3); white-space: nowrap; }
-.page__content .home-intro__cmd { margin: 0 0 var(--s-3) !important; font-size: var(--fs-sm); color: var(--c-text-2); }
-.page__content .home-intro__lead { margin: 0 0 var(--s-2); font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); letter-spacing: var(--ls-tight); color: var(--c-text); }
+.page__content .loop__core { position: relative; grid-area: 2 / 1 / 3 / -1; place-self: center; display: flex; flex-direction: column; align-items: center; gap: var(--s-1); margin: 0; font-size: var(--fs-xs); color: var(--c-text-3); }
+.loop__core b { font-size: var(--fs-xl); line-height: var(--lh-tight); color: var(--c-text); }
+.page__content .loop__core a { color: var(--c-text-2) !important; text-decoration: none !important; }
+.page__content .loop__core a:hover { color: var(--c-signal) !important; }
+.page__content .home-intro__lead { margin: 0 0 var(--s-2); font-size: var(--fs-2xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); letter-spacing: var(--ls-tight); color: var(--c-text); }
 .page__content .home-intro__sub { margin: 0 0 var(--s-3); color: var(--c-text-2); }
-/* 지금 한 줄: 일차 · 지금 모듈 · 최근 노트 링크 */
-.page__content .home-intro__now { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-4); margin: 0 0 var(--s-2); font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--c-text-2); }
-.home-intro__mark { margin-right: calc(-1 * var(--s-2)); font-size: .6em; color: var(--c-signal); }
-.page__content .home-intro__now a { min-width: 0; color: var(--c-text) !important; text-decoration: none; }
-.page__content .home-intro__now a:hover { color: var(--c-signal) !important; }
 .page__content .home-intro__meta { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); margin: 0; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
 .home-intro__status { color: var(--c-text-2); }
 
@@ -1044,17 +1039,18 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 
 /* 둘러보기: 스플릿. 왼쪽 큰 폴더 이름(.split__item), 오른쪽 패널(.split__pane)은 한 칸에 겹쳐 두고 고른 것만 보인다(JS [data-split]).
    박스 없이 선 하나(왼쪽 목록 오른편)로만 나눈다 */
-.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-6); align-items: stretch; }   /* 가운데 선 양쪽 여백 = --s-6 (nav padding-right와 같음). stretch라 선이 탭이 아니라 패널 높이만큼 이어진다 */
+.split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: var(--s-6); align-items: stretch; }   /* 가운데 선 양쪽 여백 = --s-6 (nav padding-right와 같음). stretch라 선이 탭이 아니라 패널 높이만큼 이어진다 */
 .page__content .split__nav { display: flex; flex-direction: column; gap: var(--s-1); margin: 0; padding: 0 var(--s-6) 0 0; list-style: none; border-right: 1px solid var(--c-line); }
 .page__content .split__nav li { margin: 0; }
 .split__item:focus { outline: none; }   /* 테마 button:focus 대신 전역 :focus-visible 링 */
 /* 탭 한 줄: 01 번호 | 폴더 이름 | 개수. 고른 탭은 왼쪽 3px 카테고리 색 막대(::before, scaleY) + --c-surface 면 */
-.split__item { position: relative; font: inherit; line-height: inherit; width: 100%; margin: 0; border: 0; border-radius: var(--r-sm); background: transparent; text-align: left; cursor: pointer; display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: baseline; gap: var(--s-3); padding: var(--s-3) var(--s-4) var(--s-3) var(--s-5); font-family: var(--font-ui); color: var(--c-text-3) !important; text-decoration: none !important; }
+.split__item { position: relative; font: inherit; line-height: inherit; width: 100%; margin: 0; border: 0; border-radius: var(--r-sm); background: transparent; text-align: left; cursor: pointer; display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); align-items: baseline; gap: 2px var(--s-3); padding: var(--s-3) var(--s-4) var(--s-3) var(--s-5); font-family: var(--font-ui); color: var(--c-text-3) !important; text-decoration: none !important; }
 .split__item::before { content: ""; position: absolute; left: 0; top: var(--s-2); bottom: var(--s-2); width: 3px; border-radius: var(--r-sm); background: var(--cat); transform: scaleY(0); }
 .split__item.is-on { background: var(--c-surface); }
 .split__item.is-on::before { transform: scaleY(1); }
 .split__idx { font-size: var(--fs-xs); font-variant-numeric: tabular-nums; color: var(--c-text-3); }
 .split__item.is-on .split__idx { color: var(--c-text-2); }
+.split__item .folder__count { grid-column: 2; }   /* 개수는 이름 아래 */
 .split__item .folder__name { overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-md); color: var(--c-text-2); }
 .split__item.is-on .folder__name, .split__item:hover .folder__name { color: var(--cat); }
 .split__panes { display: grid; }
@@ -1063,8 +1059,8 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .split.is-ready .split__pane:not(.is-on) { opacity: 0; visibility: hidden; transform: translateY(12px); }   /* JS가 붙인 뒤에만 숨긴다 */
 /* 폴더 선 그림: 1.5px 선. 바탕 선은 --c-text-3, 포인트는 폴더 색(--cat). 고른 패널이 바뀔 때 선이 그려지듯 나타난다(stroke-dashoffset, 모션 섹션) */
 /* 선 그림: 고른 폴더 패널 맨 위. 그림 → 설명 → 폴더 지도 순서로 한 덩어리로 읽힌다 */
-.split__art { display: block; width: 100%; height: 6.5rem; overflow: visible; }
-.split__art .draw { fill: none; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.split__art { display: block; width: 100%; height: auto; max-height: 34vh; aspect-ratio: 240 / 96; overflow: visible; }
+.split__art .draw { fill: none; stroke-width: .5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 .split__art .art-base { stroke: var(--c-text-3); }
 .split__art .art-cat { stroke: var(--cat); }
 .split__art circle.draw { fill: var(--c-bg); }
@@ -1074,11 +1070,11 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .folder__name { font-weight: var(--fw-bold); color: var(--cat); white-space: nowrap; }
 .folder__count { font-size: var(--fs-xs); color: var(--c-text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .folder__count b { color: var(--c-text); }
-.page__content .folder__desc { font-size: var(--fs-sm); color: var(--c-text-2); }
+.page__content .folder__desc { margin: 0; font-size: var(--fs-sm); color: var(--c-text-2); }
 .page__content .folder__list { margin: 0; padding: 0; list-style: none; }
 .page__content .folder__list li { margin: 0; }
 .page__content .folder__list { border-top: 1px solid var(--c-line); }
-.folder__list a { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: baseline; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--c-line); font-size: var(--fs-base); line-height: 1.5; color: var(--c-text-2) !important; text-decoration: none !important; }
+.folder__list a { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: baseline; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--c-line); font-size: var(--fs-sm); line-height: 1.5; color: var(--c-text-2) !important; text-decoration: none !important; }
 .folder__list a:hover { color: var(--c-text) !important; }
 .folder__date { font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); overflow: hidden; white-space: nowrap; }
 .folder__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1086,11 +1082,11 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .folder__list .is-empty a { color: var(--c-text-3) !important; }   /* 아직 노트가 없는 모듈 */
 
 
-/* 학습 여정: 왼쪽 모듈 트랙(3) | 오른쪽 최근 4주 기록(2). 위아래와 사이 1px 선만 */
+/* 학습 여정: 왼쪽 모듈 트랙(3) | 오른쪽 월 달력(2). 위아래와 사이 1px 선만 */
 .journey { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); border-block: 1px solid var(--c-line); }
 .journey > * { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; padding: var(--s-5) 0; }
 .page__content .journey .journey__count { margin-top: auto; }   /* 두 칸의 마지막 줄(로드맵 · 개수)을 같은 높이에 */
-.page__content .journey .track__wrap { margin-block: auto; }   /* 오른쪽 히트맵이 더 높아 남는 세로 여백은 막대 위·아래로 반씩 나눈다(막대 아래만 비지 않게). 설명 줄은 자연히 맨 아래 */
+.page__content .journey .track__wrap { margin-block: auto; }   /* 오른쪽 달력이 더 높아 남는 세로 여백은 막대 위·아래로 반씩 나눈다(막대 아래만 비지 않게). 로드맵은 자연히 맨 아래 */
 .journey__track { padding-right: var(--s-6); }
 .journey__log { padding-left: var(--s-6); border-left: 1px solid var(--c-line); }
 .page__content .journey p { margin: 0; }
@@ -1111,31 +1107,51 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .track__mod.is-done .track__key { color: var(--c-text-2); }
 .track__mod.is-current .track__key { font-weight: var(--fw-bold); color: var(--c-signal); }
 .track__key:hover, .track__key.is-on { color: var(--c-text); }
-@container (max-width: 8rem) { .track__name { display: none; } }   /* 칸이 좁아 이름이 잘려 옆 칸 M번호에 붙을 때는 숨긴다. 이름은 아래 설명 줄이 보여 준다 */
+@container (max-width: 8rem) { .track__name { display: none; } }   /* 칸이 좁아 이름이 잘려 옆 칸 M번호에 붙을 때는 숨긴다. 이름은 아래 로드맵이 보여 준다 */
 .track__now { position: absolute; top: -4px; width: 2px; height: 14px; margin-left: -1px; background: var(--c-text); pointer-events: none; }
 .page__content .track__key { text-decoration: none !important; }
 /* 모듈 로드맵: 다섯 정거장 한 줄씩. 줄을 누르면 Cloud의 그 모듈(/cloud/#mN), 완료 모듈은 결과물 링크가 붙는다 */
 .page__content .roadmap { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--c-line); font-family: var(--font-ui); font-size: var(--fs-xs); }
 .page__content .roadmap__stop { display: flex; align-items: baseline; gap: var(--s-3); margin: 0; border-bottom: 1px solid var(--c-line); }
-.page__content .roadmap__main { flex: 1; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: baseline; gap: var(--s-1) var(--s-3); min-width: 0; padding: var(--s-2) 0; color: var(--c-text-2) !important; text-decoration: none !important; }
+.page__content .roadmap__main { flex: 1; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: baseline; gap: var(--s-1) var(--s-3); min-width: 0; padding: var(--s-4) 0; color: var(--c-text-2) !important; text-decoration: none !important; }
 .page__content .roadmap__main:hover .roadmap__name { color: var(--c-signal); }
 .roadmap__st { color: var(--c-text-3); white-space: nowrap; }
 .roadmap__stop.is-done .roadmap__st { color: var(--c-text-2); }
 .roadmap__stop.is-current .roadmap__st, .roadmap__stop.is-current .roadmap__name { font-weight: var(--fw-bold); color: var(--c-signal); }
 .roadmap__stop.is-upcoming .roadmap__name { color: var(--c-text-3); }
-.roadmap__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); color: var(--c-text); }
+.roadmap__name { min-width: 0; word-break: keep-all; font-size: var(--fs-sm); color: var(--c-text); }
 .roadmap__meta { color: var(--c-text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .page__content .roadmap__res { flex: none; color: var(--c-text-2) !important; text-decoration: none !important; white-space: nowrap; }
 .page__content .roadmap__res:hover { color: var(--c-projects) !important; }
-.page__content .folder__stats { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); margin: 0; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
-.folder__stats b { margin-left: var(--s-1); color: var(--c-text); font-variant-numeric: tabular-nums; }
-/* 최근 4주 기록: 줄 = 주(월요일 날짜), 칸 = 월~금. 쓴 날은 채운 칸 = 그날 노트 링크 */
-.log { display: grid; gap: var(--s-2); }
-.log__row { display: grid; grid-template-columns: 3.5rem repeat(5, 1.5rem); gap: var(--s-2); align-items: center; }
-.log__wk { font-variant-numeric: tabular-nums; }
-.log__row--head span, .log__wk { font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
-.log__row--head span { text-align: center; }
-.log .wdot { width: 1.5rem; height: 1.5rem; }
+/* 월 달력: 월요일 시작 7칸 × 6줄. 글을 쓴 날은 채운 칸, 올리면 그날 글 목록이 뜬다 */
+.cal { --cell-h: 2.25rem; --pop-w: 15rem; font-family: var(--font-ui); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.cal__head, .cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-1); }
+.cal__head { margin-bottom: var(--s-2); color: var(--c-text-3); text-align: center; }
+.cal__grid { grid-template-rows: repeat(6, var(--cell-h)); }   /* 달마다 주 수가 달라도 높이는 그대로 */
+.cal__day { position: relative; }
+.page__content .cal__cell { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; margin: 0; padding: 0; border: 1px solid transparent; border-radius: var(--r-sm); background: none; font: inherit; color: var(--c-text-3); text-decoration: none !important; }
+.page__content .cal__cell.is-off { border: 1px dashed var(--c-line-strong); }
+.page__content .cal__cell.is-project { background: var(--c-signal-line); color: var(--c-text); }   /* 글이 없는 프로젝트 기간 */
+.cal__key::before { content: ""; display: inline-block; width: .75rem; height: .75rem; margin-right: var(--s-1); border-radius: var(--r-sm); background: var(--c-signal-line); vertical-align: -1px; }
+.page__content .cal__cell.is-on { background: var(--c-signal); color: var(--c-bg) !important; font-weight: var(--fw-bold); cursor: pointer; }
+.page__content .cal__cell:focus, .page__content .cal__nav button:focus { outline: none; }   /* 테마의 마우스 포커스 테두리 제거. 키보드는 아래 focus-visible */
+.page__content .cal__cell.is-today { outline: 1px solid var(--c-text-2); outline-offset: 1px; color: var(--c-text); }
+.page__content .cal__cell:focus-visible, .page__content .cal__nav button:focus-visible { outline: 2px solid var(--c-signal); outline-offset: 2px; }
+/* 그날 쓴 글: 칸에 바로 붙어 떠서 마우스를 목록으로 옮길 수 있다. 위 세 줄은 상단바에 가리지 않게 아래로, 나머지는 위로 */
+.cal__pop { position: absolute; z-index: 5; bottom: 100%; right: 0; width: var(--pop-w); max-height: 16rem; overflow-y: auto; padding: var(--s-3); border: 1px solid var(--c-line-strong); border-radius: var(--r-md); background: var(--c-surface); text-align: left; visibility: hidden; }
+.cal__grid > :nth-child(-n+21) .cal__pop { top: 100%; bottom: auto; }
+.cal__day:not(.is-closed):hover .cal__pop, .cal__day:not(.is-closed):focus-within .cal__pop { visibility: visible; transition: visibility 0s .08s; }   /* 스쳐 지나갈 때는 뜨지 않게 */
+.cal__grid:has(.cal__day:hover > .cal__pop) .cal__day:not(:hover) .cal__pop { visibility: hidden; }   /* 목록은 한 번에 하나만 */
+.page__content .cal__date { margin: 0; color: var(--c-text-3); }
+.page__content .cal__post { display: block; margin-top: var(--s-2); padding-top: var(--s-2); border-top: 1px solid var(--c-line); color: var(--c-text-2) !important; text-decoration: none !important; }
+.cal__post b { font-size: var(--fs-sm); color: var(--c-text); }
+.page__content .cal__post:hover b { color: var(--cat, var(--c-signal)); }
+.cal__kind { margin-right: var(--s-2); color: var(--cat, var(--c-signal)); }
+.cal__sum { display: block; margin-top: 2px; font-family: var(--font-sans); line-height: 1.5; }
+.cal__nav { display: inline-flex; align-items: center; gap: var(--s-2); }
+.page__content .cal__nav button { width: 1.75rem; height: 1.75rem; margin: 0; padding: 0; border: 1px solid var(--c-line); border-radius: var(--r-sm); background: none; font: inherit; color: var(--c-text-2); cursor: pointer; }
+.page__content .cal__nav button:hover:not(:disabled) { border-color: var(--c-signal); color: var(--c-signal); }
+.page__content .cal__nav button:disabled { opacity: .35; cursor: default; }
 
 /* 최근 기록: 날짜 | 종류 | 제목 + 요약 | 카테고리. 날짜·종류는 고정 칸이라 제목 시작선이 일직선 */
 .row-list--recent .row { grid-template-columns: 6.5rem 5.5rem minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--s-4); padding: var(--s-5) 0; }
@@ -1144,16 +1160,36 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .row__kind { font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); white-space: nowrap; }
 .row-list--recent .row__sub { margin-top: var(--s-2); }
 
-/* 1024~1279px: 왼쪽 프로필 때문에 탭 칸이 좁아 개수를 이름 아래 줄로 */
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .split__item { grid-template-columns: 1.5rem minmax(0, 1fr); row-gap: 2px; }
-  .split__item .folder__count { grid-column: 2; }
+/* 100% 배율 데스크톱에서 한 화면에 한 섹션. 섹션 머리는 왼쪽 프로필 윗선(상단바 + --s-5)에 맞춰 멈춘다. 내용이 더 길면 그만큼 늘어난다 */
+@media (min-width: 1024px) {
+  html:has(.home-page .initial-content:not(.is--hidden)) { scroll-snap-type: y proximity; }   /* 검색을 열면(.is--hidden) 끈다: 남는 멈춤 자리가 푸터뿐이라 결과가 아래로 끌려간다 */
+  .home-intro, .home-sec { min-height: calc(100vh - var(--fixed-offset)); min-height: calc(100svh - var(--fixed-offset)); scroll-margin-top: var(--fixed-offset); scroll-snap-align: start; }
+  .home-intro { min-height: calc(100svh - var(--fixed-offset) - var(--s-5)); scroll-margin-top: calc(var(--fixed-offset) + var(--s-5)); }   /* 위 여백 --s-5는 .page__inner-wrap이 준다 */
+  .home-sec { margin-top: 0; padding: var(--s-5) 0; }
 }
+/* 세로가 짧은 노트북(1536×730 등): 간격만 한 단계 줄인다 */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .home-intro { gap: var(--s-5); }
+  .page__content .roadmap__main { padding: var(--s-3) 0; }
+  .cal { --cell-h: 1.875rem; }
+  .row-list--recent .row { padding: var(--s-4) 0; }
+  .split__pane { gap: var(--s-3); }
+  .split__art { max-height: 28vh; }
+}
+/* 높이 760px 이상이면 항상 한 섹션에 딱 맞춰 멈춘다(모션 줄임 제외). 푸터에도 멈출 수 있게 한다 */
+@media (min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
+  html:has(.home-page .initial-content:not(.is--hidden)):not(:has(.home-side details[open])) { scroll-snap-type: y mandatory; }   /* 프로필 아래 묶음을 펼치면 길어지므로 느슨하게 */
+  .home-page .page__footer { scroll-snap-align: end; }
+}
+
 @media (max-width: 1023px) {
   .home-sec { margin-top: var(--s-7); }
   .journey { grid-template-columns: minmax(0, 1fr); }
   .journey__track { padding-right: 0; }
   .journey__log { padding-left: 0; border-left: 0; border-top: 1px solid var(--c-line); }
+  /* 달력이 화면 왼쪽 끝부터 시작하므로 왼쪽 칸의 목록은 오른쪽으로 편다 */
+  .cal__grid > :nth-child(7n+1) .cal__pop, .cal__grid > :nth-child(7n+2) .cal__pop, .cal__grid > :nth-child(7n+3) .cal__pop { left: 0; right: auto; }
+  .cal__grid > :nth-child(7n+4) .cal__pop { left: calc(50% - var(--pop-w) / 2); right: auto; }
   .split { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
   /* 좁은 화면: 폴더 탭이 위에 가로로, 패널은 그 아래 하나만 */
   .page__content .split__nav { display: flex; flex-direction: row; gap: var(--s-3); padding: 0; border-right: 0; border-bottom: 1px solid var(--c-line); }
@@ -1162,10 +1198,7 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
   .split__item.is-on { border-bottom-color: var(--cat); background: transparent; }   /* 좁은 화면은 밑줄로 고른 탭 표시 */
   .split__item::before, .split__idx { display: none; }
   .split__item .folder__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-sm); }
-  .split__art { height: 5.5rem; }
-  .split__art .draw { stroke-width: 1.1; }   /* 작게 그려지는 만큼 굵게 */
-  .home-intro { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }   /* 1열: 소개 글 먼저, 루프는 아래 */
-  .loop { max-width: 26rem; }
+  .split__art { max-height: 12rem; }
 }
 @media (max-width: 640px) {
   .row-list--recent .row { grid-template-columns: auto minmax(0, 1fr); gap: var(--s-1) var(--s-3); padding: var(--s-4) 0; }   /* 윗줄 날짜 · 종류, 아래 제목 + 요약 · 카테고리 */
@@ -1173,25 +1206,14 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
   .row-list--recent .row__aside { justify-self: start; }
   .page__content .home-sec > .section-head { flex-wrap: wrap; row-gap: var(--s-1); }   /* 제목은 한 줄, 보조 글은 아래로 */
   .page__content .home-sec > .section-head h2 { white-space: nowrap; }
+  .page__content .home-intro__lead { font-size: var(--fs-xl); }
+  .loop { --node-w: calc((100% - 1.5rem) / 2); }
+  .loop__edge--top, .loop__edge--bottom { padding: 0; }
   .track__name { display: none; }   /* 좁은 칸에는 M번호만 */
-  .page__content .roadmap__main { grid-template-columns: 5.5rem minmax(0, 1fr); }
-  .page__content .roadmap__meta { grid-column: 2; }
-  .log__row { grid-template-columns: 3.5rem repeat(5, 2.25rem); }
-  .log .wdot { width: 2.25rem; height: 2.25rem; }   /* 눌러지는 칸이라 터치 대상으로 키운다 */
+  .page__content .cal__nav button { width: 2.5rem; height: 2.5rem; }
+  .cal { --cell-h: 2.75rem; --pop-w: min(15rem, 56vw); }   /* 눌러지는 칸이라 터치 대상으로 키운다 */
 }
 
-.wdot {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 2rem; height: 2rem;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--c-line-strong);
-  background: var(--c-surface);
-  font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: var(--fw-bold);
-  color: var(--c-text-3);
-}
-.wdot.is-on { border-color: transparent; background: var(--c-signal); color: var(--c-bg); }
-.wdot.is-today { outline: 1px solid var(--c-text-2); outline-offset: 1px; }
-.wdot.is-off { border-style: dashed; background: transparent; }   /* 휴일: 면 없이 점선, 모양으로 구분 */
 .chip--btn { cursor: pointer; font: inherit; font-size: var(--fs-xs); }
 .chip--btn:hover { color: var(--c-text); background: var(--c-line-strong); }
 .chip__n { margin-left: var(--s-1); color: var(--c-text-3); font-variant-numeric: tabular-nums; }
@@ -2174,14 +2196,6 @@ h1, h2, h3, h4 { letter-spacing: var(--ls-tight); }
 .profile-links__sub:hover { color: var(--c-text) !important; }
 @media (max-width: 640px) { .profile-links__sub { padding-block: var(--s-1); } }   /* 터치 높이 */
 
-/* 홈 학습 기록 칸(.wdot) */
-/* 글을 쓴 요일은 그날 학습노트로 가는 링크. 테마 링크색·밑줄을 덮어쓴다 */
-a.wdot, .page__content a.wdot { text-decoration: none; border-bottom: 0; cursor: pointer; }
-a.wdot.is-on, .page__content a.wdot.is-on { color: var(--c-bg); }
-a.wdot:focus-visible { outline: 2px solid var(--c-signal); outline-offset: 2px; }
-
-
-
 /* 섹션 페이지 머리: 밑줄 빛 없이 */
 .page-intro::after { box-shadow: none; height: 2px; }
 .stage::before { box-shadow: none !important; }
@@ -2436,6 +2450,8 @@ summary.home-side__head:focus-visible { outline: 2px solid var(--c-signal); outl
 @keyframes reveal-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes term-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes bar-grow  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes loop-lap { 0% { offset-distance: 0%; opacity: 0; } 5%, 95% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes loop-lap-again { from { offset-distance: 0%; opacity: 1; } to { offset-distance: 100%; opacity: 1; } }
 @keyframes boot-lines { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes theme-wipe { from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); } to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0)); } }
 
@@ -2472,6 +2488,9 @@ summary.home-side__head:focus-visible { outline: 2px solid var(--c-signal); outl
   .split__art { transition: opacity var(--dur-fast) var(--ease); }
   .split__item { transition: background var(--dur-mid) var(--ease); }
   .split__item::before { transition: transform var(--dur-mid) var(--ease); }
+  /* 기록 고리: 4.8초에 한 바퀴. 처음 한 번, 그리고 마우스·포커스가 있는 동안 */
+  .loop__dot { animation: loop-lap 4.8s linear .6s 1; }
+  .loop:hover .loop__dot, .loop:focus-within .loop__dot { animation: loop-lap 4.8s linear .6s 1, loop-lap-again 4.8s linear infinite; }   /* 앞 이름을 남겨야 마우스를 뗄 때 처음부터 다시 돌지 않는다 */
   /* 화살표: hover 때 오른쪽 위로 2px */
   .arr { transition: transform var(--dur-fast) var(--ease); }
   a:hover .arr, a:focus-visible .arr { transform: translate(2px, -2px); }
