@@ -17,7 +17,7 @@
 <a href="{{ '/tags/' | relative_url }}#{{ parts[1] | slugify }}">#{{ parts[1] }}<span>{{ parts[0] | minus: 1000 }}</span></a>
 {%- endfor -%}
 </nav>
-<a class="home-side__all" href="{{ '/tags/' | relative_url }}">모두 보기</a>
+<a class="home-side__all" href="{{ '/tags/' | relative_url }}#all-tags">모두 보기</a>
 </details>
 {%- comment -%}
   기술 스택: _data/skills.yml 기준, 그 기술 태그가 붙은 "글 수"가 많은 순서로 최대 5개.

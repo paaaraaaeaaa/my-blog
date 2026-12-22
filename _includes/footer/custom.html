@@ -897,7 +897,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // Cloud·Projects: 왼쪽 목록에서 모듈을 고르면 오른쪽에 그 하나만 보인다. /cloud/#m3 처럼 주소로도 연다
+  // Cloud·용어집: 왼쪽 목록에서 모듈을 고르면 오른쪽에 그 하나만 보인다. /cloud/#m3 처럼 주소로도 연다
   document.querySelectorAll('[data-browse]').forEach(function (box) {
     var tabs = [].slice.call(box.querySelectorAll('[data-tab]')), panels = box.querySelectorAll('[data-panel]');
     function show(tab, byUser) {
@@ -1086,50 +1086,71 @@ document.addEventListener('DOMContentLoaded', function () {
   // 태그 모아보기(/tags/): 주소의 #태그 하나의 글만 보여준다(없으면 가장 많이 쓴 태그). JS가 없으면 전부 보인다
   var tagView = document.querySelector('[data-tag-view]');
   if (tagView) {
-    var tagGroups = [].slice.call(tagView.querySelectorAll('.group'));
-    var tagLinks = [].slice.call(document.querySelectorAll('.tag-cloud a'));
-    var tagMore = document.querySelector('.tag-more');
+    var tagGroups = [].slice.call(tagView.querySelectorAll('.module-panel'));
+    var tagLinks = [].slice.call(document.querySelectorAll('.browse a[href^="#"]'));
+    var tagNav = document.querySelector('.browse__nav');
     var pickTag = function () {
       var id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
       var cur = tagGroups.filter(function (g) { return g.id === id; })[0] || tagGroups[0];
       if (!cur) return;
       tagGroups.forEach(function (g) { g.hidden = g !== cur; });
-      tagLinks.forEach(function (a) {
-        var on = a.getAttribute('href') === '#' + cur.id;
-        a.classList.toggle('is-active', on);
-        if (on) { a.setAttribute('aria-current', 'true'); if (tagMore && tagMore.contains(a)) tagMore.open = true; }
-        else a.removeAttribute('aria-current');
+      // 왼쪽에 없는 태그를 고르면 "모든 태그"를 고른 것으로 표시한다
+      var items = [].slice.call(tagNav.children);
+      var on = items.filter(function (a) { return a.getAttribute('href') === '#' + cur.id; })[0] || items[items.length - 1];
+      items.forEach(function (a) {
+        a.classList.toggle('is-on', a === on);
+        if (a === on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
       });
+      tagNav.scrollLeft = on.offsetLeft - tagNav.offsetLeft;
     };
     window.addEventListener('hashchange', pickTag);
+    window.addEventListener('popstate', pickTag);
     // 테마의 부드러운 스크롤(smooth-scroll)이 #링크 클릭을 가로채 pushState만 하고 hashchange를 일으키지 않는다.
     // 그래서 태그 링크는 클릭을 여기서 끝내고 주소를 직접 바꾼 뒤 바로 다시 고른다.
     tagLinks.forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.stopPropagation();
         e.preventDefault();
-        location.hash = a.getAttribute('href');
+        history.pushState(null, '', a.getAttribute('href'));   // location.hash 는 고른 자리로 화면을 끌어내린다
         pickTag();
+        if (tagView.contains(a)) {   // 누른 링크가 숨겨지므로 포커스를 새 제목으로 옮긴다
+          var h = tagView.querySelector('.module-panel:not([hidden]) .browse__title');
+          h.tabIndex = -1; h.focus({ preventScroll: true });
+        }
+        var box = document.querySelector('.browse');
+        if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start' });
       });
     });
     pickTag();
+    // /tags/#java 로 들어오면 브라우저가 상단바 높이를 알기 전에 멈춰 제목이 가려진다. 다 불러온 뒤 자리를 다시 맞춘다
+    if (location.hash) window.addEventListener('load', function () { document.querySelector('.browse').scrollIntoView({ block: 'start' }); });
   }
 
-  // 용어집: 입력한 글자가 들어 있는 용어만 남긴다. 비어 있는 모듈 묶음은 함께 숨긴다
+  // 용어집: 입력하는 동안은 모든 모듈에서 맞는 용어만 펼쳐 보이고, 지우거나 모듈을 고르면 그 모듈의 접힌 목록으로 돌아간다
   var input = document.querySelector('[data-gloss-find]');
   if (input) {
     var items = [].slice.call(document.querySelectorAll('[data-gloss-item]'));
     var groups = [].slice.call(document.querySelectorAll('[data-gloss-group]'));
+    var gPanels = [].slice.call(document.querySelectorAll('[data-browse] [data-panel]'));
     var status = document.querySelector('[data-gloss-status]');
-    input.addEventListener('input', function () {
+    var hasHit = function (el) { return !!el.querySelector('[data-gloss-item]:not([hidden])'); };
+    var filterTerms = function () {
       var raw = input.value.trim(), q = raw.toLowerCase(), shown = 0;
       items.forEach(function (li) {
         var hit = !q || li.textContent.toLowerCase().indexOf(q) !== -1;
         li.hidden = !hit;
         if (hit) shown++;
       });
-      groups.forEach(function (g) { g.hidden = !g.querySelector('[data-gloss-item]:not([hidden])'); });
-      if (status) status.textContent = q ? ('"' + raw + '" ' + shown + '개') : '';
+      groups.forEach(function (g) { g.hidden = !hasHit(g); g.open = !!q; });
+      var on = document.querySelector('[data-browse] .is-on').getAttribute('data-tab');
+      gPanels.forEach(function (p) { p.hidden = q ? !hasHit(p) : p.getAttribute('data-panel') !== on; });
+      status.textContent = q ? ('"' + raw + '" ' + shown + '개') : '';
+    };
+    input.addEventListener('input', filterTerms);
+    ['click', 'keydown'].forEach(function (ev) {
+      document.querySelector('[data-browse] .browse__nav').addEventListener(ev, function (e) {
+        if (input.value && (ev === 'click' || /^(Arrow|Home|End)/.test(e.key))) { input.value = ''; filterTerms(); }
+      });
     });
   }
 

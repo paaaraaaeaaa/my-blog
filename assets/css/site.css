@@ -1212,7 +1212,7 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .chip__n { margin-left: var(--s-1); color: var(--c-text-3); font-variant-numeric: tabular-nums; }
 
 /* ---------------------------------------------------------------------
-   11. 세 폴더 페이지 공통: 왼쪽 목록(하나 고르기) | 오른쪽 그 하나
+   11. Cloud·Database·태그·용어집 공통: 왼쪽 목록(하나 고르기) | 오른쪽 그 하나
    --------------------------------------------------------------------- */
 .page-intro--art { margin-bottom: var(--s-8); }
 .browse { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--s-8); align-items: start; scroll-margin-top: calc(var(--fixed-offset) + var(--s-6)); }
@@ -1223,8 +1223,6 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
 .module-panel[hidden] { display: none; }
 .no-js .module-panel[hidden] { display: block; margin-top: var(--s-8); }   /* JS가 꺼지면 모두 펼친다 */
 .page__content .browse__title { margin: 0; padding: 0; border: 0; font-size: var(--fs-xl); line-height: 1.4; word-break: keep-all; }
-.browse__title a { color: var(--c-text) !important; text-decoration: none !important; }
-.browse__title a:hover { color: var(--c-signal) !important; }
 .page__content .browse__facts { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin: var(--s-3) 0 0; font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--c-text-3); }
 .browse__facts a { color: var(--cat) !important; text-decoration: none !important; }
 
@@ -1235,11 +1233,26 @@ nav.toc .toc__menu li.active > a {       /* 스크롤 추적: 지금 읽는 항�
   .browse__nav { position: static; flex-direction: row; gap: var(--s-5); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--c-line); }
   .browse .split__item { flex: none; width: auto; margin-bottom: 0; padding-block: var(--s-2) var(--s-3); }
   .browse .folder__name { white-space: nowrap; }
-  .browse .split__idx { display: inline; }   /* 모듈 번호는 세 페이지를 잇는 이름이라 좁아도 남긴다 */
+  .browse .split__idx { display: inline; }   /* 모듈 번호는 페이지를 잇는 이름이라 좁아도 남긴다 */
   .browse .split__item:focus-visible { box-shadow: none; outline: 2px solid var(--c-signal); outline-offset: -2px; }   /* 가로 스크롤 상자에 링이 잘리지 않게 안쪽으로 */
 }
 
-/* 접는 목록: 머리 한 줄만 보이고, 펼치면 안쪽 줄이 나온다. 주차 · 문제 · 자료 묶음 · 원본 코드가 함께 쓴다 */
+/* 태그·용어집 (홈 왼쪽에서 들어오는 페이지) */
+.browse.is-signal { margin-top: var(--s-8); }
+@media (max-width: 1023px) { .browse.is-signal { margin-top: var(--s-6); } }
+.browse__main > .gloss-find { margin-top: 0; }
+.browse a.split__item { text-decoration: none !important; }
+.page__content .module-panel > .row-list, .module-panel > .tag-cloud { margin-top: var(--s-7) !important; }   /* 목록 여백은 .row-list가 !important로 지운다 */
+.module-panel > .row-list .row { padding-inline: 0; }
+.module-panel > .row-list .row:hover { background: transparent; }
+.fold__body [data-gloss-item] .row__sub { white-space: normal; }   /* 용어 설명은 자르지 않는다 */
+.browse__main > .jump-status ~ .module-panel { margin-top: var(--s-6); }
+@media (min-width: 1024px) {   /* 태그 이름 | 편수 한 줄. 13줄이 한 화면에 들어온다 */
+  .browse__nav--tight { gap: 0; }
+  .browse__nav--tight .split__item { grid-template-columns: minmax(0, 1fr) auto; padding-block: var(--s-2); }
+}
+
+/* 접는 목록: 머리 한 줄만 보이고, 펼치면 안쪽 줄이 나온다. 주차 · 문제 · 자료 묶음 · 원본 코드 · 연동기 · 용어집이 함께 쓴다 */
 .folds { margin-top: var(--s-7); border-top: 1px solid var(--c-line); }
 .fold { border-bottom: 1px solid var(--c-line); }
 .fold[hidden], .fold [hidden] { display: none; }
@@ -1257,6 +1270,7 @@ summary.fold__head:hover .fold__name { color: var(--cat, var(--c-signal)); }
 .fold__body .row-list { border-top: 0; }
 .fold__body .row { padding: var(--s-3) 0; border-bottom: 0; }
 .fold__body .row:hover { background: transparent; }
+.fold__body .row__main:first-child { grid-column: 1 / -1; }   /* 날짜 칸이 없는 줄(용어·연동기) */
 .fold__body .row__title { font-size: var(--fs-sm); font-weight: var(--fw-medium); }
 .fold__body .row__date { font-family: var(--font-ui); }
 .fold__body .row__aside { font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1265,7 +1279,7 @@ summary.fold__head:hover .fold__name { color: var(--cat, var(--c-signal)); }
 
 /* Cloud */
 .src-links { margin-top: var(--s-7); border-top: 1px solid var(--c-line); }
-/* 모듈 패널 안 "원본 코드": .row-list--compact 를 재사용하고, 행 전체가 코드 팝업을 여는 버튼(.row.code-popup-trigger) */
+/* 모듈 패널 안 "원본 코드": 행 전체가 코드 팝업을 여는 버튼(.row.code-popup-trigger) */
 .src-links .row__date { font-family: var(--font-ui); }
 .src-links .row.code-popup-trigger { grid-template-columns: 11.5rem minmax(0, 1fr) auto; align-items: center; }   /* 폴더 이름 | 제목 | 수업 기간 · 파일 수 */
 @media (max-width: 640px) {   /* 좁은 화면: 윗줄 = 폴더 이름 | 수업 기간·파일 수, 아랫줄 = 제목 */
@@ -1352,15 +1366,26 @@ summary.fold__head:hover .fold__name { color: var(--cat, var(--c-signal)); }
 /* ---------------------------------------------------------------------
    13. Projects
    --------------------------------------------------------------------- */
-.browse__facts + .browse__title { margin-top: var(--s-3) !important; }
-.page__content .proj__excerpt { max-width: var(--measure); margin: var(--s-5) 0 0; color: var(--c-text-2); }
-.proj__links { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
-.module-panel .section-head { margin: var(--s-8) 0 var(--s-4); }
-.page__content .module-panel .section-head h3 { margin: 0; font-size: var(--fs-base); }
-.module-panel > .row-list .row { grid-template-columns: 2rem minmax(0, 1fr) auto; column-gap: var(--s-3); padding: var(--s-4) 0; }
-@media (max-width: 640px) { .module-panel > .row-list .row { grid-template-columns: 2rem minmax(0, 1fr); } .module-panel > .row-list .row__aside { grid-column: 2; } }
-.module-panel > .row-list .row:hover { background: transparent; }
-.module-panel > .row-list .row__aside { font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3); }
+/* 결과물 하나 = 화면 사진 | 이름 · 한 줄 소개 · 역할·기간·기술 · 버튼 · 접힌 연동기. 최신순으로 한 번에 보인다 */
+.work { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-7); align-items: start; padding: var(--s-8) 0; border-top: 1px solid var(--c-line); scroll-margin-top: var(--fixed-offset); }
+.work--text { grid-template-columns: minmax(0, 1fr); }   /* 사진이 없는 결과물 */
+.work:first-child { padding-top: 0; border-top: 0; }
+.work__shot { display: block; overflow: hidden; border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--c-surface); aspect-ratio: 16 / 10; }
+.work__shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.work__shot:hover { border-color: var(--cat); }
+.work__body { min-width: 0; }
+.work .browse__title a { color: var(--c-text) !important; text-decoration: none !important; }
+.work .browse__title a:hover { color: var(--cat) !important; }
+.page__content .work__tagline { margin: var(--s-2) 0 0; font-size: var(--fs-base); color: var(--c-text-2); word-break: keep-all; }
+.page__content .work__facts { display: grid; gap: var(--s-2); margin: var(--s-5) 0 0; font-size: var(--fs-sm); }
+.work__facts > div { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: var(--s-3); }
+.page__content .work__facts dt { margin: 0; font-weight: var(--fw-regular); color: var(--c-text-3); }
+.page__content .work__facts dd { margin: 0; font-size: inherit; line-height: inherit; color: var(--c-text); }
+.work__links { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+.work .fold { margin-top: var(--s-6); border-top: 1px solid var(--c-line); border-bottom: 0; }
+.work .fold__head { padding: var(--s-4) 0; }
+.work .fold__body { padding-bottom: 0; }
+@media (max-width: 1023px) { .work { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); padding: var(--s-7) 0; } .work__shot { max-width: 40rem; } }
 
 /* 글 안에서 쓰는 프로젝트 소개 박스 (예: pinder 글) */
 .project-hero {
@@ -1814,9 +1839,8 @@ h1, h2, h3, h4 { letter-spacing: var(--ls-tight); }
 }
 @keyframes term-blink { 50% { opacity: 0; } }
 
-/* 프로필 바로가기: Portfolio 버튼 > 방명록 글자 링크 (_includes/sidebar-custom.html) */
+/* 프로필 아래 방명록 글자 링크 (_includes/sidebar-custom.html) */
 .profile-links { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); margin: var(--s-4) 0; }
-.profile-links__main { width: 100%; font-family: var(--font-ui); }
 .profile-links__sub { font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--c-text-3) !important; text-decoration: none !important; }
 .profile-links__sub:hover { color: var(--c-text) !important; }
 @media (max-width: 640px) { .profile-links__sub { padding-block: var(--s-1); } }   /* 터치 높이 */
@@ -1887,26 +1911,17 @@ h1, h2, h3, h4 { letter-spacing: var(--ls-tight); }
 
 /* ---------------------------------------------------------------------
    20. 태그 모아보기 · 용어집 · 방명록 · 코드 팝업 실행 결과
-   (DESIGN.md 4장: .tag-index .gloss-find .guestbook .code-popup__tabs)
+   (DESIGN.md 4장: .tag-cloud .gloss-find .guestbook .code-popup__tabs)
    --------------------------------------------------------------------- */
-/* 태그 모아보기 /tags/ — .group + .row-list 재사용 */
+/* 묶음 제목 (Database) */
 .page__content .group__title { margin: 0; padding: 0; border: 0; font-size: var(--fs-md); font-weight: var(--fw-bold); }
 .page__content .group__title::before { content: none; }
-.group { scroll-margin-top: calc(var(--fixed-offset, 0px) + var(--s-4)); }   /* 고정 상단바에 가리지 않게 */
+.module-panel[id] { scroll-margin-top: calc(var(--fixed-offset, 0px) + var(--s-4)); }   /* 고정 상단바에 가리지 않게 */
 /* 태그 모아보기 /tags/ — 태그는 상자 없는 글자 목록, 글은 고른 태그 하나만 얇은 줄로 */
-.tag-cloud { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin: 0 0 var(--s-4); font-family: var(--font-ui); font-size: var(--fs-sm); }
+.tag-cloud { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); font-family: var(--font-ui); font-size: var(--fs-sm); }
 .tag-cloud a { padding: 2px 0; color: var(--c-text-2) !important; text-decoration: none !important; }
 .tag-cloud a:hover { color: var(--c-text) !important; }
-.tag-cloud a.is-active { color: var(--c-signal) !important; text-decoration: underline !important; text-underline-offset: 4px; }
 .tag-cloud__n { margin-left: 3px; color: var(--c-text-3); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
-.tag-more { margin-bottom: var(--s-4); }
-.tag-more summary { cursor: pointer; font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--c-text-3); }
-.tag-more summary:hover { color: var(--c-text); }
-.tag-more[open] summary { margin-bottom: var(--s-3); }
-[data-tag-view] .group[hidden] { display: none; }   /* 테마가 section에 display를 줘서 hidden이 안 먹는다 */
-.row-list--compact .row { align-items: center; padding: var(--s-2) var(--s-3); }
-.row-list--compact .row__main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-3); }
-.row-list--compact .row__sub { margin: 0; color: var(--c-text-3); }
 /* 링크로 쓰는 칩: 테마의 본문 링크색(초록·밑줄)을 덮어쓴다 */
 a.chip { color: var(--c-text-2) !important; text-decoration: none !important; }
 a.chip:hover { color: var(--c-text) !important; }
@@ -1981,7 +1996,6 @@ summary.home-side__head:focus-visible { outline: 2px solid var(--c-signal); outl
   font-size: var(--fs-base);
 }
 .gloss-find__input::placeholder { color: var(--c-text-3); }
-[data-gloss-group][hidden], [data-gloss-item][hidden] { display: none; }
 
 /* 방명록 — 터미널 창(.term)을 재사용한다. /guestbook/ 페이지에서만 쓴다 */
 .guestbook { margin: 0; }

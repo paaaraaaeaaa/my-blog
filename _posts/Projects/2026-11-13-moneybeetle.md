@@ -5,6 +5,12 @@ layout: single
 categories: [Projects]
 module: 2
 project_name: "MoneyBeetle"
+tagline: "사회초년생을 위한 금융 용어·청약·모의투자 학습 서비스"
+role: "DBA · 백엔드"
+period: "2026.11.06 ~ 11.12"
+team: 4
+stack: [Java, Spring Boot 3.5, MySQL, Mockito]
+thumb: "/assets/images/projects/moneybeetle.webp"
 banner_emoji: "🪲"
 repo_url: "https://github.com/bukkeu/my-home-finish"
 date: 2026-11-13

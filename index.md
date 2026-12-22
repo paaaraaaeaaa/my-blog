@@ -10,7 +10,7 @@ home_side: true
   홈. "지금 → 최근 → 전체" 순서로 읽힌다. 스타일은 assets/css/site.css "10. 홈", JS는 footer/custom.html
   (월 달력 [data-cal], 아카이브 탭 [data-split], last login).
   순서: 소개(+ 기록 고리) → 학습 여정(모듈 트랙 + 월 달력) → 최근 기록 5편 → 아카이브(폴더 탭 + 선 그림 + 폴더 지도).
-  기술 스택·태그·용어집, Portfolio·GitHub·방명록 링크는 왼쪽 프로필(_includes/sidebar-custom.html).
+  기술 스택·태그·용어집, GitHub·방명록 링크는 왼쪽 프로필(_includes/sidebar-custom.html).
 {%- endcomment -%}
 
 {%- comment -%}

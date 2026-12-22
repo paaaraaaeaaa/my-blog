@@ -8,8 +8,7 @@ classes: section-page
 {%- comment -%}
   Projects = 모듈마다 하나씩 나오는 결과물(총 5개) + 결과물별 연동기 시리즈.
   - 결과물 글: categories [Projects], type 없음, module: N
-    (선택) project_name, banner_emoji, live_url, repo_url, tags
-    (live_url이 없으면 repo_url의 GitHub 버튼이 강조 버튼이 된다)
+    project_name, tagline, role, period, team, stack, thumb (선택) live_url, repo_url, tags
   - 연동기 글: categories [Projects], type: practice, module: N, topic, level_order
   스타일: assets/css/site.css "13. Projects"
 {%- endcomment -%}
@@ -32,47 +31,55 @@ classes: section-page
 {% include folder-art.html key="projects" %}
 </header>
 
-{%- comment -%} 왼쪽에서 모듈을 고르면 오른쪽에 그 결과물 하나만 보인다. 처음에는 가장 최근 결과물 {%- endcomment -%}
-{%- assign shown_m = main_posts | map: "module" | sort | last | default: 1 -%}
-<div class="browse is-projects" data-browse>
-<div class="browse__nav" role="tablist" aria-label="모듈 선택" aria-orientation="vertical">
-{%- for i in (1..5) -%}
-{%- assign key = i | append: "" -%}
-{%- assign project = main_posts | where_exp: "p", "p.module == i" | first -%}
-<button type="button" class="split__item{% if i == shown_m %} is-on{% endif %}" id="tab-m{{ i }}" data-tab="m{{ i }}" role="tab" aria-selected="{% if i == shown_m %}true{% else %}false{% endif %}" aria-controls="panel-m{{ i }}"><span class="split__idx">M{{ i }}</span><span class="folder__name">{% if project.project_name %}{{ project.project_name }}{% else %}{{ site.data.modules[key] | default: "미정" }}{% endif %}</span><span class="folder__count">{% if project %}[done] {{ project.date | date: "%Y.%m" }}{% elsif i == current %}[running]{% else %}[todo]{% endif %}</span></button>
-{%- endfor -%}
+{%- comment -%} 결과물을 최신순으로 한 번에 보여준다: 화면 사진 | 이름 · 한 줄 소개 · 역할 · 기간 · 기술. 연동기는 접어 둔다.
+  글 앞머리: tagline(없으면 excerpt) role period team stack(없으면 tags) thumb(화면 사진, 장식이라 대체 글 없음) {%- endcomment -%}
+<div class="works is-projects">
+{%- assign works = main_posts | sort: "module" | reverse -%}
+{%- for project in works -%}
+{%- assign chapters = series_posts | where: "module", project.module | sort: "level_order" -%}
+{%- assign stack = project.stack | default: project.tags -%}
+<article class="work{% unless project.thumb %} work--text{% endunless %}" id="m{{ project.module }}">
+{% if project.thumb %}<a class="work__shot" href="{{ project.url | relative_url }}" tabindex="-1" aria-hidden="true"><img src="{{ project.thumb | relative_url }}" alt="" width="1600" height="1000" loading="lazy"></a>{% endif %}
+<div class="work__body">
+<h2 class="browse__title"><a href="{{ project.url | relative_url }}">{{ project.project_name | default: project.title }}</a></h2>
+<p class="work__tagline">{{ project.tagline | default: project.excerpt | strip_html | strip_newlines | truncate: 90 }}</p>
+<dl class="work__facts">
+{% if project.role %}<div><dt>역할</dt><dd>{{ project.role }}{% if project.team %} ({{ project.team }}인 팀){% endif %}</dd></div>{% endif %}
+<div><dt>기간</dt><dd>{% if project.period %}{{ project.period }}{% else %}{{ project.date | date: "%Y.%m.%d" }}{% endif %} · M{{ project.module }}</dd></div>
+<div><dt>기술</dt><dd>{{ stack | join: ", " }}</dd></div>
+</dl>
+<div class="work__links">
+<a class="btn-line" href="{{ project.url | relative_url }}"><span class="visually-hidden">{{ project.project_name }} </span>회고 읽기</a>
+{% if project.live_url %}<a class="btn-line" href="{{ project.live_url }}" target="_blank" rel="noopener"><span class="visually-hidden">{{ project.project_name }} </span>라이브 사이트 <span class="arr" aria-hidden="true">↗</span></a>{% endif %}
+{% if project.repo_url %}<a class="btn-line" href="{{ project.repo_url }}" target="_blank" rel="noopener"><span class="visually-hidden">{{ project.project_name }} </span>GitHub <span class="arr" aria-hidden="true">↗</span></a>{% endif %}
 </div>
-<div class="browse__main">
-{%- for i in (1..5) -%}
-{%- assign key = i | append: "" -%}
-{%- assign project = main_posts | where_exp: "p", "p.module == i" | first -%}
-{%- assign mod_series = series_posts | where_exp: "p", "p.module == i" -%}
-<section class="module-panel" id="panel-m{{ i }}" data-panel="m{{ i }}" role="tabpanel" tabindex="0" aria-labelledby="tab-m{{ i }}"{% if i != shown_m %} hidden{% endif %}>
-{%- if project -%}
-<p class="browse__facts"><span>{{ site.data.modules[key] }}</span><span>{{ project.date | date: "%Y.%m.%d" }}</span></p>
-<h2 class="browse__title"><a href="{{ project.url | relative_url }}">{{ project.title }}</a></h2>
-{% if project.excerpt %}<p class="proj__excerpt">{{ project.excerpt | strip_html | strip_newlines | truncate: 160 }}</p>{% endif %}
-{% if project.tags.size > 0 %}<p class="browse__facts">{% for tag in project.tags limit: 4 %}<span>#{{ tag }}</span>{% endfor %}</p>{% endif %}
-<div class="proj__links">
-<a class="btn-line" href="{{ project.url | relative_url }}">회고 읽기</a>
-{% if project.live_url %}<a class="btn-solid" href="{{ project.live_url }}" target="_blank" rel="noopener">라이브 사이트</a>{% endif %}
-{% if project.repo_url %}<a class="{% if project.live_url %}btn-line{% else %}btn-solid{% endif %}" href="{{ project.repo_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
-</div>
-{%- assign series_groups = mod_series | group_by: "topic" -%}
-{%- for g in series_groups -%}
-{%- assign chapters = g.items | sort: "level_order" -%}
-<div class="section-head"><h3>{{ g.name }}</h3><span class="section-head__aside">{{ chapters.size }}편</span></div>
-<ol class="row-list">
+{%- if chapters.size > 0 -%}
+<details class="fold">
+<summary class="fold__head"><span class="fold__name">연동기</span><span class="fold__meta">만들며 막혔던 문제</span><span class="fold__count">{{ chapters.size }}편</span></summary>
+<div class="fold__body">
+<ul class="row-list">
 {%- for post in chapters -%}
-<li><a class="row" href="{{ post.url | relative_url }}"><span class="row__date">{{ forloop.index | prepend: "0" | slice: -2, 2 }}</span><span class="row__main"><span class="row__title">{{ post.title }}</span></span><span class="row__aside">{{ post.tags | first }}</span></a></li>
+<li><a class="row" href="{{ post.url | relative_url }}"><span class="row__main"><span class="row__title">{{ post.title }}</span></span></a></li>
 {%- endfor -%}
-</ol>
-{%- endfor -%}
-{%- else -%}
-<h2 class="browse__title">{{ site.data.modules[key] | default: "미정" }}</h2>
-<p class="browse__facts"><span>{% if i > current %}아직 시작 전입니다.{% else %}모듈이 끝나면 결과물을 공개합니다.{% endif %}</span>{% if i <= current %}<a class="is-cloud" href="{{ '/cloud/' | relative_url }}#m{{ i }}">학습노트 <span class="arr" aria-hidden="true">↗</span></a>{% endif %}</p>
+</ul>
+</div>
+</details>
 {%- endif -%}
-</section>
+</div>
+</article>
 {%- endfor -%}
 </div>
-</div>
+
+{%- capture rest -%}
+{%- for i in (1..5) -%}
+{%- assign key = i | append: "" -%}
+{%- assign done = main_posts | where: "module", i -%}
+{%- if done.size == 0 -%}
+<li class="roadmap__stop is-{% if i > current %}upcoming{% else %}current{% endif %}"><a class="roadmap__main" href="{{ '/cloud/' | relative_url }}#m{{ i }}"><span class="roadmap__st">{% if i > current %}[todo]{% else %}[running]{% endif %}</span><span class="roadmap__name">M{{ i }} {{ site.data.modules[key] | default: "미정" }}</span><span class="roadmap__meta">{% if i > current %}시작 전{% else %}모듈이 끝나면 공개{% endif %}</span></a></li>
+{%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+{%- if rest != "" -%}
+<div class="section-head"><h2>다음 결과물</h2></div>
+<ol class="roadmap">{{ rest }}</ol>
+{%- endif -%}

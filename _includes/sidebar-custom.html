@@ -1,10 +1,8 @@
 {%- comment -%}
-  테마가 왼쪽 프로필(.sidebar) 맨 끝에 불러 주는 자리. 프로필의 이메일 줄 바로 아래가 된다. 바로가기(Portfolio·방명록)는 모든 프로필 화면에,
+  테마가 왼쪽 프로필(.sidebar) 맨 끝에 불러 주는 자리. 프로필의 이메일 줄 바로 아래가 된다. 방명록 링크는 모든 프로필 화면에,
   front matter 에 home_side: true 가 있는 페이지(홈)에서만 태그·용어집 바로가기를 넣는다.
 {%- endcomment -%}
-{%- comment -%} 바로가기 위계: Portfolio(테두리 버튼) > GitHub·이메일(테마 아이콘 목록, 위) > 방명록(작은 글자 링크) {%- endcomment -%}
 <nav class="profile-links" aria-label="바로가기">
-<a class="btn-line profile-links__main" href="https://paaaraaaeaaa.github.io/my-portfolio/" target="_blank" rel="noopener">./portfolio <span class="arr" aria-hidden="true">↗</span></a>
 <a class="profile-links__sub" href="{{ '/guestbook/' | relative_url }}">방명록 남기기 <span class="arr" aria-hidden="true">→</span></a>
 </nav>
 {%- if page.home_side -%}{% include home-tags.html %}{%- endif -%}
