@@ -32,61 +32,47 @@ classes: section-page
 {% include folder-art.html key="projects" %}
 </header>
 
-{%- comment -%} 결과물이 있는 모듈은 두 칸(왼쪽 결과물 | 오른쪽 연동기), 진행 중·시작 전 모듈은 맨 아래 홈 로드맵과 같은 행(.roadmap)으로 모은다 {%- endcomment -%}
-{%- capture rest -%}
+{%- comment -%} 왼쪽에서 모듈을 고르면 오른쪽에 그 결과물 하나만 보인다. 처음에는 가장 최근 결과물 {%- endcomment -%}
+{%- assign shown_m = main_posts | map: "module" | sort | last | default: 1 -%}
+<div class="browse is-projects" data-browse>
+<div class="browse__nav" role="tablist" aria-label="모듈 선택" aria-orientation="vertical">
 {%- for i in (1..5) -%}
 {%- assign key = i | append: "" -%}
 {%- assign project = main_posts | where_exp: "p", "p.module == i" | first -%}
-{%- unless project -%}
-<li class="roadmap__stop is-{% if i < current %}done{% elsif i == current %}current{% else %}upcoming{% endif %}"><a class="roadmap__main" href="{{ '/cloud/' | relative_url }}#m{{ i }}"><span class="roadmap__st">{% if i < current %}[done]{% elsif i == current %}[running]{% else %}[todo]{% endif %}</span><span class="roadmap__name">M{{ i }} {{ site.data.modules[key] | default: "미정" }}</span><span class="roadmap__meta">{% if i < current %}회고 준비 중{% elsif i == current %}모듈이 끝나면 공개{% else %}시작 전{% endif %}</span></a></li>
-{%- endunless -%}
+<button type="button" class="split__item{% if i == shown_m %} is-on{% endif %}" id="tab-m{{ i }}" data-tab="m{{ i }}" role="tab" aria-selected="{% if i == shown_m %}true{% else %}false{% endif %}" aria-controls="panel-m{{ i }}"><span class="split__idx">M{{ i }}</span><span class="folder__name">{% if project.project_name %}{{ project.project_name }}{% else %}{{ site.data.modules[key] | default: "미정" }}{% endif %}</span><span class="folder__count">{% if project %}[done] {{ project.date | date: "%Y.%m" }}{% elsif i == current %}[running]{% else %}[todo]{% endif %}</span></button>
 {%- endfor -%}
-{%- endcapture -%}
+</div>
+<div class="browse__main">
 {%- for i in (1..5) -%}
 {%- assign key = i | append: "" -%}
 {%- assign project = main_posts | where_exp: "p", "p.module == i" | first -%}
 {%- assign mod_series = series_posts | where_exp: "p", "p.module == i" -%}
+<section class="module-panel" id="panel-m{{ i }}" data-panel="m{{ i }}" role="tabpanel" tabindex="0" aria-labelledby="tab-m{{ i }}"{% if i != shown_m %} hidden{% endif %}>
 {%- if project -%}
-<div class="section-head"><h2>M{{ i }} {{ site.data.modules[key] | default: "미정" }}</h2><span class="section-head__aside">[done] {{ project.date | date: "%Y.%m.%d" }}</span></div>
-<article class="proj-card{% if mod_series.size > 0 %} proj-card--split{% endif %}">
-<div class="proj-card__main">
-{% if project.project_name %}<span class="proj-card__name">{{ project.project_name }}</span>
-{% endif %}<a class="proj-card__title" href="{{ project.url | relative_url }}">{{ project.title }}</a>
-{% if project.excerpt %}<p class="proj-card__excerpt">{{ project.excerpt | strip_html | strip_newlines | truncate: 160 }}</p>{% endif %}
-{% if project.tags.size > 0 %}<div class="proj-card__tags">{% for tag in project.tags limit: 4 %}<span>#{{ tag }}</span>{% endfor %}</div>{% endif %}
-<div class="proj-card__links">
+<p class="browse__facts"><span>{{ site.data.modules[key] }}</span><span>{{ project.date | date: "%Y.%m.%d" }}</span></p>
+<h2 class="browse__title"><a href="{{ project.url | relative_url }}">{{ project.title }}</a></h2>
+{% if project.excerpt %}<p class="proj__excerpt">{{ project.excerpt | strip_html | strip_newlines | truncate: 160 }}</p>{% endif %}
+{% if project.tags.size > 0 %}<p class="browse__facts">{% for tag in project.tags limit: 4 %}<span>#{{ tag }}</span>{% endfor %}</p>{% endif %}
+<div class="proj__links">
 <a class="btn-line" href="{{ project.url | relative_url }}">회고 읽기</a>
 {% if project.live_url %}<a class="btn-solid" href="{{ project.live_url }}" target="_blank" rel="noopener">라이브 사이트</a>{% endif %}
 {% if project.repo_url %}<a class="{% if project.live_url %}btn-line{% else %}btn-solid{% endif %}" href="{{ project.repo_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
 </div>
-</div>
-{%- if mod_series.size > 0 -%}
-<aside class="proj-card__side" aria-label="연동기">
 {%- assign series_groups = mod_series | group_by: "topic" -%}
 {%- for g in series_groups -%}
 {%- assign chapters = g.items | sort: "level_order" -%}
-<div class="proj-series">
-<div class="proj-series__head"><span class="proj-series__title">{{ g.name }}</span><span class="proj-series__count">{{ chapters.size }}편</span></div>
-<ol class="chapter-list">
+<div class="section-head"><h3>{{ g.name }}</h3><span class="section-head__aside">{{ chapters.size }}편</span></div>
+<ol class="row-list">
 {%- for post in chapters -%}
-<li><a class="chapter" href="{{ post.url | relative_url }}">
-<span class="chapter__num">{{ forloop.index | prepend: "0" | slice: -2, 2 }}</span>
-<span class="chapter__body">
-<span class="chapter__top">{% if post.tags.size > 0 %}<span class="chapter__tag">{{ post.tags | first }}</span>{% endif %}<span class="chapter__date">{{ post.date | date: "%-m.%-d" }}</span></span>
-<span class="chapter__title">{{ post.title }}</span>
-</span>
-</a></li>
+<li><a class="row" href="{{ post.url | relative_url }}"><span class="row__date">{{ forloop.index | prepend: "0" | slice: -2, 2 }}</span><span class="row__main"><span class="row__title">{{ post.title }}</span></span><span class="row__aside">{{ post.tags | first }}</span></a></li>
 {%- endfor -%}
 </ol>
+{%- endfor -%}
+{%- else -%}
+<h2 class="browse__title">{{ site.data.modules[key] | default: "미정" }}</h2>
+<p class="browse__facts"><span>{% if i > current %}아직 시작 전입니다.{% else %}모듈이 끝나면 결과물을 공개합니다.{% endif %}</span>{% if i <= current %}<a class="is-cloud" href="{{ '/cloud/' | relative_url }}#m{{ i }}">학습노트 <span class="arr" aria-hidden="true">↗</span></a>{% endif %}</p>
+{%- endif -%}
+</section>
+{%- endfor -%}
 </div>
-{%- endfor -%}
-</aside>
-{%- endif -%}
-</article>
-{%- endif -%}
-{%- endfor -%}
-
-{%- if rest != "" -%}
-<div class="section-head"><h2>다음 모듈</h2><span class="section-head__aside">결과물 {{ main_posts.size }} / 5</span></div>
-<ol class="roadmap" aria-label="아직 결과물이 없는 모듈">{{ rest }}</ol>
-{%- endif -%}
+</div>

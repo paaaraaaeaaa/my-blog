@@ -897,6 +897,43 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  // Cloud·Projects: 왼쪽 목록에서 모듈을 고르면 오른쪽에 그 하나만 보인다. /cloud/#m3 처럼 주소로도 연다
+  document.querySelectorAll('[data-browse]').forEach(function (box) {
+    var tabs = [].slice.call(box.querySelectorAll('[data-tab]')), panels = box.querySelectorAll('[data-panel]');
+    function show(tab, byUser) {
+      var key = tab.getAttribute('data-tab');
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle('is-on', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+      });
+      tab.parentNode.scrollLeft = tab.offsetLeft - tab.parentNode.offsetLeft;   // 좁은 화면의 가로 탭: 고른 탭이 화면 안에 오게
+      panels.forEach(function (p) {
+        var was = p.hidden;
+        p.hidden = p.getAttribute('data-panel') !== key;
+        if (was && !p.hidden && window.swapIn) window.swapIn(p);
+      });
+      if (!byUser) return;
+      history.replaceState(null, '', '#' + key);
+      if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start' });   // 아래까지 읽다가 바꾸면 새 내용의 처음부터
+    }
+    function fromHash() { var t = tabs.filter(function (x) { return '#' + x.getAttribute('data-tab') === location.hash; })[0]; if (t) show(t); return t; }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { show(t, true); });
+      t.addEventListener('keydown', function (e) {
+        var n = tabs.length, j = { ArrowRight: (i + 1) % n, ArrowDown: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, ArrowUp: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+        if (j === undefined) return;
+        e.preventDefault(); show(tabs[j], true); tabs[j].focus();
+      });
+    });
+    window.addEventListener('hashchange', fromHash);
+    var wide = window.matchMedia('(min-width: 1024px)'), nav = tabs[0].parentNode;
+    function orient() { nav.setAttribute('aria-orientation', wide.matches ? 'vertical' : 'horizontal'); }
+    wide.addEventListener('change', orient); orient();
+    if (!fromHash()) show(box.querySelector('.is-on[data-tab]') || tabs[0]);
+  });
+
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   // 탭·필터로 영역이 새로 보일 때 호출 (cloud.md, Database.md)

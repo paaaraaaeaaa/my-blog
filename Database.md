@@ -44,19 +44,21 @@ classes: section-page
 {%- comment -%} database_sections.yml에 "문제" 항목이 없어도 문제와 풀이 섹션이 사라지지 않게 맨 뒤에 붙인다 {%- endcomment -%}
 {%- unless section_names contains "문제" -%}{%- assign section_names = section_names | push: "문제" -%}{%- endunless -%}
 
-<nav class="jump-nav" aria-label="섹션 고르기">
+<div class="browse is-database">
+<nav class="browse__nav" aria-label="섹션 고르기">
 {%- for name in section_names -%}
 {%- assign def = section_defs | where: "name", name | first -%}
 {%- if name == "문제" -%}
-<button type="button" class="jump is-{{ def.tone | default: 'database' }}" data-filter="problems" aria-pressed="false">문제와 풀이<b>{{ problems.size }}</b></button>
+<button type="button" class="split__item is-{{ def.tone | default: 'database' }}" data-filter="problems" aria-pressed="false"><span class="split__idx">{{ forloop.index | prepend: "0" }}</span><span class="folder__name">문제와 풀이</span><span class="folder__count">{{ problems.size }}개</span></button>
 {%- else -%}
 {%- assign items = others | where: "category", name -%}
 {%- if items.size > 0 -%}
-<button type="button" class="jump is-{{ def.tone | default: 'signal' }}" data-filter="sec-{{ forloop.index }}" aria-pressed="false">{{ name }}<b>{{ items.size }}</b></button>
+<button type="button" class="split__item is-{{ def.tone | default: 'signal' }}" data-filter="sec-{{ forloop.index }}" aria-pressed="false"><span class="split__idx">{{ forloop.index | prepend: "0" }}</span><span class="folder__name">{{ name }}</span><span class="folder__count">{{ items.size }}개</span></button>
 {%- endif -%}
 {%- endif -%}
 {%- endfor -%}
 </nav>
+<div class="browse__main">
 
 {%- for name in section_names -%}
 {%- assign sec_idx = forloop.index -%}
@@ -64,11 +66,9 @@ classes: section-page
 {%- assign def = section_defs | where: "name", name | first -%}
 
 {%- if name == "문제" -%}
-<section class="res-section{% if sec_first %} res-section--first{% endif %} is-{{ def.tone | default: 'database' }}" id="problems" data-sec="problems">
-<div class="res-section__head">
-<div class="res-section__titles"><h2 class="res-section__title">문제와 풀이</h2>{% if def.desc %}<span class="res-section__desc">{{ def.desc }}</span>{% endif %}</div>
-<span class="res-section__count">문제 {{ problems.size }}개 · 풀이 {{ practice_posts.size }}편</span>
-</div>
+<section class="res-section is-{{ def.tone | default: 'database' }}" id="problems" data-sec="problems">
+<h2 class="browse__title">문제와 풀이</h2>
+{% if def.desc %}<p class="browse__facts">{{ def.desc }}</p>{% endif %}
 
 {%- assign all_topics = practice_posts | sort: "date" | map: "topic" | uniq -%}
 
@@ -114,16 +114,14 @@ classes: section-page
 <h3 class="group__title">{% if m > 0 %}{{ site.data.modules[mkey] | default: "모듈" }}{% else %}모듈 없음{% endif %}</h3>
 </div>
 
-<div class="problem-list">
+<div class="folds">
 {%- for pb in m_probs -%}
 {%- assign sols = empty_array -%}
 {%- for t in pb.topics -%}{%- assign found = practice_posts | where: "topic", t -%}{%- assign sols = sols | concat: found -%}{%- endfor -%}
 {%- assign sols = sols | sort: "date" | sort: "level_order" -%}
-<article class="problem">
-<div class="problem__head">
-<span class="problem__title">{{ pb.title }}</span>
-<span class="problem__meta">{% if sols.size > 0 %}<span>{{ sols.first.date | date: "%-m.%-d" }}</span>{% else %}<span>풀이 없음</span>{% endif %}{% if pb.url %}<a class="problem__open" href="{{ pb.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ pb.title | escape }} 문제 열기">문제 열기 <span class="arr" aria-hidden="true">↗</span></a>{% endif %}</span>
-</div>
+<details class="fold">
+<summary class="fold__head"><span class="fold__name">{{ pb.title }}</span><span class="fold__count">{% if sols.size > 0 %}풀이 {{ sols.size }}편{% else %}풀이 없음{% endif %}</span></summary>
+<div class="fold__body">
 {%- if sols.size > 0 -%}
 <ol class="steps">
 {%- for post in sols -%}
@@ -138,9 +136,11 @@ classes: section-page
 {%- endfor -%}
 </ol>
 {%- else -%}
-<p class="problem__empty">아직 올린 풀이가 없습니다.</p>
+<p class="fold__note">아직 올린 풀이가 없습니다.</p>
 {%- endif -%}
-</article>
+{%- if pb.url -%}<p class="fold__note"><a class="problem__open" href="{{ pb.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ pb.title | escape }} 문제 열기">문제 열기 <span class="arr" aria-hidden="true">↗</span></a></p>{%- endif -%}
+</div>
+</details>
 {%- endfor -%}
 
 {%- for t in all_topics -%}
@@ -149,17 +149,16 @@ classes: section-page
 {%- assign sols = practice_posts | where: "topic", t | sort: "level_order" -%}
 {%- assign tm = sols.first.module | default: 0 -%}
 {%- if tm == m -%}
-<article class="problem problem--unlinked">
-<div class="problem__head">
-<span class="problem__title">{{ t }}</span>
-<span class="problem__meta"><span>문제 링크 미등록</span></span>
-</div>
+<details class="fold">
+<summary class="fold__head"><span class="fold__name">{{ t }}</span><span class="fold__count">풀이 {{ sols.size }}편 · 링크 미등록</span></summary>
+<div class="fold__body">
 <ol class="steps">
 {%- for post in sols -%}
 <li><a class="step" href="{{ post.url | relative_url }}"><span class="step__lv">풀이 {{ forloop.index }}</span><span class="step__title">{{ post.title }}</span></a></li>
 {%- endfor -%}
 </ol>
-</article>
+</div>
+</details>
 {%- endif -%}
 {%- endunless -%}
 {%- endfor -%}
@@ -175,11 +174,9 @@ classes: section-page
 {%- assign series_items = items | where_exp: "i", "i.series" -%}
 {%- assign has_series = false -%}
 {%- if series_items.size > 0 -%}{%- assign has_series = true -%}{%- endif -%}
-<section class="res-section{% if sec_first %} res-section--first{% endif %} is-{{ def.tone | default: 'signal' }}" id="sec-{{ sec_idx }}" data-sec="sec-{{ sec_idx }}"{% if has_series %} data-series-sec{% endif %}>
-<div class="res-section__head">
-<div class="res-section__titles"><h2 class="res-section__title">{{ name }}</h2>{% if def.desc %}<span class="res-section__desc">{{ def.desc }}</span>{% endif %}</div>
-<span class="res-section__count">{{ items.size }}개</span>
-</div>
+<section class="res-section is-{{ def.tone | default: 'signal' }}" id="sec-{{ sec_idx }}" data-sec="sec-{{ sec_idx }}"{% if has_series %} data-series-sec{% endif %}>
+<h2 class="browse__title">{{ name }}</h2>
+{% if def.desc %}<p class="browse__facts">{{ def.desc }}</p>{% endif %}
 {%- if has_series -%}
 {%- comment -%} 시리즈(series)가 있는 섹션: 모듈 칩(M1, M2 …, 숫자는 그 모듈의 자료 수) + 걸러 보기 입력줄 {%- endcomment -%}
 <nav class="jump-nav jump-nav--sub" aria-label="{{ name }} 모듈 고르기">
@@ -219,27 +216,30 @@ classes: section-page
 {%- comment -%} 시리즈 묶음: 2개 이상이면 접는 <details>, 하나뿐이면 접지 않는 한 줄. 가장 최근 모듈의 시리즈만 펼쳐 둔다. 모듈 묶음 머리 없이 모듈은 M2 글자로만 표시 {%- endcomment -%}
 {%- assign sgroups = gitems | group_by: "series" -%}
 {%- comment -%} 폴더(2개 이상 묶음)를 먼저, 한 개짜리 자료는 맨 뒤 "단일 자료" 한 묶음으로 모은다. 폴더와 파일이 섞여 보이지 않게 {%- endcomment -%}
-<div class="series-list">
+<div class="folds">
 {%- assign loose_n = 0 -%}
 {%- for sg in sgroups -%}
 {%- if sg.items.size > 1 and sg.name and sg.name != "" -%}
 {%- assign smod = sg.items.first.module -%}
 {%- assign sg_num = sg.items | where_exp: "i", "i.num" -%}
-<details class="series" data-series="{{ sg.name }}" data-smod="{{ smod | default: 0 }}"{% if gm == -1 or gm == latest_m %} open{% endif %}>
-<summary class="series__head"><span class="series__name">{{ sg.name }}</span>{% if smod %}<span class="series__mod">M{{ smod }}</span>{% endif %}<span class="series__count">{{ sg.items.size }}개</span></summary>
+<details class="fold series" data-series="{{ sg.name }}" data-smod="{{ smod | default: 0 }}"{% if gm == -1 or gm == latest_m %} open{% endif %}>
+<summary class="fold__head"><span class="fold__name">{{ sg.name }}/</span>{% if smod %}<span class="fold__meta">M{{ smod }}</span>{% endif %}<span class="fold__count">{{ sg.items.size }}개</span></summary>
+<div class="fold__body">
 <ul class="row-list row-list--series">
 {%- for item in sg.items -%}
 <li data-series-item><a class="row{% if sg_num.size > 0 %} row--numbered{% endif %}"{% if item.description %} title="{{ item.description | strip_html | escape }}"{% endif %} href="{% if item.url %}{{ item.url }}{% else %}{{ item.file | relative_url }}{% endif %}" target="_blank" rel="noopener noreferrer">{% if sg_num.size > 0 %}<span class="row__num{% unless item.num %} row__num--none{% endunless %}"{% unless item.num %} aria-hidden="true"{% endunless %}>{% if item.num %}{{ item.num }}{% else %}-{% endif %}</span>{% endif %}<span class="row__main"><span class="row__title">{{ item.short | default: item.title }}</span>{% if item.description %}<span class="row__sub" data-desc hidden>{{ item.description }}</span>{% endif %}</span><span class="row__aside" aria-hidden="true">open ↗</span></a></li>
 {%- endfor -%}
 </ul>
+</div>
 </details>
 {%- else -%}
 {%- assign loose_n = loose_n | plus: sg.items.size -%}
 {%- endif -%}
 {%- endfor -%}
 {%- if loose_n > 0 -%}
-<div class="series series--loose" data-series="" data-smod="{{ gm | at_least: 0 }}">
-<div class="series__head series__head--static"><span class="series__name">단일 자료</span>{% if gm > 0 %}<span class="series__mod">M{{ gm }}</span>{% endif %}<span class="series__count">{{ loose_n }}개</span></div>
+<details class="fold series" data-series="" data-smod="{{ gm | at_least: 0 }}"{% if gm == -1 or gm == latest_m %} open{% endif %}>
+<summary class="fold__head"><span class="fold__name">단일 자료</span>{% if gm > 0 %}<span class="fold__meta">M{{ gm }}</span>{% endif %}<span class="fold__count">{{ loose_n }}개</span></summary>
+<div class="fold__body">
 <ul class="row-list row-list--series">
 {%- for sg in sgroups -%}
 {%- unless sg.items.size > 1 and sg.name and sg.name != "" -%}
@@ -250,6 +250,7 @@ classes: section-page
 {%- endfor -%}
 </ul>
 </div>
+</details>
 {%- endif -%}
 </div>
 {%- else -%}
@@ -269,18 +270,20 @@ classes: section-page
 {%- endif -%}
 {%- endif -%}
 {%- endfor -%}
+</div>
+</div>
 
 <script>
 /* 섹션 고르기: 항상 한 섹션만 보인다(처음엔 첫 칩). 칩을 누르면 그 섹션으로 바뀌고, 이미 열린 칩은 그대로 둔다.
    /database/#problems 처럼 주소에 섹션이 있으면 그 섹션을, 없으면 첫 섹션을 연다 */
 (function () {
-  var chips = document.querySelectorAll('.jump[data-filter]');
+  var chips = document.querySelectorAll('[data-filter]');
   var sections = document.querySelectorAll('[data-sec]');
   if (!chips.length) return;
   function apply(key, writeHash) {
     chips.forEach(function (c) {
       var on = c.getAttribute('data-filter') === key;
-      c.classList.toggle('is-active', on);
+      c.classList.toggle('is-on', on);
       c.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     sections.forEach(function (sec) {
@@ -288,11 +291,14 @@ classes: section-page
       sec.hidden = sec.getAttribute('data-sec') !== key;
       if (was && !sec.hidden && window.swapIn) window.swapIn(sec);
     });
-    document.body.classList.add('is-filtered');
     if (writeHash && history.replaceState) history.replaceState(null, '', '#' + key);
   }
   chips.forEach(function (c) {
-    c.addEventListener('click', function () { apply(c.getAttribute('data-filter'), true); });
+    c.addEventListener('click', function () {
+      apply(c.getAttribute('data-filter'), true);
+      var box = document.querySelector('.browse');
+      if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start' });   // 아래까지 읽다가 바꾸면 새 섹션의 처음부터
+    });
   });
   var hash = location.hash.replace('#', '');
   if (/^problems-m\d+$/.test(hash)) hash = 'problems';

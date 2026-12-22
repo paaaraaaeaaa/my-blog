@@ -27,7 +27,7 @@
 부트캠프는 **5개 모듈**로 나뉘고, 세 섹션은 모두 모듈 번호(`module:`)로 연결돼요.
 
 ```
-모듈 N ──┬── ☁️ Cloud      일차별 학습노트        → 주 단위 달력
+모듈 N ──┬── ☁️ Cloud      일차별 학습노트        → 주차별 목록
          ├── 🗄️ Database   문제 ← 풀이 글 + 자료  → 문제 옆 레벨별 풀이
          └── 🚀 Projects   모듈 결과물 + 연동기    → 모듈별 결과물 | 연동기
 ```
@@ -35,7 +35,7 @@
 | 페이지 | 내용 |
 |---|---|
 | **홈** | 오늘이 몇 일차인지, 수료까지 D-day, 출발부터 수료까지의 궤적, 이번 주 기록, 섹션 바로가기, 최근 글, GitHub 잔디 |
-| **Cloud** | 5개 모듈 스테이지를 골라 보고, 모듈마다 학습노트를 주차 × 월~금 달력으로 봐요 |
+| **Cloud** | 왼쪽에서 모듈을 고르면 그 모듈의 학습노트를 주차별로 펼쳐 봐요 |
 | **Database** | 받은 문제와 직접 푼 풀이(Lv1 → Lv2 → Bonus)를 한데 묶고, 게임·아티팩트 같은 자료를 섹션별로 모아요 |
 | **Projects** | 모듈마다 하나씩 나오는 결과물(총 5개)과, 결과물을 만들며 가장 오래 막혔던 연동 과정을 기록한 연동기 |
 
@@ -142,7 +142,7 @@ my-blog/
 
 | 글 종류 | 필수 | 선택 |
 |---|---|---|
-| Cloud 학습노트 | `categories: [Cloud]` `type: daily` `module: N` `summary` `excerpt` | `tags` (달력 칸에 앞 2개 표시) |
+| Cloud 학습노트 | `categories: [Cloud]` `type: daily` `module: N` `summary` `excerpt` | `tags` (글 머리·태그 페이지에 표시) |
 | Cloud 문제풀이 | `type: practice` `module: N` `topic` `level_order` | 제목을 `Lv1 · 제목`으로 쓰면 레벨 라벨이 자동 분리 |
 | Projects 결과물 | `categories: [Projects]` `module: N` (type 없음) | `project_name` `banner_emoji` `live_url` `tags` |
 | Projects 연동기 | `type: practice` `module: N` `topic` `level_order` | `tags` |
@@ -152,8 +152,8 @@ my-blog/
 ```yaml
 ---
 title: "21일차"
-summary: "오늘 배운 것 한 줄. Cloud 달력 칸에 크게 보여요."
-excerpt: "오늘 배운 것을 한두 문장으로. 목록과 달력 칸에 이 문장이 보여요."
+summary: "오늘 배운 것 한 줄. Cloud 주차 목록에 보여요."
+excerpt: "오늘 배운 것을 한두 문장으로. 목록과 검색에 이 문장이 보여요."
 layout: single
 categories: [Cloud]
 type: daily
