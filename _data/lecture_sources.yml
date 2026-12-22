@@ -86,3 +86,7 @@
   module: 4
   title: "Spring Event / Async / Cache"
   desc: "module01-spring-event(LMS 수강 신청·결제 도메인): section01 이벤트 없이 컨텍스트를 직접 호출할 때의 강한 결합과 롤백 전파, section02 ApplicationEventPublisher·@EventListener·@Order·condition, section03 @TransactionalEventListener(AFTER_COMMIT)와 REQUIRES_NEW, .http 파일로 호출 확인 / module02-async(결제 비동기·재시도): section01 @EnableAsync·@Async·CompletableFuture와 스레드 풀(core·queue·max), section02 외부 결제 시스템을 비동기로 호출하고 결과 반영, section03 @Retryable 재시도와 @Scheduled 재확인, .http 파일로 호출 확인 / module03-cache(수강 가능 강좌 목록 캐시): @EnableCaching과 Caffeine 로컬 캐시(maximumSize·expireAfterWrite TTL·removalListener), @Cacheable 목록·상세(key = #courseId), 가격 수정 시 @CachePut 갱신과 @CacheEvict 파기, StopWatch로 캐시 미스·적중 비교, .http 파일로 호출 확인"
+- dir: "16_Observability"
+  module: 4
+  title: "Observability (Actuator / Metrics)"
+  desc: "module01-actuator(LMS 강좌·수강·결제): spring-boot-starter-actuator, 관리 포트 8081 분리, exposure.include로 health·metrics·loggers만 공개, health show-details와 결제 시스템 HealthIndicator, jvm·process·http.server.requests 기본 메트릭, executor.active, loggers로 재시작 없이 로그 레벨 변경 / module02-metrics: Interceptor(lms.api 도메인별 API 시간), AOP(lms.command *Service·@ExternalSystem 외부 시스템 시간), RestControllerAdvice(409·404·500 변환과 lms.api.errors), 도메인 코드의 결제 결과 Counter, .http 파일로 호출 확인"

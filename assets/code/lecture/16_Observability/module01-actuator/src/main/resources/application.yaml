@@ -1,0 +1,52 @@
+spring:
+  application:
+    # [module01] 서버 이름. 로그(module04)의 app 라벨이 된다. (메트릭은 Prometheus 설정의 job 이름 lms 로 찾는다.)
+    name: lms
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/menudb
+    username: wanted
+    password: ********
+  jpa:
+    show-sql: false   # k6 로 트래픽을 계속 보내므로 SQL 은 콘솔에 찍지 않는다.
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  task:
+    execution:
+      thread-name-prefix: lms-async-
+      pool:
+        core-size: 4
+        max-size: 8
+        queue-capacity: 20   # 수업용 : 지난 수업 100 -> 20. 결제가 몰리면 몇 분 안에 큐가 차는 것을 본다. (k6 stress)
+  web:
+    error:
+      include-message: always
+
+# [module01] Actuator
+# TODO 2. 관리 포트 : Actuator 는 8081 포트에만 연다. (management.server.port)
+#         API 포트(8080)는 수강생(인터넷)에게, 관리 포트는 운영자와 모니터링 도구(사내망)에게만 연다.
+management:
+  server:
+    port: 8081
+
+# TODO 3. 웹으로 보여 줄 엔드포인트만 연다 : health, metrics, loggers (management.endpoints.web.exposure.include)
+#         웹으로는 기본으로 health 만 열려 있다. heapdump, shutdown 처럼 위험한 것은 열지 않는다.
+  endpoints:
+    web:
+      exposure:
+        include: health , metrics , loggers
+
+# TODO 4. health 에 세부 정보(DB, 결제 시스템, 디스크)를 보여 준다. (management.endpoint.health.show-details : always)
+#         사내망에만 여는 관리 포트라서 보여 준다. 밖에 열린 포트라면 기본값(never)으로 둔다.
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%-15.15thread] %-30.30logger{0} : %msg%n"
+  level:
+    root: warn
+    com.wanted: info
+

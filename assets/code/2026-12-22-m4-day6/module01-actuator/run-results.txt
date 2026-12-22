@@ -1,0 +1,92 @@
+# 수업 코드 복사본을 H2 메모리 DB(MySQL 모드)로 바꿔 curl 로 호출한 결과. 수업 DB(MySQL)에서 돌린 결과가 아니다.
+# disk 경로 등 로컬 경로는 … 로 가렸다.
+
+### 1. GET /actuator
+{"_links":{"self":{"href":"http://localhost:8081/actuator","templated":false},"loggers-name":{"href":"http://localhost:8081/actuator/loggers/{name}","templated":true},"loggers":{"href":"http://localhost:8081/actuator/loggers","templated":false},"health":{"href":"http://localhost:8081/actuator/health","templated":false},"health-path":{"href":"http://localhost:8081/actuator/health/{*path}","templated":true},"metrics":{"href":"http://localhost:8081/actuator/metrics","templated":false},"metrics-requiredMetricName":{"href":"http://localhost:8081/actuator/metrics/{requiredMetricName}","templated":true}}}
+-> HTTP 200
+
+### 1-1. GET 8080/actuator/health
+{"timestamp":"2026-12-22T03:34:07.264Z","status":404,"error":"Not Found","message":"No static resource actuator/health.","path":"…"}
+-> HTTP 404
+
+### 2. GET health
+{"components":{"db":{"details":{"database":"H2","validationQuery":"isValid()"},"status":"UP"},"diskSpace":{"details":{"total":998121664512,"free":791883517952,"threshold":10485760,"path":"…","exists":true},"status":"UP"},"livenessState":{"status":"UP"},"paymentGateway":{"status":"UP"},"ping":{"status":"UP"},"readinessState":{"status":"UP"},"ssl":{"details":{"expiringChains":[],"invalidChains":[],"validChains":[]},"status":"UP"}},"groups":["liveness","readiness"],"status":"UP"}
+-> HTTP 200
+
+### 2-1. fail-mode on
+결제 시스템 거절 모드 : true
+-> HTTP 200
+
+### 2-2. GET health
+{"components":{"db":{"details":{"database":"H2","validationQuery":"isValid()"},"status":"UP"},"diskSpace":{"details":{"total":998121664512,"free":791883517952,"threshold":10485760,"path":"…","exists":true},"status":"UP"},"livenessState":{"status":"UP"},"paymentGateway":{"details":{"message":"외부 결제 시스템 거부"},"status":"DOWN"},"ping":{"status":"UP"},"readinessState":{"status":"UP"},"ssl":{"details":{"expiringChains":[],"invalidChains":[],"validChains":[]},"status":"UP"}},"groups":["liveness","readiness"],"status":"DOWN"}
+-> HTTP 503
+
+### 2-3. fail-mode off
+결제 시스템 거절 모드 : false
+-> HTTP 200
+
+### 3. GET metrics (names count)
+{"names":["application.ready.time","application.started.time","disk.free","disk.total","executor.active","executor.completed","executor.pool.core","executor.pool.max","executor.pool.size","executor.queue.remaining","executor.queued","hikaricp.connections","hikaricp.connections.acquire","hikaricp.connections.active","hikaricp.connections.creation","hikaricp.connections.idle","hikaricp.connections.max","hikaricp.connections.min","hikaricp.connections.pending","hikaricp.connections.timeout","hikaricp.connections.usage","http.server.requests","jdbc.connections.active","jdbc.connections.idle","jdbc.connections.max","jdbc.connections.min","jvm.buffer.count","jvm.buffer.memory.used","jvm.buffer.total.capacity","jvm.classes.loaded","jvm.classes.loaded.count","jvm.classes.unloaded","jvm.compilation.time","jvm.gc.concurrent.phase.time","jvm.gc.live.data.size","jvm.gc.max.data.size","jvm.gc.memory.allocated","jvm.gc.memory.promoted","jvm.gc.overhead","jvm.gc.pause","jvm.info","jvm.memory.committed","jvm.memory.max","jvm.memory.usage.after.gc","jvm.memory.used","jvm.memory.used_after_last_gc","jvm.threads.daemon","jvm.threads.live","jvm.threads.peak","jvm.threads.started","jvm.threads.states","logback.events","process.cpu.time","process.cpu.usage","process.start.time","process.uptime","system.cpu.count","system.cpu.usage","tomcat.sessions.active.current","tomcat.sessions.active.max","tomcat.sessions.alive.max","tomcat.sessions.created","tomcat.sessions.expired","tomcat.sessions.rejected"]}
+-> HTTP 200
+
+### 3-1. jvm.memory.used heap
+{"availableTags":[{"tag":"id","values":["G1 Survivor Space","G1 Old Gen","G1 Eden Space"]}],"baseUnit":"bytes","description":"The amount of used memory","measurements":[{"statistic":"VALUE","value":3.921316E7}],"name":"jvm.memory.used"}
+-> HTTP 200
+
+### 3-2. jvm.memory.max heap
+{"availableTags":[{"tag":"id","values":["G1 Old Gen","G1 Survivor Space","G1 Eden Space"]}],"baseUnit":"bytes","description":"The maximum amount of memory in bytes that can be used for memory management","measurements":[{"statistic":"VALUE","value":8.459911166E9}],"name":"jvm.memory.max"}
+-> HTTP 200
+
+### 3-3. process.cpu.usage
+{"availableTags":[],"description":"The \"recent cpu usage\" for the Java Virtual Machine process","measurements":[{"statistic":"VALUE","value":0.03275709268800195}],"name":"process.cpu.usage"}
+-> HTTP 200
+
+### 3-4. jvm.threads.live
+{"availableTags":[],"baseUnit":"threads","description":"The current number of live threads including both daemon and non-daemon threads","measurements":[{"statistic":"VALUE","value":38.0}],"name":"jvm.threads.live"}
+-> HTTP 200
+
+### 3-5. process.uptime
+{"availableTags":[],"baseUnit":"seconds","description":"The uptime of the Java virtual machine","measurements":[{"statistic":"VALUE","value":53.221}],"name":"process.uptime"}
+-> HTTP 200
+
+### 4-1. http.server.requests uri=/courses (after 3 calls)
+{"availableTags":[{"tag":"exception","values":["none"]},{"tag":"method","values":["GET"]},{"tag":"error","values":["none"]},{"tag":"outcome","values":["SUCCESS"]},{"tag":"status","values":["200"]}],"baseUnit":"seconds","measurements":[{"statistic":"COUNT","value":3.0},{"statistic":"TOTAL_TIME","value":0.245823},{"statistic":"MAX","value":0.2392888}],"name":"http.server.requests"}
+-> HTTP 200
+
+### 5. POST enroll full course 3
+{"timestamp":"2026-12-22T03:34:10.979Z","status":500,"error":"Internal Server Error","message":"정원이 가득 찼습니다. capacity=2","path":"…"}
+-> HTTP 500
+
+### 5-1. http.server.requests status=500
+{"availableTags":[{"tag":"exception","values":["IllegalStateException"]},{"tag":"method","values":["POST"]},{"tag":"error","values":["IllegalStateException"]},{"tag":"uri","values":["/enrollments"]},{"tag":"outcome","values":["SERVER_ERROR"]}],"baseUnit":"seconds","measurements":[{"statistic":"COUNT","value":1.0},{"statistic":"TOTAL_TIME","value":0.0223742},{"statistic":"MAX","value":0.0223742}],"name":"http.server.requests"}
+-> HTTP 200
+
+### 6. enroll -> {"courseId":6,"studentName":"kim","appliedAt":"2026-12-22T12:34:11.1802562","enrollmentId":8,"status":"APPLIED"}
+### 6-1. POST payments
+{"enrollmentId":8,"amount":50000,"paymentId":1,"requestedAt":"2026-12-22T12:34:11.5004902","status":"REQUESTED"}
+-> HTTP 202
+
+### 6-2. executor.active (right after)
+{"availableTags":[],"baseUnit":"threads","description":"The approximate number of threads that are actively executing tasks","measurements":[{"statistic":"VALUE","value":1.0}],"name":"executor.active"}
+-> HTTP 200
+
+### 7. loggers payment
+{"effectiveLevel":"INFO"}
+-> HTTP 200
+
+### 7-1. set DEBUG
+
+-> HTTP 204
+
+### 7-3. POST payments
+{"enrollmentId":9,"amount":70000,"paymentId":2,"requestedAt":"2026-12-22T12:34:12.2267032","status":"REQUESTED"}
+-> HTTP 202
+
+### 7-4. reset level
+
+-> HTTP 204
+
+### 7. loggers payment again
+{"effectiveLevel":"INFO"}
+-> HTTP 200
+

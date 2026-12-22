@@ -1,0 +1,148 @@
+### =====================================================================
+### module01. Actuator - 서버 밖에서 서버 안을 보는 창
+### - 실행 : Module01ActuatorApplication
+### - 포트는 API 8080 (기본값), 관리 포트는 application.yaml 의 management.server.port 와 맞춘다. (아래 두 줄)
+### - 실행 전 sql/lms-observability-script.sql 로 데이터를 초기화한다.
+### =====================================================================
+@api = http://localhost:8080
+@actuator = http://localhost:8081/actuator
+
+### 1. 무엇이 열려 있나?
+# 기대 결과 : 200, _links 에 health, metrics, loggers (application.yaml 의 exposure.include 에 적은 것만)
+GET {{actuator}}
+
+### 1-1. API 포트로는 Actuator 를 부를 수 없다.
+# 기대 결과 : 404 - Actuator 는 관리 포트에만 열려 있다.
+GET {{api}}/actuator/health
+
+### =====================================================================
+### 서버는 건강한가? (health)
+### =====================================================================
+
+### 2. 상태 확인
+# 기대 결과 : 200, status = UP
+#            components : db (MySQL), diskSpace, livenessState, paymentGateway (우리가 만든 것), ping, readinessState, ssl
+GET {{actuator}}/health
+
+### 2-1. 결제 시스템 거절 모드 켜기
+# 기대 결과 : 200, 결제 시스템 거절 모드 : true
+PUT {{api}}/payment-gateway/fail-mode?enabled=true
+
+### 2-2. 다시 상태 확인
+# 기대 결과 : 503, status = DOWN
+#            paymentGateway 가 DOWN, message = "결제 시스템이 결제를 거절하고 있다."
+#            하나라도 DOWN 이면 전체가 DOWN 이다. 모니터링 도구는 이 503 을 보고 알린다.
+GET {{actuator}}/health
+
+### 2-3. 거절 모드 끄기
+# 기대 결과 : 200, 결제 시스템 거절 모드 : false (다시 health 를 부르면 UP)
+PUT {{api}}/payment-gateway/fail-mode?enabled=false
+
+### =====================================================================
+### 서버 안의 숫자 (metrics)
+### =====================================================================
+
+### 3. 어떤 숫자를 볼 수 있나?
+# 기대 결과 : 200, names 에 60개 쯤 (jvm.memory.used, process.cpu.usage, jvm.threads.live, hikaricp.connections.active ...)
+#            코드를 한 줄도 쓰지 않았는데 이만큼 나온다.
+#            http.server.requests 는 API 포트(8080)로 요청이 오면 생긴다. 1-1(404), 2-1, 2-3 도 이미 세어졌다. (/courses 는 4 를 실행하면 생긴다.)
+GET {{actuator}}/metrics
+
+### 3-1. 메모리 (RAM) : 지금 쓰고 있는 힙 메모리
+# 기대 결과 : 200, baseUnit = bytes, VALUE = 100000000 쯤 (약 100MB. 실행할 때마다 오르내린다. GC 가 치우면 줄어든다.)
+GET {{actuator}}/metrics/jvm.memory.used?tag=area:heap
+
+### 3-2. 메모리 (RAM) : 쓸 수 있는 최대 힙 메모리
+# 기대 결과 : 200, VALUE = 수 GB (-Xmx 를 정하지 않으면 PC 메모리의 1/4)
+#            사용률 = 3-1 ÷ 3-2. 이 비율이 계속 오르기만 하고 내려오지 않으면 메모리 누수를 의심한다.
+GET {{actuator}}/metrics/jvm.memory.max?tag=area:heap
+
+### 3-3. CPU 사용률 (이 서버 프로세스)
+# 기대 결과 : 200, VALUE = 0 ~ 1 사이 (0.05 = 5%) - system.cpu.usage 는 PC 전체
+GET {{actuator}}/metrics/process.cpu.usage
+
+### 3-4. 살아 있는 스레드 수
+# 기대 결과 : 200, VALUE = 40 쯤 (Tomcat, HikariCP, 관리 포트의 스레드 ...)
+GET {{actuator}}/metrics/jvm.threads.live
+
+### 3-5. 서버가 켜진 지 몇 초?
+# 기대 결과 : 200, baseUnit = seconds, VALUE = 켜진 뒤 지난 시간. 갑자기 작아졌다면 서버가 재시작한 것이다.
+GET {{actuator}}/metrics/process.uptime
+
+### =====================================================================
+### 요청 수와 응답 시간 (http.server.requests)
+### =====================================================================
+
+### 4. 강좌 목록 (3번 실행한다.)
+# 기대 결과 : 200, 강좌 10개
+GET {{api}}/courses
+
+### 4-1. 강좌 목록 요청 수
+# 기대 결과 : 200, COUNT = 4 를 실행한 횟수 (3), TOTAL_TIME = 걸린 시간의 합(초), MAX = 가장 느린 한 번(초)
+#            평균 응답 시간 = TOTAL_TIME ÷ COUNT
+#            availableTags : method [GET], status [200], outcome [SUCCESS], exception [none], error [none] (uri 는 골랐으니 빠진다.)
+GET {{actuator}}/metrics/http.server.requests?tag=uri:/courses
+
+### 5. 정원이 가득 찬 3번 강좌 신청
+# 기대 결과 : 500, message = "정원이 가득 찼습니다. capacity=2"
+POST {{api}}/enrollments?courseId=3&studentName=이정원
+
+### 5-1. 에러 응답 수
+# 기대 결과 : 200, COUNT = 1, availableTags 에 exception [IllegalStateException], uri [/enrollments]
+#            에러도 숫자로 남는다. 정원 초과는 정상적인 거절인데 500(서버 에러)으로 세어지고 있다. (409 가 맞다.)
+GET {{actuator}}/metrics/http.server.requests?tag=status:500
+
+### =====================================================================
+### 결제 스레드 (@Async)
+### =====================================================================
+
+### 6. 수강 신청하기 (6번 강좌 : 자바 기초 (온라인), 50000원)
+# 기대 결과 : 201, status = APPLIED, enrollmentId = 8 (초기화한 뒤 처음 실행했을 때)
+POST {{api}}/enrollments?courseId=6&studentName=김관측
+
+> {% client.global.set("enrollmentId", response.body.enrollmentId); %}
+
+### 6-1. 결제하기
+# 기대 결과 : 202, status = REQUESTED (결제 시스템을 기다리지 않고 바로 응답한다.)
+POST {{api}}/payments?enrollmentId={{enrollmentId}}
+
+### 6-2. 결제하기 직후 (3초 안에) 일하고 있는 @Async 스레드 수
+# 기대 결과 : 200, VALUE = 1 - 결제 시스템 응답(3초)을 기다리느라 스레드 하나가 잡혀 있다. 3초가 지나서 다시 실행하면 0
+#            결제가 몰리면 스레드 4개가 다 일하고, 그다음 결제는 큐(20)에서 기다린다. 큐가 차면 스레드가 최대(8)까지 늘고,
+#            그래도 넘치면 결제하기가 거절(500)된다. (3일차 k6 stress)
+GET {{actuator}}/metrics/executor.active?tag=name:applicationTaskExecutor
+
+### =====================================================================
+### 재시작 없이 로그 레벨 바꾸기 (loggers)
+### =====================================================================
+
+### 7. 결제 로그의 지금 레벨
+# 기대 결과 : 200, {"effectiveLevel":"INFO"} - 직접 정한 레벨(configuredLevel)은 없고, application.yaml 의 com.wanted: info 를 물려받았다.
+GET {{actuator}}/loggers/com.wanted.lms.payment
+
+### 7-1. DEBUG 로 바꾸기
+# 기대 결과 : 204 (본문 없음)
+POST {{actuator}}/loggers/com.wanted.lms.payment
+Content-Type: application/json
+
+{"configuredLevel": "DEBUG"}
+
+### 7-2. 수강 신청하기
+# 기대 결과 : 201
+POST {{api}}/enrollments?courseId=7&studentName=이디버
+
+> {% client.global.set("debugEnrollmentId", response.body.enrollmentId); %}
+
+### 7-3. 결제하기
+# 기대 결과 : 202
+# 확인 : 3초 뒤 콘솔에 DEBUG 로그 [결제 시스템] 승인 응답 - paymentId=2, approved=true
+#        서버를 다시 시작하지 않고, 운영 중인 서버의 로그를 자세히 볼 수 있다.
+POST {{api}}/payments?enrollmentId={{debugEnrollmentId}}
+
+### 7-4. 원래대로 되돌리기 (원인 조사가 끝나면 반드시 되돌린다. DEBUG 로그는 양이 많다.)
+# 실행 : 7-3 의 DEBUG 로그를 3초 뒤 확인하고 나서
+# 기대 결과 : 204 - 다시 7 을 실행하면 {"effectiveLevel":"INFO"}
+POST {{actuator}}/loggers/com.wanted.lms.payment
+Content-Type: application/json
+
+{"configuredLevel": null}
