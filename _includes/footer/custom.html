@@ -1056,6 +1056,16 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 </script>
 <script>
+/* [my-blog] 프로필 그림 — 마우스가 없는 기기에서는 누를 때마다 사람 ↔ 펭귄 (같은 링크는 이름에도 있다) */
+(function () {
+  var a = document.querySelector('.author__avatar a');
+  if (a && matchMedia('(hover: none)').matches) a.addEventListener('click', function (e) {
+    if (!e.detail) return;   // 키보드 Enter는 원래 링크대로
+    e.preventDefault(); a.classList.toggle('is-flipped');
+  });
+})();
+</script>
+<script>
 /* [my-blog] 홈 왼쪽 프로필 — 화면을 따라다니되 안쪽 스크롤은 없다.
    패널이 화면보다 크면 sticky 의 top 을 음수로 줘서, 페이지를 내리는 동안 패널의 아래쪽 끝까지 차례로 보이게 한다 */
 (function () {

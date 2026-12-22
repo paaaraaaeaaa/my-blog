@@ -38,7 +38,7 @@ search_full_content: true
 author:
   name: "김예린"
   bio: "데이터 분석과 클라우드 아키텍처에 관심이 많은 대학생입니다."
-  avatar: "/assets/images/profile.webp"   # 256px WebP (원본 profile.png는 og 등 다른 용도로 보관)
+  avatar: "/assets/images/profile-person.webp"   # 256px WebP. 올리면 나오는 펭귄(profile-penguin.webp)은 site.css .author__avatar. 이전 사진은 profile.webp·profile.png
   links:
     - label: "GitHub"
       icon: "fab fa-fw fa-github"
