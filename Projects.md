@@ -22,39 +22,38 @@ classes: section-page
 {%- assign current = 1 -%}
 {%- for p in daily_posts -%}{%- if p.module > current -%}{%- assign current = p.module -%}{%- endif -%}{%- endfor -%}
 
-<header class="page-intro is-projects">
+<header class="page-intro page-intro--art is-projects">
+<div class="page-intro__text">
 <p class="term__cmd">cd ~/projects</p>
-<h1 class="page-intro__title">모듈마다 하나씩, 여섯 개의 결과물</h1>
-<p class="page-intro__desc">각 모듈이 끝날 때 팀 프로젝트 결과물이 하나씩 나옵니다. 기획부터 배포 이후의 트러블슈팅까지, 잘 풀린 것만큼 막혔던 지점도 그대로 남깁니다.</p>
+<h1 class="page-intro__title">모듈마다 하나씩, 다섯 개의 결과물</h1>
+<p class="page-intro__desc">모듈이 끝날 때마다 나온 팀 프로젝트와 회고입니다.</p>
 <p class="page-intro__stats"><span>결과물 <b>{{ main_posts.size }}</b> / 5</span><span>연동기 <b>{{ series_posts.size }}</b>편</span></p>
+</div>
+{% include folder-art.html key="projects" %}
 </header>
 
-{%- comment -%} 완료·진행 중인 모듈은 타임라인에, 아직 시작 전인 모듈은 맨 아래 "다음 정거장" 한 줄로 모은다 {%- endcomment -%}
-{%- assign upcoming_count = 0 -%}
-<ol class="timeline">
+{%- comment -%} 결과물이 있는 모듈은 두 칸(왼쪽 결과물 | 오른쪽 연동기), 진행 중·시작 전 모듈은 맨 아래 홈 로드맵과 같은 행(.roadmap)으로 모은다 {%- endcomment -%}
+{%- capture rest -%}
+{%- for i in (1..5) -%}
+{%- assign key = i | append: "" -%}
+{%- assign project = main_posts | where_exp: "p", "p.module == i" | first -%}
+{%- unless project -%}
+<li class="roadmap__stop is-{% if i < current %}done{% elsif i == current %}current{% else %}upcoming{% endif %}"><a class="roadmap__main" href="{{ '/cloud/' | relative_url }}#m{{ i }}"><span class="roadmap__st">{% if i < current %}[done]{% elsif i == current %}[running]{% else %}[todo]{% endif %}</span><span class="roadmap__name">M{{ i }} {{ site.data.modules[key] | default: "미정" }}</span><span class="roadmap__meta">{% if i < current %}회고 준비 중{% elsif i == current %}모듈이 끝나면 공개{% else %}시작 전{% endif %}</span></a></li>
+{%- endunless -%}
+{%- endfor -%}
+{%- endcapture -%}
 {%- for i in (1..5) -%}
 {%- assign key = i | append: "" -%}
 {%- assign project = main_posts | where_exp: "p", "p.module == i" | first -%}
 {%- assign mod_series = series_posts | where_exp: "p", "p.module == i" -%}
-{%- if project -%}{%- assign st = "done" -%}{%- assign st_label = "done" -%}
-{%- elsif i == current -%}{%- assign st = "current" -%}{%- assign st_label = "running" -%}
-{%- else -%}{%- assign st = "upcoming" -%}{%- assign upcoming_count = upcoming_count | plus: 1 -%}{%- endif -%}
-{%- if st != "upcoming" -%}
-<li class="timeline__item is-{{ st }}">
-<span class="timeline__marker" aria-hidden="true"></span>
-<div class="timeline__head">
-<span class="timeline__module">모듈 {{ i }}</span>
-<span class="timeline__name">{{ site.data.modules[key] | default: "미정" }}</span>
-<span class="timeline__status">{{ st_label }}</span>
-</div>
 {%- if project -%}
+<div class="section-head"><h2>M{{ i }} {{ site.data.modules[key] | default: "미정" }}</h2><span class="section-head__aside">[done] {{ project.date | date: "%Y.%m.%d" }}</span></div>
 <article class="proj-card{% if mod_series.size > 0 %} proj-card--split{% endif %}">
 <div class="proj-card__main">
-<span class="proj-card__path">~/projects/{{ project.slug }}</span>
-<div class="proj-card__meta">{% if project.project_name %}<span class="proj-card__name">{{ project.project_name }}</span>{% endif %}<span>{{ project.date | date: "%Y.%m.%d" }} 공개</span></div>
-<a class="proj-card__title" href="{{ project.url | relative_url }}">{{ project.title }}</a>
+{% if project.project_name %}<span class="proj-card__name">{{ project.project_name }}</span>
+{% endif %}<a class="proj-card__title" href="{{ project.url | relative_url }}">{{ project.title }}</a>
 {% if project.excerpt %}<p class="proj-card__excerpt">{{ project.excerpt | strip_html | strip_newlines | truncate: 160 }}</p>{% endif %}
-{% if project.tags.size > 0 %}<div class="chip-list">{% for tag in project.tags limit: 8 %}<span class="chip">{{ tag }}</span>{% endfor %}</div>{% endif %}
+{% if project.tags.size > 0 %}<div class="proj-card__tags">{% for tag in project.tags limit: 4 %}<span>#{{ tag }}</span>{% endfor %}</div>{% endif %}
 <div class="proj-card__links">
 <a class="btn-line" href="{{ project.url | relative_url }}">회고 읽기</a>
 {% if project.live_url %}<a class="btn-solid" href="{{ project.live_url }}" target="_blank" rel="noopener">라이브 사이트</a>{% endif %}
@@ -68,7 +67,6 @@ classes: section-page
 {%- assign chapters = g.items | sort: "level_order" -%}
 <div class="proj-series">
 <div class="proj-series__head"><span class="proj-series__title">{{ g.name }}</span><span class="proj-series__count">{{ chapters.size }}편</span></div>
-<p class="proj-series__desc">결과물을 만들며 가장 오래 막혔던 연동 과정만 따로 깊게 기록했어요.</p>
 <ol class="chapter-list">
 {%- for post in chapters -%}
 <li><a class="chapter" href="{{ post.url | relative_url }}">
@@ -76,7 +74,6 @@ classes: section-page
 <span class="chapter__body">
 <span class="chapter__top">{% if post.tags.size > 0 %}<span class="chapter__tag">{{ post.tags | first }}</span>{% endif %}<span class="chapter__date">{{ post.date | date: "%-m.%-d" }}</span></span>
 <span class="chapter__title">{{ post.title }}</span>
-{% if post.excerpt %}<span class="chapter__excerpt">{{ post.excerpt | strip_html | strip_newlines | truncate: 80 }}</span>{% endif %}
 </span>
 </a></li>
 {%- endfor -%}
@@ -86,29 +83,10 @@ classes: section-page
 </aside>
 {%- endif -%}
 </article>
-{%- else -%}
-<div class="proj-slot"><p class="proj-slot__text">지금 진행 중인 모듈이에요. 모듈이 끝나면 팀 프로젝트 결과물이 여기에 올라와요.</p></div>
-{%- endif -%}
-</li>
 {%- endif -%}
 {%- endfor -%}
 
-{%- if upcoming_count > 0 -%}
-<li class="timeline__item is-upcoming">
-<span class="timeline__marker" aria-hidden="true"></span>
-<div class="timeline__head"><span class="timeline__name">다음 정거장</span><span class="timeline__status">{{ upcoming_count }} queued</span></div>
-<div class="next-stops">
-{%- for i in (1..5) -%}
-{%- assign key = i | append: "" -%}
-{%- assign project = main_posts | where_exp: "p", "p.module == i" | first -%}
-{%- unless project or i == current -%}
-<div class="next-stop">
-<span class="next-stop__num">모듈 {{ i }}</span>
-<span class="next-stop__name">{{ site.data.modules[key] | default: "미정" }}</span>
-</div>
-{%- endunless -%}
-{%- endfor -%}
-</div>
-</li>
+{%- if rest != "" -%}
+<div class="section-head"><h2>다음 모듈</h2><span class="section-head__aside">결과물 {{ main_posts.size }} / 5</span></div>
+<ol class="roadmap" aria-label="아직 결과물이 없는 모듈">{{ rest }}</ol>
 {%- endif -%}
-</ol>

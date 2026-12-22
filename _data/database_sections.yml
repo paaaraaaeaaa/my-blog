@@ -19,7 +19,7 @@
 - name: "문제"
   emoji: "📝"
   tone: "database"
-  desc: "받은 문제와 레벨별 풀이를 한 카드에 묶었어요"
+  desc: "받은 문제와 레벨별 풀이를 한데 묶었어요"
 
 - name: "게임"
   emoji: "🎮"

@@ -22,11 +22,14 @@ classes: section-page
 {%- assign current = 1 -%}
 {%- for p in daily_posts -%}{%- if p.module > current -%}{%- assign current = p.module -%}{%- endif -%}{%- endfor -%}
 
-<header class="page-intro is-cloud">
+<header class="page-intro page-intro--art is-cloud">
+<div class="page-intro__text">
 <p class="term__cmd">cd ~/cloud</p>
 <h1 class="page-intro__title">모듈별 학습 로그</h1>
-<p class="page-intro__desc">부트캠프 5개 모듈을 하루 단위로 기록합니다. 모듈을 고르면 그 기간의 학습노트가 주 단위 달력으로 펼쳐집니다.</p>
-<p class="page-intro__stats"><span>학습노트 <b>{{ daily_posts.size }}</b>편</span><span>진행 모듈 <b>{{ current }}</b> / 5</span><span><a href="{{ '/database/' | relative_url }}#problems">문제풀이 {{ practice_posts.size }}편은 Database에서 보기</a></span></p>
+<p class="page-intro__desc">부트캠프 5개 모듈을 하루 단위로 기록합니다.</p>
+<p class="page-intro__stats"><span>학습노트 <b>{{ daily_posts.size }}</b>편</span><span>진행 모듈 <b>{{ current }}</b> / 5</span><span><a href="{{ '/database/' | relative_url }}#problems">문제풀이 {{ practice_posts.size }}편 →</a></span></p>
+</div>
+{% include folder-art.html key="cloud" %}
 </header>
 
 <div class="stages is-cloud" role="tablist" aria-label="모듈 선택">
@@ -36,10 +39,18 @@ classes: section-page
 {%- if i < current -%}{%- assign st = "done" -%}{%- assign st_label = "done" -%}
 {%- elsif i == current -%}{%- assign st = "current" -%}{%- assign st_label = "running" -%}
 {%- else -%}{%- assign st = "upcoming" -%}{%- assign st_label = "todo" -%}{%- endif -%}
+{%- comment -%} 진행 중 모듈의 막대는 일정(_data/module_schedule.yml)만큼 채운다. 일정이 없으면 가득 {%- endcomment -%}
+{%- assign fill = 100 -%}
+{%- assign sc = site.data.module_schedule[key] -%}
+{%- if st == "current" and sc.start and sc.end -%}
+{%- assign sc_a = sc.start | date: "%s" | plus: 0 -%}{%- assign sc_b = sc.end | date: "%s" | plus: 86400 -%}{%- assign sc_len = sc_b | minus: sc_a -%}
+{%- assign fill = site.time | date: "%s" | minus: sc_a | times: 100 | divided_by: sc_len | at_least: 0 | at_most: 100 -%}
+{%- endif -%}
 <button type="button" class="stage is-{{ st }}{% if i == current %} is-active{% endif %}" data-tab="m{{ i }}" role="tab" aria-selected="{% if i == current %}true{% else %}false{% endif %}" aria-controls="panel-m{{ i }}">
-<span class="stage__top"><span class="stage__num">모듈 {{ i }}</span><span class="stage__status">{{ st_label }}</span></span>
-<span class="stage__name">{{ site.data.modules[key] | default: "미정" }}</span>
-<span class="stage__meta">{% if mod_posts.size > 0 %}{{ mod_posts.size }}편{% else %}대기 중{% endif %}</span>
+<span class="stage__seg" aria-hidden="true">{% unless st == "upcoming" %}<span class="track__fill" style="width: {{ fill }}%;"></span>{% endunless %}</span>
+<span class="stage__status">{{ st_label }}</span>
+<span class="stage__name">M{{ i }} {{ site.data.modules[key] | default: "미정" }}</span>
+<span class="stage__meta">{{ mod_posts.size }}편</span>
 </button>
 {%- endfor -%}
 </div>
@@ -52,8 +63,7 @@ classes: section-page
 <section class="tab-panel module-panel" id="panel-m{{ i }}" data-panel="m{{ i }}" role="tabpanel"{% if i != current %} hidden{% endif %}>
 <div class="module-panel__head">
 <div class="module-panel__titles">
-<span class="module-panel__eyebrow">모듈 {{ i }}</span>
-<h2 class="module-panel__title">{{ site.data.modules[key] | default: "미정" }}</h2>
+<h2 class="module-panel__title">M{{ i }} {{ site.data.modules[key] | default: "미정" }}</h2>
 </div>
 {%- if mod_posts.size > 0 -%}
 <div class="module-stats">
@@ -68,7 +78,7 @@ classes: section-page
 {%- if mod_practice.size > 0 -%}
 <a class="stat stat--link is-database" href="{{ '/database/' | relative_url }}#problems-m{{ i }}">
 <span class="stat__body"><span class="stat__label">문제풀이</span><span class="stat__value">{{ mod_practice.size }}<small>편</small></span></span>
-<span class="stat__cta">cd ../database →</span>
+<span class="stat__cta">cd ../database <span class="arr" aria-hidden="true">→</span></span>
 </a>
 {%- else -%}
 <div class="stat stat--muted"><span class="stat__label">문제풀이</span><span class="stat__value">아직 없음</span></div>
@@ -76,7 +86,7 @@ classes: section-page
 {%- if mod_project -%}
 <a class="stat stat--link is-projects" href="{{ mod_project.url | relative_url }}">
 <span class="stat__body"><span class="stat__label">결과물</span><span class="stat__value">{{ mod_project.project_name | default: mod_project.title | truncate: 16 }}</span></span>
-<span class="stat__cta">cat retro.md →</span>
+<span class="stat__cta">cat retro.md <span class="arr" aria-hidden="true">→</span></span>
 </a>
 {%- else -%}
 <div class="stat stat--muted"><span class="stat__label">결과물</span><span class="stat__value">모듈이 끝나면 공개</span></div>
@@ -84,26 +94,6 @@ classes: section-page
 </div>
 {%- endif -%}
 </div>
-
-{%- comment -%} 원본 코드: _data/lecture_sources.yml 에서 이 모듈 것을 모아 행 목록으로. 버튼은 코드 팝업(code-popup.html, trigger=false 로 데이터만)을 연다 {%- endcomment -%}
-{%- assign srcs = site.data.lecture_sources | default: empty_array | where: "module", i -%}
-{%- if srcs.size > 0 -%}
-<div class="src-links">
-<div class="section-head"><h2>원본 코드</h2><span class="section-head__aside">수업 폴더별 수업 기간 · 누르면 파일 목록</span></div>
-<ul class="row-list row-list--compact">
-{%- for s in srcs -%}
-{%- assign s_prefix = "/assets/code/lecture/" | append: s.dir | append: "/" -%}
-{%- assign s_files = site.static_files | where_exp: "f", "f.path contains s_prefix" -%}
-{%- assign s_range = site.data.lecture_dates[s.dir] -%}
-<li><button type="button" class="row code-popup-trigger" aria-haspopup="dialog" data-dir="lecture/{{ s.dir }}" title="{{ s.desc | escape }}"><span class="row__date">{{ s.dir }}</span><span class="row__main"><span class="row__title">{{ s.title }}</span></span><span class="row__aside">{% if s_range %}{{ s_range.start | date: "%-m.%-d" }}{% if s_range.end != s_range.start %} – {{ s_range.end | date: "%-m.%-d" }}{% endif %} · {% endif %}{{ s_files.size }}개 ▸</span></button></li>
-{%- endfor -%}
-</ul>
-{%- for s in srcs -%}
-{%- assign s_dir = "lecture/" | append: s.dir -%}
-{%- include code-popup.html dir=s_dir trigger=false -%}
-{%- endfor -%}
-</div>
-{%- endif -%}
 
 {%- if mod_posts.size == 0 -%}
 <p class="empty-note">모듈 {{ i }}은 아직 시작 전입니다. 첫 학습노트를 쓰면 이곳에 주 단위 달력이 생깁니다.</p>
@@ -144,7 +134,6 @@ classes: section-page
 <a class="day{% if hit.url == latest_url %} is-latest{% endif %}" href="{{ hit.url | relative_url }}" title="{{ hit.excerpt | strip_html | strip_newlines | escape }}">
 <span class="day__top"><span class="day__n">{{ hit.title }}</span><span class="day__date">{{ hit.date | date: "%-m.%-d" }}</span></span>
 {%- if hit.summary -%}<span class="day__summary">{{ hit.summary }}</span>{%- else -%}<span class="day__text">{{ hit.excerpt | strip_html | strip_newlines | truncate: 64 }}</span>{%- endif -%}
-{%- if hit.tags.size > 0 -%}<span class="day__tags">{% for t in hit.tags limit: 2 %}<span class="chip">{{ t }}</span>{% endfor %}</span>{%- endif -%}
 </a>
 {%- elsif site.data.holidays contains cell_date -%}
 <span class="day day--off"><span class="day__date">{{ cell_ts | date: "%-m.%-d" }}</span><span class="day__note">휴일</span></span>
@@ -160,6 +149,25 @@ classes: section-page
 {%- endfor -%}
 </div>
 {%- endif -%}
+{%- endfor -%}
+</div>
+{%- endif -%}
+{%- comment -%} 원본 코드: _data/lecture_sources.yml 에서 이 모듈 것을 모아 행 목록으로. 버튼은 코드 팝업(code-popup.html, trigger=false 로 데이터만)을 연다 {%- endcomment -%}
+{%- assign srcs = site.data.lecture_sources | default: empty_array | where: "module", i -%}
+{%- if srcs.size > 0 -%}
+<div class="src-links">
+<div class="section-head"><h2>원본 코드</h2><span class="section-head__aside">누르면 파일 목록</span></div>
+<ul class="row-list row-list--compact">
+{%- for s in srcs -%}
+{%- assign s_prefix = "/assets/code/lecture/" | append: s.dir | append: "/" -%}
+{%- assign s_files = site.static_files | where_exp: "f", "f.path contains s_prefix" -%}
+{%- assign s_range = site.data.lecture_dates[s.dir] -%}
+<li><button type="button" class="row code-popup-trigger" aria-haspopup="dialog" data-dir="lecture/{{ s.dir }}" title="{{ s.desc | escape }}"><span class="row__date">{{ s.dir }}</span><span class="row__main"><span class="row__title">{{ s.title }}</span></span><span class="row__aside">{% if s_range %}{{ s_range.start | date: "%-m.%-d" }}{% if s_range.end != s_range.start %} – {{ s_range.end | date: "%-m.%-d" }}{% endif %} · {% endif %}{{ s_files.size }}개 ▸</span></button></li>
+{%- endfor -%}
+</ul>
+{%- for s in srcs -%}
+{%- assign s_dir = "lecture/" | append: s.dir -%}
+{%- include code-popup.html dir=s_dir trigger=false -%}
 {%- endfor -%}
 </div>
 {%- endif -%}
@@ -183,6 +191,14 @@ classes: section-page
         p.hidden = p.getAttribute('data-panel') !== target;
         if (was && !p.hidden && window.swapIn) window.swapIn(p);
       });
+    });
+  });
+  // 방향키·Home·End로 탭 이동 (홈 아카이브 탭과 같은 동작)
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('keydown', function (e) {
+      var n = tabs.length, j = { ArrowRight: (i + 1) % n, ArrowDown: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, ArrowUp: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+      if (j === undefined) return;
+      e.preventDefault(); tabs[j].click(); tabs[j].focus();
     });
   });
   // /cloud/#m3 처럼 주소로 모듈을 바로 연다(홈 로드맵 링크)

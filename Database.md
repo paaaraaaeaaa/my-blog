@@ -23,13 +23,16 @@ classes: section-page
 {%- assign practice_posts = site.categories.Cloud | default: empty_array | where_exp: "p", "p.type == 'practice'" -%}
 {%- assign linked_topics = "" -%}
 {%- for pb in problems -%}{%- for t in pb.topics -%}{%- assign linked_topics = linked_topics | append: "|" | append: t | append: "|" -%}{%- endfor -%}{%- endfor -%}
-{%- assign mod_list = "1,2,3,4,5,6,0" | split: "," -%}
+{%- assign mod_list = "1,2,3,4,5,0" | split: "," -%}
 
-<header class="page-intro is-database">
+<header class="page-intro page-intro--art is-database">
+<div class="page-intro__text">
 <p class="term__cmd">cd ~/database</p>
 <h1 class="page-intro__title">자료와 문제, 그리고 풀이</h1>
-<p class="page-intro__desc">수업에서 정리한 아티팩트, 부트캠프에서 받은 문제와 직접 푼 풀이, 감각을 익히는 게임을 한곳에 모았습니다.</p>
+<p class="page-intro__desc">수업 자료와 문제, 직접 푼 풀이를 모았습니다.</p>
 <p class="page-intro__stats"><span>자료 <b>{{ others.size }}</b>개</span><span>문제 <b>{{ problems.size }}</b>개</span><span>풀이 <b>{{ practice_posts.size }}</b>편</span></p>
+</div>
+{% include folder-art.html key="database" %}
 </header>
 
 {%- comment -%} 섹션 순서: database_sections.yml 순서 → 거기 없는 category(맨 뒤) {%- endcomment -%}
@@ -109,7 +112,6 @@ classes: section-page
 <div class="group__head">
 <span class="group__key">{% if m > 0 %}M{{ m }}{% else %}--{% endif %}</span>
 <h3 class="group__title">{% if m > 0 %}{{ site.data.modules[mkey] | default: "모듈" }}{% else %}모듈 없음{% endif %}</h3>
-<span class="group__count">문제 {{ m_probs.size }}개 · 풀이 {{ m_posts.size }}편</span>
 </div>
 
 <div class="problem-list">
@@ -119,11 +121,8 @@ classes: section-page
 {%- assign sols = sols | sort: "date" | sort: "level_order" -%}
 <article class="problem">
 <div class="problem__head">
-<div class="problem__info">
-<span class="problem__meta">{% if sols.size > 0 %}<span>풀이 {{ sols.size }}편</span><span>{{ sols.first.date | date: "%-m.%-d" }} 풀이</span>{% else %}<span>풀이 없음</span>{% endif %}</span>
 <span class="problem__title">{{ pb.title }}</span>
-</div>
-{%- if pb.url -%}<a class="btn-line" href="{{ pb.url }}" target="_blank" rel="noopener noreferrer">문제 열기</a>{%- endif -%}
+<span class="problem__meta">{% if sols.size > 0 %}<span>{{ sols.first.date | date: "%-m.%-d" }}</span>{% else %}<span>풀이 없음</span>{% endif %}{% if pb.url %}<a class="problem__open" href="{{ pb.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ pb.title | escape }} 문제 열기">문제 열기 <span class="arr" aria-hidden="true">↗</span></a>{% endif %}</span>
 </div>
 {%- if sols.size > 0 -%}
 <ol class="steps">
@@ -152,10 +151,8 @@ classes: section-page
 {%- if tm == m -%}
 <article class="problem problem--unlinked">
 <div class="problem__head">
-<div class="problem__info">
-<span class="problem__meta"><span>풀이 {{ sols.size }}편</span><span>문제 링크 미등록</span></span>
 <span class="problem__title">{{ t }}</span>
-</div>
+<span class="problem__meta"><span>문제 링크 미등록</span></span>
 </div>
 <ol class="steps">
 {%- for post in sols -%}
@@ -232,7 +229,7 @@ classes: section-page
 <summary class="series__head"><span class="series__name">{{ sg.name }}</span>{% if smod %}<span class="series__mod">M{{ smod }}</span>{% endif %}<span class="series__count">{{ sg.items.size }}개</span></summary>
 <ul class="row-list row-list--series">
 {%- for item in sg.items -%}
-<li data-series-item><a class="row{% if sg_num.size > 0 %} row--numbered{% endif %}" href="{% if item.url %}{{ item.url }}{% else %}{{ item.file | relative_url }}{% endif %}" target="_blank" rel="noopener noreferrer">{% if sg_num.size > 0 %}<span class="row__num{% unless item.num %} row__num--none{% endunless %}"{% unless item.num %} aria-hidden="true"{% endunless %}>{% if item.num %}{{ item.num }}{% else %}-{% endif %}</span>{% endif %}<span class="row__main"><span class="row__title">{{ item.short | default: item.title }}</span>{% if item.description %}<span class="row__sub">{{ item.description }}</span>{% endif %}</span><span class="row__aside" aria-hidden="true">open ↗</span></a></li>
+<li data-series-item><a class="row{% if sg_num.size > 0 %} row--numbered{% endif %}"{% if item.description %} title="{{ item.description | strip_html | escape }}"{% endif %} href="{% if item.url %}{{ item.url }}{% else %}{{ item.file | relative_url }}{% endif %}" target="_blank" rel="noopener noreferrer">{% if sg_num.size > 0 %}<span class="row__num{% unless item.num %} row__num--none{% endunless %}"{% unless item.num %} aria-hidden="true"{% endunless %}>{% if item.num %}{{ item.num }}{% else %}-{% endif %}</span>{% endif %}<span class="row__main"><span class="row__title">{{ item.short | default: item.title }}</span>{% if item.description %}<span class="row__sub" data-desc hidden>{{ item.description }}</span>{% endif %}</span><span class="row__aside" aria-hidden="true">open ↗</span></a></li>
 {%- endfor -%}
 </ul>
 </details>
@@ -247,7 +244,7 @@ classes: section-page
 {%- for sg in sgroups -%}
 {%- unless sg.items.size > 1 and sg.name and sg.name != "" -%}
 {%- for item in sg.items -%}
-<li data-series-item data-smod="{{ item.module | default: 0 }}"><a class="row" href="{% if item.url %}{{ item.url }}{% else %}{{ item.file | relative_url }}{% endif %}" target="_blank" rel="noopener noreferrer"><span class="row__main"><span class="row__title">{{ item.short | default: item.title }}</span>{% if item.description %}<span class="row__sub">{{ item.description }}</span>{% endif %}</span><span class="row__aside" aria-hidden="true">open ↗</span></a></li>
+<li data-series-item data-smod="{{ item.module | default: 0 }}"><a class="row"{% if item.description %} title="{{ item.description | strip_html | escape }}"{% endif %} href="{% if item.url %}{{ item.url }}{% else %}{{ item.file | relative_url }}{% endif %}" target="_blank" rel="noopener noreferrer"><span class="row__main"><span class="row__title">{{ item.short | default: item.title }}</span>{% if item.description %}<span class="row__sub" data-desc hidden>{{ item.description }}</span>{% endif %}</span><span class="row__aside" aria-hidden="true">open ↗</span></a></li>
 {%- endfor -%}
 {%- endunless -%}
 {%- endfor -%}
@@ -256,27 +253,12 @@ classes: section-page
 {%- endif -%}
 </div>
 {%- else -%}
-<div class="res-grid">
+<ul class="row-list row-list--series">
 {%- for item in gitems -%}
 {%- if item.url -%}{%- assign host = item.url | split: "//" | last | split: "/" | first | remove: "www." -%}{%- else -%}{%- assign host = "첨부파일" -%}{%- endif -%}
-<article class="res-card">
-<div class="res-card__top">
-{%- if item.url -%}<img class="res-card__favicon" src="https://www.google.com/s2/favicons?domain={{ host }}&sz=64" alt="" loading="lazy" width="20" height="20">{%- else -%}<span class="res-card__favicon res-card__favicon--file" aria-hidden="true">F</span>{%- endif -%}
-<span class="res-card__host">{{ host }}</span>
-</div>
-{%- if item.url -%}
-<a class="res-card__title res-card__stretch" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>
-{%- else -%}
-<span class="res-card__title">{{ item.title }}</span>
-{%- endif -%}
-{% if item.description %}<span class="res-card__desc">{{ item.description }}</span>{% endif %}
-<div class="res-card__foot">
-{% if item.url %}<span class="res-card__open">open ↗</span>{% endif %}
-{% if item.file %}<a class="btn-line res-card__file" href="{{ item.file | relative_url }}" target="_blank" rel="noopener noreferrer">첨부파일</a>{% endif %}
-</div>
-</article>
+<li><a class="row"{% if item.description %} title="{{ item.description | strip_html | escape }}"{% endif %} href="{% if item.url %}{{ item.url }}{% else %}{{ item.file | relative_url }}{% endif %}" target="_blank" rel="noopener noreferrer"><span class="row__main"><span class="row__title">{{ item.title }}</span>{% if item.description %}<span class="row__sub" data-desc hidden>{{ item.description }}</span>{% endif %}</span><span class="row__aside">{{ host }} <span class="arr" aria-hidden="true">↗</span></span></a>{% if item.url and item.file %}<a class="row__file" href="{{ item.file | relative_url }}" target="_blank" rel="noopener noreferrer">첨부파일 <span class="arr" aria-hidden="true">↗</span></a>{% endif %}</li>
 {%- endfor -%}
-</div>
+</ul>
 {%- endif -%}
 {%- if gm != -1 and has_series == false -%}
 </div>
@@ -377,7 +359,8 @@ classes: section-page
         b.querySelectorAll('[data-series-item]').forEach(function (li) {
           var scope = activeMod === null || (li.getAttribute('data-smod') || b.getAttribute('data-smod')) === activeMod;   /* 단일 자료 묶음은 자료마다 모듈이 달라서 줄마다 본다 */
           var t = li.querySelector('.row__title');
-          var d = li.querySelector('.row__sub');
+          var d = li.querySelector('[data-desc]');
+          if (d) d.hidden = q === '';   /* 낱말로 거르는 동안만 설명을 보여 준다: 왜 걸렸는지 알 수 있게 */
           var text = ((t ? t.textContent : '') + ' ' + (d ? d.textContent : '')).toLowerCase();
           var hit = scope && (q === '' || text.indexOf(q) !== -1);
           li.hidden = !hit;

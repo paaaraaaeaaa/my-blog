@@ -766,7 +766,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 <script>
-// 10. 모션: 스크롤 등장 · 읽기 진행선 (DESIGN.md 2.4)
+// 10. 모션: 탭 교체 · 읽기 진행선 (DESIGN.md 2.4)
 document.addEventListener('DOMContentLoaded', function () {
   // 홈 last login: 지난 세션의 마지막 방문 시각 (세션 첫 페이지에서 기록)
   var now = Date.now(), prev = null;
@@ -901,29 +901,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // 탭·필터로 영역이 새로 보일 때 호출 (cloud.md, Database.md)
   window.swapIn = function (el) {
-    // 영역 전체가 한 번에 올라오므로, 안쪽 항목의 개별 등장은 끈다
-    el.querySelectorAll('.will-reveal').forEach(function (c) { c.classList.remove('will-reveal'); });
     el.classList.remove('swap-in');
     void el.offsetWidth;
     el.classList.add('swap-in');
     setTimeout(function () { el.classList.remove('swap-in'); }, 450);
   };
-
-  // 스크롤 등장: 섹션 페이지의 카드만, 한 번
-  if ('IntersectionObserver' in window) {
-    var SEL = '.res-card, .problem, .stage, .day, .proj-card, .timeline__item, .module-stats .stat';
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-      });
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
-    document.querySelectorAll(SEL).forEach(function (el) {
-      if (el.closest('[data-tag-view], [data-gloss-group]')) return;
-      el.style.setProperty('--i', Math.min(Array.prototype.indexOf.call(el.parentElement.children, el), 8));
-      el.classList.add('will-reveal');
-      io.observe(el);
-    });
-  }
 
   // 읽기 진행선 (게시글에서만)
   if ({% if page.date %}true{% else %}false{% endif %} && document.querySelector('.page__content')) {
