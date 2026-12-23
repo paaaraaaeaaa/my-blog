@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.wanted'
+version = '0.0.1-SNAPSHOT'
+description = 'module03-prometheus-grafana'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    // [module01] 서버 상태(health), 메트릭(메모리, CPU, 요청 수), 로그 레벨을 HTTP 로 보여 주는 엔드포인트
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    // [module02] AOP (@Aspect) - MetricsAspect
+    implementation 'org.springframework.boot:spring-boot-starter-aspectj'
+    // TODO 1. 메트릭을 Prometheus 형식으로 내보낸다. (/actuator/prometheus, runtimeOnly io.micrometer:micrometer-registry-prometheus)
+    //         코드는 Micrometer 에만 의존하므로 자바 코드는 바꿀 것이 없다. 더한 뒤 Gradle 을 다시 불러온다.
+    compileOnly 'org.projectlombok:lombok'
+    runtimeOnly 'com.mysql:mysql-connector-j'
+    annotationProcessor 'org.projectlombok:lombok'
+    runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
+}
+
+// 한글 문자열이 깨지지 않도록 소스 파일 인코딩을 UTF-8 로 지정한다.
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

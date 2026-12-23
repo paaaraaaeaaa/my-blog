@@ -1,0 +1,18 @@
+# =====================================================================
+# Prometheus 설정 (module03 ~ 05 의 모듈 폴더마다 같은 파일이 있다.)
+# 실행 : 이 모듈 폴더(IntelliJ 터미널, 새 탭)에서. Prometheus 를 설치한 폴더가 다르면 앞부분만 바꾼다.
+#   <prometheus 설치 폴더>\prometheus.exe --config.file=prometheus.yml --storage.tsdb.path=<데이터 폴더> --web.enable-remote-write-receiver
+#   --config.file : 이 파일. 모듈 폴더에서 실행하므로 이름만 쓴다.
+#   --storage.tsdb.path : 가져간 지표를 저장할 곳. 빼면 모듈 폴더 안에 data 폴더가 생긴다.
+#   --web.enable-remote-write-receiver : k6 가 부하 테스트 결과를 Prometheus 로 보낼 수 있게 한다. (3일차 k6, docs/k6.md 5절)
+# 확인 : http://localhost:9090/targets 에서 lms 가 UP
+# 이 파일을 고치면 Prometheus 를 Ctrl + C 로 멈추고 다시 실행한다.
+# =====================================================================
+global:
+  # 수업용 : 5초마다 가져간다. 기본값(1분)이면 그래프가 너무 늦게 움직인다. (운영에서는 15초 ~ 1분)
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  # TODO 3. lms 앱의 메트릭을 가져간다. job_name : lms, metrics_path : /actuator/prometheus, static_configs 의 targets : localhost:8081
+  #         Actuator 는 관리 포트(8081)에만 열려 있다.

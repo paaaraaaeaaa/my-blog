@@ -1,0 +1,40 @@
+### =====================================================================
+### module03. Prometheus · Grafana - 시간 축에 쌓고 한 화면에서 알아차리기
+### - 실행 : Module03PrometheusGrafanaApplication (API 8080, 관리 포트 8081)
+### - Prometheus 실행 : 이 모듈 폴더(IntelliJ 터미널, 새 탭)에서. 설명은 prometheus.yml 맨 위
+###     <prometheus 설치 폴더>\prometheus.exe --config.file=prometheus.yml --storage.tsdb.path=<데이터 폴더> --web.enable-remote-write-receiver
+### - 대시보드에 그래프가 그려지게 k6 를 켜 둔다. (5명이 30분) 이 모듈 폴더(IntelliJ 터미널)에서 : k6 run --vus 5 --duration 30m k6\lms.js
+### =====================================================================
+@api = http://localhost:8080
+@actuator = http://localhost:8081/actuator
+@prometheus = http://localhost:9090
+
+### 1. 앱이 내보내는 Prometheus 형식
+# 기대 결과 : 200, 텍스트. 한 줄에 "이름{라벨} 값"
+#            lms_api_seconds_count{api="GET /courses",domain="course",status="200"} 3   (Timer 는 _seconds_count / _sum / _max)
+#            lms_api_seconds_bucket{...,le="0.111848106"} ...   (구간별 개수. p95 계산용 - percentiles-histogram 을 켠 것만)
+#            lms_api_errors_total{domain="enrollment",exception="IllegalStateException",status="409"} 1.0   (Counter 는 _total)
+#            jvm_memory_used_bytes{area="heap",id="G1 Eden Space"} ...   (메트릭 이름의 . 은 _ 로 바뀐다.)
+# 이 주소를 Prometheus 가 5초마다 가져간다. (이 모듈의 prometheus.yml 의 scrape_interval)
+GET {{actuator}}/prometheus
+
+### 2. Prometheus 가 앱을 가져가고 있나?
+# 기대 결과 : 200, data.activeTargets[0] 의 labels.job = lms, labels.instance = localhost:8081, health = up
+#            health = down 이면 lastError 를 본다. (앱이 꺼졌나? 포트가 맞나?)
+#            브라우저로는 http://localhost:9090/targets
+GET {{prometheus}}/api/v1/targets
+
+### 3. PromQL : 지금 앱이 살아 있나?
+# 기대 결과 : 200, data.result[0].value = [시각, "1"] - 0 이면 가져가지 못하고 있다.
+GET {{prometheus}}/api/v1/query?query=up{job="lms"}
+
+### 4. PromQL : 최근 1분 동안 초당 결제 결과 수
+# 기대 결과 : 200, result 마다 metric.result = completed (/ failed), value = 초당 개수 (k6 5명이면 completed 0.8 쯤)
+#            Counter 는 계속 쌓이는 값이라 그대로 보지 않고 rate() 로 "초당 얼마나 늘었나" 를 본다.
+#            나머지 쿼리는 docs/promql.md, 대시보드는 이 모듈 폴더의 lms-dashboard.json (Grafana 에 Import, docs/grafana-dashboard.md 6절)
+GET {{prometheus}}/api/v1/query?query=sum by (result) (rate(lms_payment_results_total[1m]))
+
+### 5. PromQL : 외부 시스템(결제 시스템) 응답 시간 p95 (최근 1분)
+# 기대 결과 : 200, value = "3.2" 쯤 (초) - 결제가 몰려도 결제 시스템 응답 시간은 그대로다.
+#            실제로는 3.0초인데 3.2 로 나온다. 구간(bucket) 2.86 ~ 3.22초 안에서 비율로 어림하기 때문이다. (평균 = _sum ÷ _count 는 3.0)
+GET {{prometheus}}/api/v1/query?query=histogram_quantile(0.95, sum by (le) (rate(lms_external_seconds_bucket{system="payment-gateway"}[1m])))

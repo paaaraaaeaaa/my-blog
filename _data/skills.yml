@@ -47,6 +47,10 @@
 - id: py
   aliases: [python, py]
   always: true
+- id: prometheus
+  aliases: [prometheus, promql]
+- id: grafana
+  aliases: [grafana, k6]
 - id: vscode
   aliases: [vscode]
   always: true

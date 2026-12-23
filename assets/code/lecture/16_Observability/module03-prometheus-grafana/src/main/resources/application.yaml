@@ -1,0 +1,52 @@
+spring:
+  application:
+    # [module01] 서버 이름. 로그(module04)의 app 라벨이 된다. (메트릭은 Prometheus 설정의 job 이름 lms 로 찾는다.)
+    name: lms
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/menudb
+    username: wanted
+    password: ********
+  jpa:
+    show-sql: false   # k6 로 트래픽을 계속 보내므로 SQL 은 콘솔에 찍지 않는다.
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  task:
+    execution:
+      thread-name-prefix: lms-async-
+      pool:
+        core-size: 4
+        max-size: 8
+        queue-capacity: 20   # 수업용 : 지난 수업 100 -> 20. 결제가 몰리면 큐가 차는 것을 본다. (k6 단계별 부하 테스트)
+  web:
+    error:
+      include-message: always
+
+# [module01] Actuator
+management:
+  server:
+    # 관리 포트 : Actuator 는 이 포트에만 열린다. API 포트는 수강생(인터넷)에게, 관리 포트는 운영자와 모니터링 도구(사내망)에게만 연다.
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        # 웹으로는 기본으로 health 만 열려 있다. 보여 줄 것만 연다. (heapdump, shutdown 처럼 위험한 것은 열지 않는다.)
+        include: health, metrics, loggers , prometheus # TODO 2. prometheus 엔드포인트도 연다.
+  endpoint:
+    health:
+      # 사내망에만 여는 관리 포트라서 세부 정보(DB, 결제 시스템, 디스크)를 보여 준다. 밖에 열린 포트라면 기본값(never)으로 둔다.
+      show-details: always
+  # [module02] p95 같은 백분위를 Prometheus 에서 계산할 수 있게 구간(bucket)별 개수도 내보낸다. (module03 histogram_quantile)
+  metrics:
+    distribution:
+      percentiles-histogram:
+        lms.api: true
+        lms.external: true
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%-15.15thread] %-30.30logger{0} : %msg%n"
+  level:
+    root: warn
+    com.wanted: info

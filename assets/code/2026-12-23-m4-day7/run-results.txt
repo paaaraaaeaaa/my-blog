@@ -1,0 +1,196 @@
+# 실행 결과 (2026-12-23)
+# 수업 시간에 켜 둔 앱(API 8080, 관리 포트 8081, MySQL), Prometheus(9090), Grafana(3000)에 조회만 보내서 기록했다.
+# 수강 신청·결제처럼 DB에 쓰는 요청은 보내지 않았다. 그래서 lms_payment_* · lms_external_* 는 아직 없다.
+# Grafana 는 /api/health 만 확인했다. (나머지 API 는 로그인이 필요해 401)
+
+### 1. /actuator/prometheus (앞부분, lms_ 와 hikaricp 줄)
+executor_active_threads{name="applicationTaskExecutor"} 0.0
+hikaricp_connections{pool="HikariPool-1"} 10.0
+jvm_memory_used_bytes{area="heap",id="G1 Eden Space"} 1.38412032E8
+jvm_memory_used_bytes{area="heap",id="G1 Old Gen"} 3.4420448E7
+jvm_memory_used_bytes{area="heap",id="G1 Survivor Space"} 6501848.0
+
+### 1-1. 줄 수
+241
+68
+
+### 2. targets
+  {'instance': 'localhost:8081', 'job': 'lms'} up http://localhost:8081/actuator/prometheus 0.1323853 ''
+  {'app': 'prometheus', 'instance': 'localhost:9090', 'job': 'prometheus'} up http://localhost:9090/metrics 0.0078754 ''
+== up
+  {'__name__': 'up', 'instance': 'localhost:8081', 'job': 'lms'} 1
+  {'__name__': 'up', 'app': 'prometheus', 'instance': 'localhost:9090', 'job': 'prometheus'} 1
+== hikaricp_connections
+  {'__name__': 'hikaricp_connections', 'instance': 'localhost:8081', 'job': 'lms', 'pool': 'HikariPool-1'} 10
+== sum by (result) (rate(lms_payment_results_total[1m]))
+== lms_payment_results_total
+== histogram_quantile(0.95, sum by (le) (rate(lms_external_seconds_bucket{system="payment-gateway"}[1m])))
+== sum by (api, status) (rate(lms_api_seconds_count[1m]))
+== lms_api_errors_total
+== executor_active_threads
+  {'__name__': 'executor_active_threads', 'instance': 'localhost:8081', 'job': 'lms', 'name': 'applicationTaskExecutor'} 0
+== executor_queued_tasks
+  {'__name__': 'executor_queued_tasks', 'instance': 'localhost:8081', 'job': 'lms', 'name': 'applicationTaskExecutor'} 0
+
+### 3. 조회 API(GET)만 보낸 뒤
+GET /courses x3, GET /courses/1 x2, GET /courses/999 x1 (DB 쓰기 없음)
+  /courses -> 200 0.370857s
+  /courses -> 200 0.034042s
+  /courses -> 200 0.011661s
+  /courses/1 -> 200 0.028388s
+  /courses/1 -> 200 0.016360s
+  /courses/999 -> 404
+
+### 3-1. 앱이 내보내는 형식 (lms_ 줄, bucket 제외)
+# HELP lms_api_errors_total  
+# TYPE lms_api_errors_total counter
+lms_api_errors_total{domain="course",exception="NoSuchElementException",status="404"} 1.0
+# HELP lms_api_seconds  
+# TYPE lms_api_seconds histogram
+lms_api_seconds_count{api="GET /courses",domain="course",status="200"} 3
+lms_api_seconds_sum{api="GET /courses",domain="course",status="200"} 0.3844651
+lms_api_seconds_count{api="GET /courses/{courseId}",domain="course",status="200"} 2
+lms_api_seconds_sum{api="GET /courses/{courseId}",domain="course",status="200"} 0.0361889
+lms_api_seconds_count{api="GET /courses/{courseId}",domain="course",status="404"} 1
+lms_api_seconds_sum{api="GET /courses/{courseId}",domain="course",status="404"} 0.0309663
+# HELP lms_api_seconds_max  
+# TYPE lms_api_seconds_max gauge
+lms_api_seconds_max{api="GET /courses",domain="course",status="200"} 0.3657463
+lms_api_seconds_max{api="GET /courses/{courseId}",domain="course",status="200"} 0.0245836
+lms_api_seconds_max{api="GET /courses/{courseId}",domain="course",status="404"} 0.0309663
+
+### 3-2. /actuator/metrics 쪽 이름
+['lms.api', 'lms.api.errors']
+
+### 3-3. Prometheus (5초 주기 수집 후)
+== lms_api_seconds_count
+  {'__name__': 'lms_api_seconds_count', 'api': 'GET /courses', 'domain': 'course', 'instance': 'localhost:8081', 'job': 'lms', 'status': '200'} 3
+  {'__name__': 'lms_api_seconds_count', 'api': 'GET /courses/{courseId}', 'domain': 'course', 'instance': 'localhost:8081', 'job': 'lms', 'status': '200'} 2
+  {'__name__': 'lms_api_seconds_count', 'api': 'GET /courses/{courseId}', 'domain': 'course', 'instance': 'localhost:8081', 'job': 'lms', 'status': '404'} 1
+== sum by (api, status) (increase(lms_api_seconds_count[1m]))
+  {'api': 'GET /courses', 'status': '200'} 0
+  {'api': 'GET /courses/{courseId}', 'status': '200'} 0
+  {'api': 'GET /courses/{courseId}', 'status': '404'} 0
+== lms_api_errors_total
+  {'__name__': 'lms_api_errors_total', 'domain': 'course', 'exception': 'NoSuchElementException', 'instance': 'localhost:8081', 'job': 'lms', 'status': '404'} 1
+== histogram_quantile(0.95, sum by (le) (rate(lms_api_seconds_bucket[1m])))
+  {} NaN
+== lms_api_seconds_count{status!="200"}
+  {'__name__': 'lms_api_seconds_count', 'api': 'GET /courses/{courseId}', 'domain': 'course', 'instance': 'localhost:8081', 'job': 'lms', 'status': '404'} 1
+== lms_api_seconds_count{api=~"GET /courses.*"}
+  {'__name__': 'lms_api_seconds_count', 'api': 'GET /courses', 'domain': 'course', 'instance': 'localhost:8081', 'job': 'lms', 'status': '200'} 3
+  {'__name__': 'lms_api_seconds_count', 'api': 'GET /courses/{courseId}', 'domain': 'course', 'instance': 'localhost:8081', 'job': 'lms', 'status': '200'} 2
+  {'__name__': 'lms_api_seconds_count', 'api': 'GET /courses/{courseId}', 'domain': 'course', 'instance': 'localhost:8081', 'job': 'lms', 'status': '404'} 1
+
+### 4. 시리즈가 생긴 뒤 GET /courses 를 2번 더 보냄
+  /courses -> 200
+  /courses -> 200
+== lms_api_seconds_count{api="GET /courses"}
+  {'__name__': 'lms_api_seconds_count', 'api': 'GET /courses', 'domain': 'course', 'status': '200'} 5
+== sum by (api, status) (increase(lms_api_seconds_count[1m]))
+  {'api': 'GET /courses', 'status': '200'} 2.4024
+  {'api': 'GET /courses/{courseId}', 'status': '200'} 0
+  {'api': 'GET /courses/{courseId}', 'status': '404'} 0
+== histogram_quantile(0.95, sum by (le) (rate(lms_api_seconds_bucket{api="GET /courses"}[1m])))
+  {} 0.0110449989
+== sum(rate(lms_api_seconds_sum[1m])) / sum(rate(lms_api_seconds_count[1m]))
+  {} 0.008183200000000002
+== count({job="lms"})
+  {} 348
+== count(count by (__name__) ({job="lms"}))
+  {} 89
+
+### 5. Grafana
+{
+  "database": "ok",
+  "version": "13.4.0",
+  "commit": "e360c799eda31299e1a21c9c4054af28750ded35",
+  "enterpriseCommit": "8a25ad9aaf06f842f1e0fbdf3ad2f3aa0d6ee9ef"
+}
+  /api/search -> 401 (로그인 필요)
+
+### 6. k6 첫 실행 (11:23, 최근 1분) - DB에 강좌 6~10번이 없던 때
+GET /courses 200 약 510건 / GET /courses/{id} 404 약 1008건 / POST /enrollments 404 약 499건 / 결제 0건
+Grafana 1줄: 서버 UP, 5xx 오류율 0.0%, API p95 약 3.7ms, 결제 성공률 '결제 없음'
+
+### 7. k6 두 번째 실행 보고서 (k6/results/lms.html 텍스트)
+k6 결과 : lms
+k6 부하 테스트 결과 : lms
+5명까지 SLO 를 지켰다. 10명에서 처음 어겼다. (결제 결과 p95 7.03초)
+테스트  lms (8분 34초, 2026-12-23 11:45 끝남)
+동시 사용자 단계  5 → 10 → 20 → 40명 (최대 40명)
+보낸 요청  12406건 (평균 초당 24.1건)
+실패한 요청 (전체)  2.5%
+결과를 확인한 결제  775건
+단계별 SLO 판정
+동시 사용자  결제 결과 p95 (< 5초)  실패율 (< 1.0%)  강좌 목록 p95 (< 300ms)  판정
+5명   ✓ 4.03초    ✓ 0.0%    ✓ 5ms
+SLO 지킴
+10명   ✗ 7.03초    ✓ 0.0%    ✓ 5ms
+SLO 어김
+20명   ✗ 13.07초    ✓ 0.0%    ✓ 4ms
+SLO 어김
+40명   ✗ 12.06초    ✗ 5.3%    ✓ 6ms
+SLO 어김
+단계 값으로 유지한 동안(동시 사용자가 정확히 그 수일 때) 시작한 요청만 센다. 늘리거나 줄이는 중의 요청은 빠진다.
+결제하기 → 결과 확인 시간 p95 (수강생이 기다린 시간)
+5명   4.03초  10명   7.03초  20명   13.07초  40명   12.06초   SLO 5초
+결제 시스템 응답이 3초이고 k6 는 1초마다 결과를 확인하므로 3 ~ 4초가 정상이다. 그보다 길어진 만큼은 @Async 큐에서 기다린 시간이다.
+실패한 요청 비율
+5명   0.0%  10명   0.0%  20명   0.0%  40명   5.3%   SLO 1.0%
+결제하기가 500 이면 스레드 8개와 큐 20 이 모두 차서 거절된 것이다. (TaskRejectedException, Loki 의 ERROR 로그)
+요청별 응답 시간 (p95, 테스트 전체)
+GET /courses   5ms  GET /courses/{id}   5ms  GET /payments/{id}   6ms  POST /enrollments   16ms  POST /payments   8ms
+요청 100개 중 95번째로 느린 시간. 조회는 빠른데 결제 결과만 느리다면 서버 전체가 아니라 결제 스레드 풀이 병목이다.
+확인(check) 결과
+강좌 목록 200    성공 1087 / 실패 0  강좌 조회 200    성공 1087 / 실패 0  수강 신청 201    성공 1087 / 실패 0  결제하기 202    성공 775 / 실패 312  결제 완료    성공 775 / 실패 0
+시간에 따른 변화(몇 분째부터 느려졌나)는 Grafana LMS 운영 대시보드의 4줄 (부하 테스트)에서 본다.
+
+### 8. 같은 시간 서버 메트릭
+# k6 테스트(11:37~11:45) 동안 서버 쪽에서 본 값. 기준 시각 11:45:30
+== 결제 결과 (9분 증가량, 외삽 포함)
+  {'result': 'completed'} 758.085
+== API별 요청 (9분)
+  {'api': 'GET /courses', 'status': '200'} 1094.131
+  {'api': 'GET /courses/{courseId}', 'status': '200'} 2183.563
+  {'api': 'GET /courses/{courseId}', 'status': '404'} 0.0
+  {'api': 'POST /enrollments', 'status': '404'} 0.0
+  {'api': 'POST /enrollments', 'status': '201'} 1089.236
+  {'api': 'POST /payments', 'status': '202'} 775.148
+  {'api': 'GET /payments/{paymentId}', 'status': '200'} 6927.5
+  {'api': 'POST /payments', 'status': '500'} 320.591
+== 오류 (9분)
+  {'domain': 'course', 'exception': 'NoSuchElementException', 'status': '404'} 0.0
+  {'domain': 'enrollment', 'exception': 'NoSuchElementException', 'status': '404'} 0.0
+  {'domain': 'payment', 'exception': 'TaskRejectedException', 'status': '500'} 320.591
+== 일하는 결제 스레드 (테스트 9분 중 최대)
+  {'name': 'applicationTaskExecutor'} 8.0
+== 큐에서 기다리는 결제 (테스트 9분 중 최대)
+  {'name': 'applicationTaskExecutor'} 20.0
+== 최대 스레드
+  {'name': 'applicationTaskExecutor'} 8.0
+== 결제 시스템 응답 p95 (테스트 9분 중 최대)
+  {} 3.203
+== 결제 시스템 평균 응답
+  {} 3.008
+== API p95 (테스트 9분 중 최대)
+  {} 0.017
+== 초당 요청 (테스트 9분 중 최대)
+  {} 56.836
+== DB 커넥션 사용 중 (테스트 9분 중 최대)
+  {} 3.0
+== CPU (테스트 9분 중 최대)
+  {} 0.023
+== 5xx 오류율 (테스트 9분 중 최대)
+  {} 0.053
+== 경고·오류 로그
+  {'level': 'error'} 0.0
+  {'level': 'warn'} 0.0
+== Counter 값 (테스트 뒤)
+  POST /enrollments 201: 1087 / POST /payments 202: 775, 500: 312 / lms_payment_results_total{completed}: 775 / TaskRejectedException 500: 312
+  강좌별 신청 인원(6~10번): 239, 183, 224, 252, 189 (합 1087)
+
+### 9. Grafana 화면에서 직접 읽은 값 (파일로 뽑지 않은 것)
+부하 전 최근 1시간: 초당 요청 0.0 req/s, API p95 11.0ms, 10시 50분쯤 조회 요청 선
+부하 테스트 중: 11시 43분쯤 @Async 큐 20칸 도달, 500 payment TaskRejectedException 분당 최대 약 180건
+GET /courses (11:23): 강좌 1~5번만 있음. sql/lms-observability-script.sql 의 6~10번은 정원 100000
