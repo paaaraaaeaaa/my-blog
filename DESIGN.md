@@ -202,7 +202,7 @@
 | 태그 `tags.md` (`/tags/`) | 머리 → 왼쪽 목록 없이 한 칸(`.browse--single`). 첫 화면은 찾기 입력줄(`.gloss-find`) + 대분류 → 소분류로 가지를 뻗은 태그 지도(`.tag-map`). 태그를 고르면 같은 자리에 `← 모든 태그`(`.tag-back`) + 같이 쓴 태그 6개(`.tag-near`) + 그 태그의 글 목록. 표기만 다른 태그(`TypeScript`·`typescript`)는 하나로 합친다. 상단 탭에는 없고 글 머리·홈의 태그로 들어온다(`/tags/#태그`) |
 | 용어집 `glossary.md` (`/glossary/`) | 머리 → `.browse`: 왼쪽 모듈, 오른쪽은 걸러 보기 입력줄 + 고른 모듈의 글이 날짜순으로 접힌 목록(`.fold`), 펼치면 용어 · 설명. 입력하는 동안은 모든 모듈에서 맞는 용어만 펼쳐 보인다. 상단 탭에는 없고 홈 왼쪽 "개념 용어집 · 모두 보기"로 들어온다. 글의 개념 카드(`- **용어**` + 하위 목록)를 빌드 때 자동 수집: 첫 하위 항목이 설명, 행을 누르면 그 글로 이동 |
 | 방명록 `guestbook.md` (`/guestbook/`) | 머리(`.page-intro`) → 2열(`.board`): 넓은 방명록(`.guestbook--wide`, 같은 giscus 스레드) + 오른쪽 안내·둘러보기(`.board-side`). 홈 왼쪽 프로필의 `방명록 남기기 →`(`.profile-links`)로 들어온다 |
-| 게시글 | 제목 → (선택) `#` 부제목 → 본문 → 이전/다음 → **관련 글**(같은 태그 최대 3편, 자동) → 댓글. 제목·본문은 `--measure` 폭. 우측 목차(`##`부터)는 상자 없이 왼쪽 1px 선 하나, 이전/다음은 상자 없이 위쪽 1px 선 |
+| 게시글 | 제목 → (선택) `#` 부제목 + 태그 → 본문 → 이전/다음 → **관련 글**(같은 태그 최대 3편, 자동) → 댓글. 제목·본문은 `--measure` 폭. 우측 목차(`##`부터)는 상자 없이 왼쪽 1px 선 하나, 이전/다음은 상자 없이 위쪽 1px 선 |
 
 **글을 아낀다**: 세 폴더 페이지의 머리 설명은 한 문장, Database 자료 목록에는 제목만 둔다(`description`은 `title`로 뜨고, 낱말로 거르는 동안에만 `[data-desc]`가 보인다). Cloud 주차 목록은 일차·요약·날짜만(태그 없음), Projects 결과물은 한 줄 소개와 역할·기간·기술만, 연동기는 제목만 쓴다.
 
@@ -270,8 +270,8 @@
 | `.loop` (+ `__ring` `__dot` `__node` `__node--1~4` `__key` `__cmd` `__n` `__edge` `__core`) | 홈 기록 고리. 네 모서리에 `LEARN`(Cloud 노트 수, `/cloud/`) → `BUILD`(결과물 수, `/projects/`) → `DEBUG`(문제풀이·연동기 수, `/database/#problems`) → `DOCUMENT`(전체 글 수, `/tags/`) → 다시 `LEARN`. 1px 고리 `__ring`이 칸 가운데를 지나고 방향 글자(→ ↓ ← ↑)가 그 위에 얹힌다. 가운데 `__core`는 지금(일차 · 최근 노트). 칸은 윗선 2px과 이름이 `--cat`(DOCUMENT는 `--c-signal`) + `--c-surface` 면. 화면이 커지면 칸은 그대로 두고 고리만 길어진다. 640px 이하는 칸 폭만 줄고 고리 모양은 그대로 |
 | `.roadmap` > `.roadmap__stop.is-done/.is-current/.is-upcoming` (+ `__main` `__st` `__name` `__meta` `__res`) | 홈 학습 여정의 모듈 로드맵. 한 줄 = `[done]`/`[running]`/`[todo]` · `M번호 이름` · 노트 수(기간은 `title`), 줄을 누르면 `/cloud/#mN`(Cloud가 그 모듈 탭을 연다), 결과물이 있는 모듈은 오른쪽 `결과물 ↗`. 기간은 `module_schedule.yml`, 없으면 트랙 시작일(M1 = 부트캠프 시작)과 마지막 모듈만 부트캠프 끝날로 채우고 모르는 끝은 비운다. 위의 트랙 칸 `.track__key`도 같은 주소로 가는 링크지만 키보드 순서에서는 빠진다(`tabindex=-1`, 같은 곳을 두 번 지나지 않게) |
 | `.home-sec` | 홈 섹션 묶음. 1024px 이상에서 `min-height`가 화면 높이 − 상단바(`--fixed-offset`)라 100% 배율에서 한 섹션씩 보인다. 내용이 더 길면 늘어난다. 스크롤은 섹션 머리에 맞춰 멈추고(`scroll-snap-type: y mandatory`), 화면 높이가 760px보다 낮거나 모션 줄임이면 머리 근처에서만 맞춘다(`proximity`). 검색을 연 동안은 끈다. `.home-intro`도 같은 규칙이고 높이만 `--s-5` 더 뺀다. 760px 이상에서는 푸터에도 멈춘다. 1023px 이하는 위 여백 `--s-7`. 안의 `.section-head` 아래 `--s-5` |
-| `.recent` (+ `__lead` `__meta` `__title` `__desc` `__tags` `__list`) | 홈 최근 기록. 최신 글 하나 \| 그 앞 5편. 학습노트는 제목이 "[모듈N] N일차 · 주제" 형식이라, `summary`(한 문장)를 제목 자리에 쓴다(`summary`가 없으면 제목 그대로). 오른쪽 제목은 두 줄까지. 1023px 이하는 위아래 1열 |
-| `.row__kind` · `.folder__n` · `.profile-links` (+ `__sub`) | `.recent__list` 행 오른쪽 끝의 종류 글자(`NOTE`·`PRACTICE`·`PROJECT`, 고정폭 `--c-text-3`) · 폴더 지도 행 오른쪽 개수 · 프로필 바로가기(방명록 작은 글자 링크) |
+| `.recent` (+ `__lead` `__meta` `__title` `__desc` `__tags` `__list`) | 홈 최근 기록. 최신 글 하나 \| 그 앞 5편. 학습노트는 제목이 "[MN] N일차 · 주제" 형식이라, `summary`(한 문장)를 제목 자리에, 제목에서 떼어 낸 "N일차"를 종류 자리에 쓴다(`summary`가 없으면 제목 그대로). 오른쪽 제목은 두 줄까지. 1023px 이하는 위아래 1열 |
+| `.row__kind` · `.folder__n` · `.profile-links` (+ `__sub`) | `.recent__list` 행 오른쪽 끝의 종류 글자(`N일차`·`PRACTICE`·`PROJECT`, 고정폭 `--c-text-3`) · 폴더 지도 행 오른쪽 개수 · 프로필 바로가기(방명록 작은 글자 링크) |
 | `.swap-in` | 탭·필터로 새로 보이는 영역의 등장. `window.swapIn(el)`이 붙였다 뗀다 |
 | `html.is-booting` / `.is-leaving` | 세션 첫 페이지 부팅 화면(의사 요소). `head/custom.html`이 붙이고 떼므로 직접 쓰지 않는다 |
 | `.toc__marker` | 목차 활성 항목 표시선 (JS가 만듦, `nav.toc.has-marker`) |
@@ -303,7 +303,7 @@
 | 표 | 가로 스크롤 틀로 감싸짐 |
 | 글 안의 `#` 부제목 | 목차에서 제외 (`_includes/toc.html`이 `##`부터 목차로 만듦) |
 | 코드 블록 언어 (```bash) | 오른쪽 위 언어 라벨 |
-| 글 front matter | 제목 아래 정보줄: 모듈 · 날짜 · 읽는 시간 · 태그(누르면 `/tags/#태그`) — `_includes/page__meta.html` |
+| 글 front matter | 제목 아래 정보줄: 모듈 · 날짜 · 읽는 시간 — `_includes/page__meta.html`. 태그(누르면 `/tags/#태그`)는 같은 파일에서 그려지지만, 본문 첫 `#` 줄(부제목)이 있으면 `footer/custom.html`이 그 줄 바로 아래로 옮긴다(`.post-meta__tags`, 부제목은 `.has-tags`). 부제목이 없는 글은 정보줄에 남는다 |
 | `type: practice` + `topic` | 시리즈 진행 표시: "N편 중 M번째" + 단계 칸, 문제풀이는 "문제 보기" 링크 |
 | 긴 글 | 한 화면 넘게 내리면 오른쪽 아래 맨 위로 버튼 |
 | ` ```mermaid ` | 토큰 색으로 그려진 다이어그램 |

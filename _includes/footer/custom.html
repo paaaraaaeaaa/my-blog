@@ -1,4 +1,12 @@
 <script>
+// 0. 태그는 제목 아래 정보줄이 아니라 본문 첫 # 줄(부제목) 아래에 둔다. 부제목이 없는 글은 정보줄에 그대로 둔다.
+(function () {
+  var tags = document.querySelector('.post-meta__tags');
+  var lead = document.querySelector('.layout--single:not(.section-page):not(.home-page) .page__content > h1');
+  if (!tags || !lead) return;
+  lead.classList.add('has-tags');
+  lead.insertAdjacentElement('afterend', tags);
+})();
 document.addEventListener('DOMContentLoaded', function () {
   // 1. 코드 복사 버튼
   document.querySelectorAll('pre').forEach(function (pre) {

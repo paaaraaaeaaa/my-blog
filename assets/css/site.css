@@ -229,6 +229,7 @@ a:visited { color: var(--c-signal); }
   letter-spacing: var(--ls-tight);
   margin-bottom: var(--s-3);
 }
+.page__title a { color: inherit; }   /* 테마 main.css의 고정 회색을 덮는다 (라이트에서 안 보임) */
 .page__meta { color: var(--c-text-3); font-size: var(--fs-sm); }
 
 .page__content {
@@ -258,6 +259,8 @@ a:visited { color: var(--c-signal); }
   padding: 0;
   border: 0;
 }
+.layout--single:not(.section-page):not(.home-page) .page__content h1.has-tags { margin-bottom: var(--s-3); }   /* 태그가 바로 아래에 붙는 글 */
+.page__content > .post-meta__tags { margin: 0 0 var(--s-7); }
 .page__content h2 {
   font-size: var(--fs-xl);
   font-weight: var(--fw-heavy);

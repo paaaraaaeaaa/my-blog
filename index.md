@@ -167,7 +167,7 @@ home_side: true
 <div class="section-head"><h2 id="h-recent">최근 기록</h2><span class="section-head__aside">git log -6</span></div>
 {%- comment -%}
   왼쪽은 최신 글 하나(제목 + 요약 + 태그), 오른쪽은 그 앞 5편을 날짜 | 제목 | 종류 한 줄씩.
-  학습노트는 제목이 "[모듈N] N일차 · 주제"라 길어서, summary(한 문장)를 제목 자리에 쓰고 종류 자리에는 NOTE를 둔다
+  학습노트는 제목이 "[MN] N일차 · 주제"라 길어서, summary(한 문장)를 제목 자리에 쓰고 종류 자리에는 제목에서 "N일차"만 떼어 둔다
 {%- endcomment -%}
 {% assign recent_posts = site.posts | slice: 0, 6 %}
 {% if recent_posts.size > 0 %}
@@ -175,7 +175,7 @@ home_side: true
 {%- for post in recent_posts -%}
 {%- assign cat = post.categories | first -%}
 {%- assign headline = post.title -%}
-{%- if post.type == "practice" -%}{%- assign kind = "PRACTICE" -%}{%- elsif cat == "Projects" -%}{%- assign kind = "PROJECT" -%}{%- else -%}{%- assign kind = "NOTE" -%}{%- if post.summary -%}{%- assign headline = post.summary -%}{%- assign kind = post.title -%}{%- endif -%}{%- endif -%}
+{%- if post.type == "practice" -%}{%- assign kind = "PRACTICE" -%}{%- elsif cat == "Projects" -%}{%- assign kind = "PROJECT" -%}{%- else -%}{%- assign kind = "NOTE" -%}{%- if post.summary -%}{%- assign headline = post.summary -%}{%- assign kind = post.title | split: " · " | first | split: "] " | last -%}{%- endif -%}{%- endif -%}
 {%- if forloop.first %}
 <article class="recent__lead is-{{ cat | downcase }}">
 <p class="recent__meta"><span>{{ post.date | date: "%Y.%m.%d" }}</span><span>{{ kind }}</span><span class="cat-label">{{ cat | default: "글" }}</span></p>
