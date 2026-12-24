@@ -97,7 +97,7 @@ classes: section-page
 <summary class="fold__head"><span class="fold__name">{{ shown }}주차</span><span class="fold__meta">{{ mon_ts | date: "%-m.%-d" }} – {{ fri_ts | date: "%-m.%-d" }}</span><span class="fold__count">{{ w.items.size }}편</span></summary>
 <div class="fold__body">
 {%- for p in w.items -%}
-<a class="row" href="{{ p.url | relative_url }}"><span class="row__date">{{ p.title }}</span><span class="row__main"><span class="row__title">{% if p.summary %}{{ p.summary }}{% else %}{{ p.excerpt | strip_html | strip_newlines | truncate: 64 }}{% endif %}</span></span><span class="row__aside">{% if p.url == latest_url %}<b>latest</b> {% endif %}{{ p.date | date: "%-m.%-d" }}</span></a>
+<a class="row" href="{{ p.url | relative_url }}"><span class="row__date">{{ p.title | split: " · " | first | split: "] " | last }}</span><span class="row__main"><span class="row__title">{% if p.summary %}{{ p.summary }}{% else %}{{ p.excerpt | strip_html | strip_newlines | truncate: 64 }}{% endif %}</span></span><span class="row__aside">{% if p.url == latest_url %}<b>latest</b> {% endif %}{{ p.date | date: "%-m.%-d" }}</span></a>
 {%- endfor -%}
 {%- if note != "" -%}<p class="fold__note">{{ note }}</p>{%- endif -%}
 </div>
