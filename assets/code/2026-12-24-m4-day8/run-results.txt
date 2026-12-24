@@ -1,0 +1,67 @@
+# 2026-12-24 수업 중 실행한 앱 · Loki · Grafana 를 읽기 전용으로 조회한 결과
+# 조회 범위: 최근 12시간, 조회 시각 13:00
+
+## 레벨별 로그 수
+LogQL: sum by (level) (count_over_time({app="lms"}[12h]))
+   {'level': 'INFO'} 2518
+   {'level': 'WARN'} 136
+
+## event 별 로그 수
+LogQL: sum by (event) (count_over_time({app="lms"} | json [12h]))
+   {'event': '강좌 조회됨'} 1107
+   {'event': '결제 시작됨'} 386
+   {'event': '결제 실패됨'} 136
+   {'event': '결제 완료됨'} 250
+   {'event': '수강 신청 됨'} 386
+   {} 389
+
+## 수업 쿼리 (띄어쓰기 없음)
+LogQL: sum(count_over_time({app="lms"} | json | event="수강 신청됨" [12h]))
+  (결과 없음)
+
+## 임시 우회 쿼리
+LogQL: sum(count_over_time({app="lms"} | json | event=~"수강 신청 ?됨" [12h]))
+   {} 386
+
+## 결제 실패 금액 합
+LogQL: sum(sum_over_time({app="lms"} | json | event="결제 실패됨" | unwrap amount [12h]))
+   {} 7780000
+
+## 강좌별 조회
+LogQL: sum by (courseId) (count_over_time({app="lms"} | json | event="강좌 조회됨" [12h]))
+   {'courseId': '10'} 152
+   {'courseId': '6'} 166
+   {'courseId': '7'} 246
+   {'courseId': '8'} 169
+   {'courseId': '9'} 374
+
+## 강좌별 신청
+LogQL: sum by (courseId) (count_over_time({app="lms"} | json | event=~"수강 신청 ?됨" [12h]))
+   {'courseId': '10'} 84
+   {'courseId': '6'} 74
+   {'courseId': '7'} 146
+   {'courseId': '8'} 74
+   {'courseId': '9'} 8
+
+## 요청 하나 따라가기 (requestId)
+13:00:08 {"timestamp_ms":1798084808183,"logger_name":"com.wanted.lms.payment.PaymentService","level":"INFO","thread_name":"http-nio-8080-exec-5","message":"[결제] 결제 시작됨 - paymentId=1473","requestId":"6ad4edb4-729c-4b53-9f5e-0f2c6e32349b","userId":"user-1","event":"결제 시작됨","paymentId":1473,"enrollmentId":1480,"courseId":6}
+13:00:08 {"timestamp_ms":1798084808185,"logger_name":"com.wanted.lms.payment.PaymentGateway","level":"INFO","thread_name":"lms-async-2","message":"[결제 시스템] 승인 요청 - paymentId=1473, amount=50000 (3초 소요)","requestId":"6ad4edb4-729c-4b53-9f5e-0f2c6e32349b","userId":"user-1"}
+13:00:11 {"timestamp_ms":1798084811195,"logger_name":"com.wanted.lms.payment.PaymentService","level":"INFO","thread_name":"lms-async-2","message":"[결제] 결제 완료됨 - paymentId=1473","requestId":"6ad4edb4-729c-4b53-9f5e-0f2c6e32349b","userId":"user-1","event":"결제 완료됨","paymentId":1473,"enrollmentId":1480,"courseId":6,"amount":50000}
+
+## WARN 로그 예
+12:54:47 {"timestamp_ms":1798084487843,"logger_name":"com.wanted.lms.payment.PaymentService","level":"WARN","thread_name":"lms-async-4","message":"[결제] 결제 실패됨 - paymentId=1229","requestId":"f23e89e3-b45c-487a-8824-e495064942ea","userId":"user-1","event":"결제 실패됨","paymentId":1229,"enrollmentId":1236,"courseId":7,"amount":70000}
+12:54:49 {"timestamp_ms":1798084489170,"logger_name":"com.wanted.lms.payment.PaymentService","level":"WARN","thread_name":"lms-async-1","message":"[결제] 결제 실패됨 - paymentId=1230","requestId":"7a35ab77-81de-45c1-bbcf-0d84e2fff3b5","userId":"user-5","event":"결제 실패됨","paymentId":1230,"enrollmentId":1237,"courseId":6,"amount":50000}
+
+## Actuator 로그 레벨 (/actuator/loggers)
+ROOT        effectiveLevel WARN
+com.wanted  effectiveLevel INFO
+
+## Grafana 알람 상태 이력 (결제 성공률 90% 미만, Pending 1분)
+12:52:00  Normal   -> Pending
+12:53:00  Pending  -> Alerting
+12:59:20  Alerting -> Normal
+연락처: Slack / 알림 정책: group wait 10s, group interval 1m, repeat 5m
+
+## Prometheus 결제 결과 누적 (12:59 조회)
+lms_payment_results_total{result="completed"} 232
+lms_payment_results_total{result="failed"}    136

@@ -1,0 +1,185 @@
+### =====================================================================
+### module04 1부. Loki - 로그를 데이터로 쓴다 : 찾고, 따라가고, 세고, 쌓는다 (2일차) - 시연 가이드는 이 모듈의 README.md
+### - 실행 : Module04LokiAlertApplication (API 8080, 관리 포트 8081). 3일차(k6, 알람)도 이 프로젝트 그대로 한다. (http/alert.http)
+### - Loki 실행 : 이 모듈 폴더(IntelliJ 터미널, 새 탭)에서. 앱보다 먼저 켠다. 설명은 loki-config.yaml 맨 위
+###     C:\dev\loki-windows-amd64.exe --config.file=loki-config.yaml
+### - 실행 전 sql/lms-observability-script.sql 로 데이터를 초기화한다. k6 는 끈다. (내 요청의 로그만 보기 위해서이다.)
+### - "LogQL" 은 Grafana 의 Explore 에서 데이터소스 Loki 를 고르고 Code 모드에 붙여 넣는다. (문법 : docs/logql.md)
+### =====================================================================
+@api = http://localhost:8080
+@loki = http://localhost:3100
+
+### 1. Loki 가 준비되었나?
+# 기대 결과 : 200, ready (시작하고 15초쯤은 503 "Ingester not ready" 가 정상이다. 잠시 뒤 다시 실행한다.)
+GET {{loki}}/ready
+
+### 2. 수강 신청하기 (6번 강좌 : 자바 기초 (온라인), 50000원)
+# 기대 결과 : 201, enrollmentId = 8
+POST {{api}}/enrollments?courseId=6&studentName=김로그
+
+> {% client.global.set("enrollmentId", response.body.enrollmentId); %}
+
+### 2-1. 결제하기
+# 기대 결과 : 202, paymentId = 1
+# 확인 (4초쯤 뒤) :
+# LogQL : {app="lms"}
+#         -> 한 줄이 JSON 이다. 코드의 addKeyValue 가 필드가 되었다.
+#            {"level":"INFO","thread_name":"lms-async-1","message":"[결제] 결제 완료됨 - paymentId=1",
+#             "requestId":"3f2b9c1e-...","userId":"anonymous","event":"결제 완료됨","paymentId":1,"enrollmentId":8,"courseId":6,"amount":50000}
+#            requestId : 서버가 요청마다 만든 UUID 다. 응답 헤더 X-Request-Id 에도 있다. (6-4 에서 쓴다.)
+#            userId    : 누구인지. 로그인한 사람이 없어서 anonymous (6 에서 쓴다.)
+# LogQL : {app="lms"} | json | enrollmentId="8"
+#         -> 따라가기 : enrollmentId 하나로 보드의 흐름을 시간 순서로 본다. (Grafana 는 최신이 위에 있다. 아래에서 위로 읽는다.)
+#            수강 신청됨 (http-nio 스레드) -> 결제 시작됨 (http-nio) -> 결제 완료됨 (lms-async)
+#            스레드가 바뀌는 곳이 @Async 로 넘어간 곳이다.
+#         수강생 이름(김로그)은 어디에도 없다. 개인정보는 로그에 남기지 않는다. 누구인지는 DB 에서 enrollmentId 로 찾는다.
+POST {{api}}/payments?enrollmentId={{enrollmentId}}
+
+### 3. Loki 가 받은 라벨
+# 기대 결과 : 200, data 에 app, instance, level (logback-spring.xml 의 labels)
+#            (Loki 3 는 app 을 보고 service_name 라벨을 하나 더 붙인다.)
+#            enrollmentId, paymentId 는 라벨이 아니다. 라벨로 쓰면 값마다 스트림이 생긴다. (메트릭의 카디널리티와 같은 교훈)
+GET {{loki}}/loki/api/v1/labels
+
+### =====================================================================
+### 찾기 (장애 원인) : 메트릭은 "얼마나", 로그는 "왜, 어느 결제", DB 는 "누가"
+### =====================================================================
+
+### 4. 결제 시스템 거절 모드 켜기
+# 기대 결과 : 200, 결제 시스템 거절 모드 : true
+PUT {{api}}/payment-gateway/fail-mode?enabled=true
+
+### 4-1. 수강 신청하기 (7번 강좌 : 스프링 부트 입문 (온라인), 70000원)
+# 기대 결과 : 201, enrollmentId = 9
+POST {{api}}/enrollments?courseId=7&studentName=김거절
+
+> {% client.global.set("rejectedEnrollmentId", response.body.enrollmentId); %}
+
+### 4-2. 결제하기
+# 기대 결과 : 202, paymentId = 2
+# 확인 (4초쯤 뒤) :
+# 메트릭 : 대시보드 "분당 결제 결과" 에 failed 가 생기고 "결제 성공률" 이 떨어진다. (얼마나)
+# LogQL : {app="lms", level="WARN"}
+#         -> [결제] 결제 실패됨 - paymentId=2 (event : 결제 실패됨, enrollmentId : 9, amount : 70000)
+#            예외(ERROR)가 아니라 WARN 이다. 우리 코드의 오류가 아니라 결제 시스템이 거절했다. (왜)
+# LogQL : {app="lms"} | json | event="결제 실패됨"                          (JSON 필드로 거른다.)
+# LogQL : {app="lms"} |= "실패"                                            (줄 필터 : 본문에 "실패" 가 들어간 줄)
+# DB (누가) : SELECT e.student_name, p.amount FROM tbl_course_payment p JOIN tbl_enrollment e USING (enrollment_id) WHERE p.status = 'FAILED';
+POST {{api}}/payments?enrollmentId={{rejectedEnrollmentId}}
+
+### 4-3. 거절 모드 끄기
+# 기대 결과 : 200, 결제 시스템 거절 모드 : false
+PUT {{api}}/payment-gateway/fail-mode?enabled=false
+
+### 5. level 라벨의 값
+# 기대 결과 : 200, data = ["INFO", "WARN"]
+#            ERROR 는 아직 없다. 정원 초과(409) 같은 정상적인 거절은 ERROR 로 남기지 않는다. (ApiExceptionHandler)
+#            결제가 몰려 @Async 큐가 차면 서버 오류(500)가 나고 ERROR 가 생긴다. (3일차 k6, 동시 사용자 40명 단계)
+#            LogQL : {app="lms", level="ERROR"} -> [오류] payment - ... TaskRejectedException 과 스택 트레이스
+GET {{loki}}/loki/api/v1/label/level/values
+
+### =====================================================================
+### 따라가기 : 한 사람(userId)의 행동, 요청 하나(requestId)의 흐름 (docs/behavior-log.md)
+### - X-User-Id : 로그인을 흉내 낸다. 실제 서비스는 프론트가 userId 를 보내지 않는다. 토큰만 보내고 서버가 인증 정보에서 꺼낸다.
+###     (클라이언트가 보낸 userId 를 믿으면 누구나 남의 ID 로 기록할 수 있다. UserContextInterceptor 의 currentUserId)
+### =====================================================================
+
+### 6. user-1 이 8번 강좌를 본다.
+# 기대 결과 : 200, title = SQL 첫걸음 (온라인)
+# 로그 : {"event":"강좌 조회됨","courseId":8,"userId":"user-1", ...}
+GET {{api}}/courses/8
+X-User-Id: user-1
+
+### 6-1. user-1 이 9번 강좌도 본다.
+# 기대 결과 : 200, title = Git 과 협업 (온라인)
+GET {{api}}/courses/9
+X-User-Id: user-1
+
+### 6-2. user-1 이 8번 강좌를 신청한다.
+# 기대 결과 : 201, enrollmentId = 10
+POST {{api}}/enrollments?courseId=8&studentName=김행동
+X-User-Id: user-1
+
+> {% client.global.set("behaviorEnrollmentId", response.body.enrollmentId); %}
+
+### 6-3. 결제하기
+# 기대 결과 : 202, paymentId = 3
+# 확인 (4초쯤 뒤) :
+# LogQL : {app="lms"} | json | userId="user-1"
+#         -> 한 사람의 행동이 시간 순서로 (아래에서 위로 읽는다.)
+#            강좌 조회됨(8) -> 강좌 조회됨(9) -> 수강 신청됨(8) -> 결제 시작됨(8) -> [결제 시스템] 승인 요청 -> 결제 완료됨(8)
+#            결제 시스템 승인 요청과 결제 완료됨은 lms-async 스레드에서 남았는데도 userId 가 있다. (TaskDecorator 가 MDC 를 넘겼다.)
+#            "9번은 보기만 하고 신청하지 않았다" 도 데이터다. DB 에는 없고 행동 로그에만 있다. 추천 시스템은 이것도 배운다.
+POST {{api}}/payments?enrollmentId={{behaviorEnrollmentId}}
+X-User-Id: user-1
+
+> {% client.global.set("payRequestId", response.headers.valueOf("X-Request-Id")); %}
+
+### 6-4. 요청 하나 따라가기 : 6-3 결제하기 요청의 requestId (CS 문의 "방금 결제가 이상해요")
+# 6-3 을 실행하고 5초 기다린 뒤 실행한다. (6-3 의 응답 헤더 X-Request-Id 를 자동으로 꺼내 쓴다.)
+# 기대 결과 : 200, 3줄 (아래에서 위로 읽는다.)
+#            결제 시작됨 (http-nio) -> [결제 시스템] 승인 요청 (lms-async) -> 결제 완료됨 (lms-async)
+#            userId 로 거르면 강좌 조회, 수강 신청까지 그 사람의 모든 요청이 나온다. requestId 는 이 요청 하나만 고른다.
+#            @Async 스레드의 줄에도 같은 requestId 가 있다. (TaskDecorator 가 MDC 를 통째로 넘겼다.)
+#            requestId 로는 개인화를 할 수 없다. 요청마다 바뀌어서 어제와 오늘의 행동을 잇지 못한다. 그래서 userId 와 둘 다 둔다.
+# LogQL : {app="lms"} | json | requestId="(6-3 응답 헤더의 X-Request-Id)"
+GET {{loki}}/loki/api/v1/query_range?query={app="lms"} | json | requestId="{{payRequestId}}"
+
+### =====================================================================
+### 세기 : 로그를 숫자로 바꿔 운영과 기획의 질문에 답한다 (docs/logql.md 4절)
+### - 아래 숫자는 DB 를 초기화하고 1 ~ 6-3 을 한 번씩만 실행했을 때다. k6 5명을 몇 분 켜 두고 다시 보면 숫자가 커지고 패턴이 보인다.
+###     (이 모듈 폴더에서 k6 run k6\alert.js - 5명이 30분. 수강생마다 좋아하는 강좌를 70% 로 보고, 메인 배너 9번은 보고 나서 80% 가 나간다.)
+### - 로그로 세는 쿼리는 매번 로그를 다 읽는다. 자주 보는 숫자는 메트릭으로 옮기고, 로그는 새로 생긴 질문에 쓴다.
+### =====================================================================
+
+### 7-1. 퍼널 : 조회 -> 신청 -> 결제 완료 (최근 1시간 건수)
+# 기대 결과 : 200, result 마다 metric.event 와 value = [시각, "건수"]
+#            강좌 조회됨 2, 수강 신청됨 3, 결제 완료됨 2 (조회는 6 · 6-1 에서만 했다.)
+#            단계마다 얼마나 떨어져 나가나 = 전환율. 운영에도, AI 에도 쓴다. (추천을 바꾼 뒤 이 숫자가 오르나?)
+# LogQL (Grafana 패널) : sum by (event) (count_over_time({app="lms"} | json | event=~"강좌 조회됨|수강 신청됨|결제 완료됨" [$__auto]))
+GET {{loki}}/loki/api/v1/query?query=sum by (event) (count_over_time({app="lms"} | json | event=~"강좌 조회됨|수강 신청됨|결제 완료됨" [1h]))
+
+### 7-2. 전환율 : 신청한 사람 중 결제까지 마친 비율 (최근 1시간)
+# 기대 결과 : 200, value = [시각, "0.666..."] (신청 3건 중 결제 완료 2건. 1건은 4-2 에서 거절되었다.)
+#            로그끼리 나눗셈도 된다. 기획자의 "신청하고 결제를 안 하는 사람이 얼마나 되나?" 에 바로 답한다.
+GET {{loki}}/loki/api/v1/query?query=sum(count_over_time({app="lms"} | json | event="결제 완료됨" [1h])) / sum(count_over_time({app="lms"} | json | event="수강 신청됨" [1h]))
+
+### 7-3. 많이 본 강좌 3개 (최근 1시간 조회 수)
+# 기대 결과 : 200, result 에 courseId 8, 9 (각 1번)
+#            k6 를 켜 두면 3개만 나온다. "많이 봤는데 신청이 적은 강좌" 는 소개 페이지를 고칠 후보다.
+#            courseId 는 메트릭 태그로 두기 어렵지만(강좌 수만큼 시계열) 로그에서는 마음껏 나눠 센다.
+GET {{loki}}/loki/api/v1/query?query=topk(3, sum by (courseId) (count_over_time({app="lms"} | json | event="강좌 조회됨" [1h])))
+
+### 7-4. 결제 실패로 놓친 금액 (최근 1시간)
+# 기대 결과 : 200, value = [시각, "70000"] (4-2 의 7번 강좌 70000원)
+#            unwrap : 로그의 숫자 필드(amount)를 값으로 쓴다. 실패 건수가 아니라 "돈" 으로 말하면 의사결정이 빨라진다.
+#            누구에게 재결제를 안내할지는 DB 에서 찾는다. (4-2 의 SQL)
+GET {{loki}}/loki/api/v1/query?query=sum(sum_over_time({app="lms"} | json | event="결제 실패됨" | unwrap amount [1h]))
+
+### 7-5. 수강생 × 강좌 : 추천 시스템의 입력 표 (최근 1시간 동안 본 횟수)
+# 기대 결과 : 200, result 마다 metric = {userId, courseId}, value = [시각, "본 횟수"]
+#            지금은 user-1 의 8, 9 만 있다. k6 를 켜 두면 수강생마다 좋아하는 강좌가 보인다.
+#            "이 강좌를 본 수강생은 이 강좌도 봤다" -> 추천 (docs/behavior-log.md 4절)
+GET {{loki}}/loki/api/v1/query?query=sum by (userId, courseId) (count_over_time({app="lms"} | json | event="강좌 조회됨" [1h]))
+
+### =====================================================================
+### 쌓기 : 학습 데이터로 뽑는다 (AI Server 수업으로)
+### =====================================================================
+
+### 8. 행동 데이터 뽑기 (Loki API) = 학습 데이터
+# 기대 결과 : 200, data.result 마다 stream = {userId, event, courseId}, values = [[시각(ns), 로그 한 줄], ...]
+#            "누가, 언제, 어떤 강좌에, 무엇을 했나" 의 표다. AI Server 수업에서 추천 시스템의 학습 데이터로 쓴다.
+#            수업에서는 개념을 보려고 Loki 에서 뽑는다. 실제 서비스는 Loki(운영 로그)가 아니라 따로 둔 이벤트 저장소에서
+#            AI Server 가 이어서 가져간다. Loki 는 로그를 버리기도 하고 오래 두지도 않는다. (docs/behavior-log.md 6 · 7절)
+#            keep : 필요한 필드만 남긴다. 학습 데이터에 필요 없는 값(금액, 스레드 이름, requestId ...)은 넣지 않는다.
+#            userId 가 anonymous 인 줄(2 · 4 의 요청)은 누구의 행동인지 모른다. 학습 데이터에서는 뺀다. (| userId != "anonymous")
+GET {{loki}}/loki/api/v1/query_range?query={app="lms"} | json | event=~"강좌 조회됨|수강 신청됨|결제 완료됨" | keep userId, event, courseId&limit=1000
+
+### =====================================================================
+### 알리기 : 3일차 알람으로 (http/alert.http)
+### =====================================================================
+
+### 9. 서버 오류 로그 알람이 볼 값 (최근 5분 ERROR 로그 수)
+# 기대 결과 : 200, result = [] (ERROR 가 한 줄도 없다. 평소 0 이 정상이다.)
+#            3일차에 이 쿼리로 Grafana 알람을 만든다. "평소 0 인 것이 0 이 아니면" 사람이 봐야 한다. (docs/grafana-alert-slack.md)
+GET {{loki}}/loki/api/v1/query?query=sum(count_over_time({app="lms", level="ERROR"} [5m]))

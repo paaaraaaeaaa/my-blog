@@ -50,7 +50,7 @@
 - id: prometheus
   aliases: [prometheus, promql]
 - id: grafana
-  aliases: [grafana, k6]
+  aliases: [grafana, k6, loki]
 - id: vscode
   aliases: [vscode]
   always: true

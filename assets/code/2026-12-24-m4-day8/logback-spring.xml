@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  [module04] 로그를 콘솔과 Loki 로 함께 보낸다.
+  - 콘솔 : 스프링 부트 기본 설정 (application.yaml 의 logging.pattern.console 을 그대로 쓴다.)
+  - Loki : http://localhost:3100 (이 모듈 폴더의 loki-config.yaml). Loki 가 꺼져 있어도 앱은 그대로 돈다. (보내지 못한 로그만 버린다.)
+    Loki 가 꺼져 있으면 콘솔에 "|-ERROR in com.github.loki4j ... ConnectException" 이 반복된다. 앱 오류가 아니다. Loki 를 켜면 멈춘다.
+
+  [로그 설계] 로그는 쌓는 것보다 다시 찾는 것이 일이다. 찾을 수 있게 세 가지를 정하고 쓴다.
+    ① 레벨 = 중요도 : 누가 움직여야 하나. ERROR 는 사람이 고친다, WARN 은 많아지면 본다, INFO 는 세어서 쓴다.
+       -> application.yaml 의 logging.level, TODO 5 (결제 INFO / WARN), TODO 6 (5xx 만 ERROR)
+    ② key = 거르고 세는 이름 : 값은 문장 속이 아니라 필드로. 같은 뜻은 어디서나 같은 이름으로.
+       -> TODO 2 (JSON 한 줄), TODO 4 · 5 · 9 (addKeyValue), TODO 7 · 8 · 10 (MDC 의 requestId, userId)
+    ③ 필터링 = 라벨로 좁히고 필드로 거른다 : {app="lms", level="ERROR"} | json | requestId="..."
+       -> TODO 1 (라벨은 값의 종류가 적은 것만), TODO 6 (ERROR 필터에 사람이 볼 것만 걸리게)
+    잘못 정하면 : 결제 실패를 ERROR 로 쓰면 알람 ③ 이 결제사가 거절할 때마다 울린다. courseId 를 문장에만 쓰면 강좌별로 셀 수 없다.
+-->
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
+    <springProperty name="appName" source="spring.application.name"/>
+    <springProperty name="managementPort" source="management.server.port"/>
+
+    <appender name="LOKI" class="com.github.loki4j.logback.Loki4jAppender">
+        <http>
+            <url>http://localhost:3100/loki/api/v1/push</url>
+        </http>
+        <batch>
+            <timeoutMs>1000</timeoutMs> <!-- 1초마다 모아서 보낸다. (기본값 60초면 Grafana 에 너무 늦게 보인다.) -->
+        </batch>
+        <!--
+          라벨 : 로그를 찾는 색인. 값의 종류가 적은 것만 쓴다.
+          instance 는 Prometheus 의 instance 와 같은 값으로 맞춰서 메트릭과 로그를 같은 서버로 묶어 본다.
+          enrollmentId, paymentId 를 라벨로 쓰면 값마다 스트림이 생겨 Loki 가 버티지 못한다. (메트릭의 카디널리티와 같은 교훈)
+          [로그 설계 ③ 필터링] Loki 는 라벨로 고른 스트림만 읽는다. 라벨이 첫 번째 거름망이다.
+            {app="lms", level="ERROR"}                  : 라벨만으로 ERROR 스트림을 바로 고른다. (알람 ③, 서버 오류 로그 패널)
+            {app="lms"} | json | userId="user-7"         : 라벨로 좁힌 뒤 본문 필드로 거른다. (한 사람 따라가기)
+          level 을 라벨로 둔 까닭 : 장애 때 가장 먼저 "ERROR 만" 본다. 값도 다섯 개(TRACE ~ ERROR)뿐이다.
+        -->
+        <!-- TODO 1. 라벨 : app = ${appName}, instance = localhost:${managementPort}, level = %level  (<labels>) -->
+        <labels>
+            app = ${appName}
+            instance = localhost:${managementPort}
+            level = %level
+        </labels>
+        <structuredMetadata>off</structuredMetadata>
+        <!--
+          본문 : JSON 한 줄. 코드의 addKeyValue 가 그대로 필드가 된다. (noPrefix : 필드 이름 앞에 kvp_ 를 붙이지 않는다.)
+          mdc : 요청마다 붙인 값(requestId, userId)도 필드가 된다. (UserContextInterceptor)
+          {"timestamp_ms":...,"logger_name":"...","level":"WARN","thread_name":"lms-async-2","message":"[결제] 결제 실패됨 - paymentId=2",
+           "requestId":"3f2b9c1e-...","userId":"anonymous","event":"결제 실패됨","paymentId":2,"enrollmentId":9,"courseId":7,"amount":70000}
+          [로그 설계 ② key] 필드 이름(key)이 곧 쿼리다.
+            - 같은 뜻은 모든 로그에서 같은 key : courseId 를 어디서는 course_id, 어디서는 cid 로 쓰면 쿼리가 갈라지고 강좌별 퍼널을 잇지 못한다.
+            - event 값은 정해진 몇 개만 쓴다. (강좌 조회됨 / 수강 신청됨 / 결제 시작됨 / 결제 완료됨 / 결제 실패됨 / 서버 오류)
+              대시보드 퍼널과 알람이 이 글자로 센다. 값을 바꾸면 그 패널은 말없이 0 이 된다. (바꿀 때는 대시보드도 같이)
+            - 숫자 · ID 는 필드로 : | json | paymentId=2, | unwrap amount 처럼 바로 거르고 더한다. message 는 사람이 읽는 문장이다.
+        -->
+        <!-- TODO 2. 본문을 JSON 한 줄로 보낸다. (<message class="com.github.loki4j.logback.JsonLayout">, kvp 와 mdc 는 <noPrefix>true</noPrefix>) -->
+        <message class="com.github.loki4j.logback.JsonLayout">
+            <kvp>
+                <noPrefix>true</noPrefix>
+            </kvp>
+            <mdc>
+                <noPrefix>true</noPrefix>
+            </mdc>
+        </message>
+    </appender>
+
+    <!-- [로그 설계 ① 레벨] 어느 레벨부터 남길지는 application.yaml 의 logging.level 이 정한다. (root warn, com.wanted info)
+         콘솔과 Loki 가 같은 거름을 지난다. 레벨이 곧 Loki 에 쌓이는 양(비용)이다. -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <!-- TODO 3. 모든 로그를 Loki 로도 보낸다. (appender-ref LOKI) -->
+        <appender-ref ref="LOKI"/>
+    </root>
+</configuration>
