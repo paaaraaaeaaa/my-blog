@@ -268,7 +268,7 @@ YYYY-MM-DD-제목.md
 ```yaml
 ---
 layout: single
-title: "4일차"
+title: "[모듈4] 4일차 · @Async 비동기와 재시도"
 date: 2026-08-31
 categories: [Cloud]
 module: 1
@@ -286,7 +286,7 @@ mermaid: true
 | 항목 | 필수 여부 | 규칙 |
 |------|-----------|------|
 | `layout` | 선택 | 쓰려면 `single`만. `_config.yml`이 자동으로 넣는다. `post`는 목차·콜아웃이 깨진다 |
-| `title` | 필수 | 글 제목. 콜론(`:`) 등 특수문자 포함 시 반드시 따옴표로 감싼다 |
+| `title` | 필수 | 글 제목. 콜론(`:`) 등 특수문자 포함 시 반드시 따옴표로 감싼다. **학습노트(type: daily)는 `[모듈N] N일차 · 주제` 형식**으로 쓴다(검색·이전/다음 글에는 제목만 보이므로 모듈과 일차를 함께 적는다) |
 | `date` | 필수 | 파일명 날짜와 일치, `YYYY-MM-DD` 하이픈 표기 (기존 점 표기 글은 그대로 둬도 된다) |
 | `categories` | 필수 | `Cloud` 또는 `Projects` 하나. Database 페이지는 글이 아니라 `_data/database_links.yml`로 채운다 |
 | `module` | 필수 | 모듈 번호 1~5. 없으면 Cloud 달력·Projects 타임라인·모듈 진척에서 빠진다 |

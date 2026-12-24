@@ -167,7 +167,7 @@ home_side: true
 <div class="section-head"><h2 id="h-recent">최근 기록</h2><span class="section-head__aside">git log -6</span></div>
 {%- comment -%}
   왼쪽은 최신 글 하나(제목 + 요약 + 태그), 오른쪽은 그 앞 5편을 날짜 | 제목 | 종류 한 줄씩.
-  학습노트는 제목이 "N일차"뿐이라 summary를 제목 자리에 쓰고 "N일차"를 종류 자리에 둔다
+  학습노트는 제목이 "[모듈N] N일차 · 주제"라 길어서, summary(한 문장)를 제목 자리에 쓰고 종류 자리에는 NOTE를 둔다
 {%- endcomment -%}
 {% assign recent_posts = site.posts | slice: 0, 6 %}
 {% if recent_posts.size > 0 %}
