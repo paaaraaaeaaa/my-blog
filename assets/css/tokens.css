@@ -22,6 +22,7 @@
   --c-code-ui-bg:    #161B22;  /* 코드 블록 안 버튼·라벨 */
   --c-code-ui-line:  #30363D;
   --c-code-ui-text:  #8B949E;
+  --c-code-signal:   #10B981;  /* 코드 면 위의 강조 글자 (두 테마 공통) */
   --c-code-text:     #E6EDF3;
 
   /* ---------- Color · 글자 ---------- */

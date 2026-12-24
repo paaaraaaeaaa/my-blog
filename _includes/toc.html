@@ -114,6 +114,16 @@
             {% assign minHeader = currLevel %}
         {% endif %}
 
+        {% comment %} [my-blog] 단계를 건너뛴 제목(## 다음 ####)은 한 단계 아래로 본다. 그대로 두면 목록을 한 번 열고 두 번 닫아 HTML이 깨진다. 한계: 바로 앞 제목만 비교해서, 건너뛴 뒤 더 깊이 갔다 돌아오면 한 단계 깊게 보일 수 있다 {% endcomment %}
+        {% assign rawLevel = currLevel %}
+        {% assign nextLevel = lastLevel | plus: 1 %}
+        {% if firstHeader == false and rawLevel == lastRawLevel %}
+            {% assign currLevel = lastLevel %}
+        {% elsif firstHeader == false and currLevel > nextLevel %}
+            {% assign currLevel = nextLevel %}
+        {% endif %}
+        {% assign lastRawLevel = rawLevel %}
+
         {% capture _hAttrToStrip %}{{ _workspace[0] | split: '>' | first }}>{% endcapture %}
         {% assign header = _workspace[0] | replace: _hAttrToStrip, '' %}
 
