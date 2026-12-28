@@ -203,7 +203,7 @@
 | 태그 `tags.md` (`/tags/`) | 머리 → 왼쪽 목록 없이 한 칸(`.browse--single`). 첫 화면은 찾기 입력줄(`.gloss-find`) + 태그 지도(`.tag-map`: 왼쪽 대분류, 오른쪽 소분류별 태그 한 줄). 태그를 고르면 같은 자리에 `← 모든 태그`(`.tag-back`) + 같이 쓴 태그 6개(`.tag-near`) + 그 태그의 글 목록. 표기만 다른 태그(`TypeScript`·`typescript`)는 하나로 합친다. 상단 탭에는 없고 글 머리·홈의 태그로 들어온다(`/tags/#태그`) |
 | 용어집 `glossary.md` (`/glossary/`) | 머리 → `.browse`: 왼쪽 모듈, 오른쪽은 걸러 보기 입력줄 + 고른 모듈의 글이 날짜순으로 접힌 목록(`.folds--terms`). 접힌 줄에도 그 글의 용어 이름이 보이고, 펼치면 용어 · 설명. 입력하는 동안은 모든 모듈에서 맞는 용어만 펼쳐 보인다. 상단 탭에는 없고 홈 왼쪽 "개념 용어집" 제목으로 들어온다. 글의 개념 카드(`- **용어**` + 하위 목록)를 빌드 때 자동 수집: 첫 하위 항목이 설명, 행을 누르면 그 글로 이동 |
 | 방명록 `guestbook.md` (`/guestbook/`) | 머리(`.page-intro`, 안내 문구 포함) → 방명록 한 칸(`.guestbook--wide`, 글 폭 `--measure`, 같은 giscus 스레드). 홈 왼쪽 프로필의 `방명록 남기기 →`(`.profile-links`)로 들어온다 |
-| 게시글 | 제목 → (선택) `#` 부제목 + 태그 → 본문 → 이전/다음 → **관련 글**(같은 태그 최대 3편, 자동) → 댓글. 제목·본문은 `--measure` 폭. 우측 목차(`##`부터)는 상자 없이 왼쪽 1px 선 하나, 이전/다음은 상자 없이 위쪽 1px 선 |
+| 게시글 | 제목 → (선택) `#` 부제목 → 요약(`excerpt`) → 태그 → 본문 → 이전/다음 → **관련 글**(같은 태그 최대 3편, 자동) → 댓글. 제목·본문은 `--measure` 폭. 우측 목차(`##`부터)는 상자 없이 왼쪽 1px 선 하나, 이전/다음은 상자 없이 위쪽 1px 선 |
 
 **글을 아낀다**: 세 폴더 페이지의 머리 설명은 한 문장, Database 자료 목록에는 제목만 둔다(`description`은 `title`로 뜨고, 낱말로 거르는 동안에만 `[data-desc]`가 보인다). Cloud 주차 목록은 일차·요약·날짜만(태그 없음), Projects 결과물은 한 줄 소개와 역할·기간·기술만, 연동기는 제목만 쓴다.
 
@@ -261,6 +261,7 @@
 | `.chip--btn[data-search]` | 누르면 검색창이 열리며 그 단어로 검색 |
 | `.sr-*` | 검색 결과 (탭, 그룹, 항목) |
 | `.theme-toggle` | 상단바 라이트/다크 전환 버튼 (`_includes/masthead.html`) |
+| `.page__content img.is-zoomable` | 글 안 화면 사진. 1px 테두리가 붙어 흰 화면도 배경과 구분된다. 누르면 크게 보인다 |
 | `img[data-src-light]` | 라이트 테마에서 다른 주소로 바뀌는 외부 이미지 |
 | `.works` > `.work` (+ `__shot` `__body` `__tagline` `__facts` `__links`, `.work--text`) | Projects 결과물 하나. 왼쪽 16:10 화면 사진(장식이라 `alt=""`), 오른쪽 설명(이름은 `.browse__title`), 사이는 1px 선. 1023px 이하는 사진이 위로, 사진이 없으면 `--text` 1열. 버튼은 모두 `.btn-line` |
 | `.project-hero` | 게시글 안 프로젝트 소개 박스 |
@@ -273,7 +274,7 @@
 | `.roadmap` > `.roadmap__stop.is-done/.is-current/.is-upcoming` (+ `__main` `__st` `__name` `__meta` `__res`) | 홈 학습 여정의 모듈 로드맵. 한 줄 = `[done]`/`[running]`/`[todo]` · `M번호 이름` · 노트 수(기간은 `title`), 줄을 누르면 `/cloud/#mN`(Cloud가 그 모듈 탭을 연다), 결과물이 있는 모듈은 오른쪽 `결과물 ↗`. 기간은 `module_schedule.yml`, 없으면 트랙 시작일(M1 = 부트캠프 시작)과 마지막 모듈만 부트캠프 끝날로 채우고 모르는 끝은 비운다. 위의 트랙 칸 `.track__key`도 같은 주소로 가는 링크지만 키보드 순서에서는 빠진다(`tabindex=-1`, 같은 곳을 두 번 지나지 않게) |
 | `.home-sec` | 홈 섹션 묶음. 1024px 이상에서 `min-height`가 화면 높이 − 상단바(`--fixed-offset`)라 100% 배율에서 한 섹션씩 보인다. 내용이 더 길면 늘어난다. 스크롤은 섹션 머리에 맞춰 멈추고(`scroll-snap-type: y mandatory`), 화면 높이가 760px보다 낮거나 모션 줄임이면 머리 근처에서만 맞춘다(`proximity`). 검색을 연 동안은 끈다. `.home-intro`도 같은 규칙이고 높이만 `--s-5` 더 뺀다. 760px 이상에서는 푸터에도 멈춘다. 1023px 이하는 위 여백 `--s-7`. 안의 `.section-head` 아래 `--s-5` |
 | `.home-now` · `.latest` (+ `__meta` `__title`) · `.recent__list` | 홈 첫 화면 아래쪽 2칸(1023px 이하 1열): 최신 글 3편(날짜·종류 위, 제목 아래 두 줄까지) \| 기록 고리. 그다음 7편은 "지난 기록"의 `.row` 한 줄씩. 학습노트는 제목이 "[MN] N일차 · 주제" 형식이라, `summary`(한 문장)를 제목 자리에, 제목에서 떼어 낸 "N일차"를 종류 자리에 쓴다(`summary`가 없으면 제목 그대로) |
-| `.post-lead` | 글 제목 아래 요약(`excerpt`). 본문에 `#` 부제목이 없는 글에만 나온다 |
+| `.post-lead` | 글 제목 아래 요약(`excerpt`). 모든 글에 나온다. 본문에 `#` 부제목이 있으면 그 아래로 옮긴다(`footer/custom.html` 0번) |
 | `.row__kind` · `.folder__n` · `.profile-links` (+ `__sub`) | `.recent__list` 행 오른쪽 끝의 종류 글자(`N일차`·`PRACTICE`·`PROJECT`, 고정폭 `--c-text-3`) · 폴더 지도 행 오른쪽 개수 · 프로필 바로가기(방명록 작은 글자 링크) |
 | `.swap-in` | 탭·필터로 새로 보이는 영역의 등장. `window.swapIn(el)`이 붙였다 뗀다 |
 | `html.is-booting` / `.is-leaving` | 세션 첫 페이지 부팅 화면(의사 요소). `head/custom.html`이 붙이고 떼므로 직접 쓰지 않는다 |

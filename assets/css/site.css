@@ -301,7 +301,7 @@ a:visited { color: var(--c-signal); }
 }
 .page__content hr { border: 0; border-top: 1px solid var(--c-line); margin: var(--s-7) 0; }
 .page__content img { border-radius: var(--r-md); }
-.page__content img.is-zoomable { cursor: zoom-in; }
+.page__content img.is-zoomable { cursor: zoom-in; border: 1px solid var(--c-line); }
 
 /* 게시글 이미지 확대 보기 (footer/custom.html이 클릭 시 연다) */
 .img-zoom {

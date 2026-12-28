@@ -18,7 +18,7 @@
 {%- assign siblings = site.posts | where: "topic", document.topic | sort: "date" | sort: "level_order" -%}
 {%- for s in siblings -%}{%- if s.url == document.url -%}{%- assign idx = forloop.index -%}{%- endif -%}{%- endfor -%}
 {%- endif -%}
-{%- unless document.content contains "<h1" -%}<p class="post-lead">{{ document.excerpt | strip_html | strip }}</p>{%- endunless -%}
+<p class="post-lead">{{ document.excerpt | strip_html | strip }}</p>
 <div class="post-meta is-{{ cat_key }}">
   {%- if document.module -%}
   <a class="post-meta__module" href="{{ '/cloud/' | relative_url }}">모듈 {{ document.module }}{% if site.data.modules[mkey] %} · {{ site.data.modules[mkey] }}{% endif %}</a>
