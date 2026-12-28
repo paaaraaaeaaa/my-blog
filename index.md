@@ -9,7 +9,7 @@ home_side: true
 {%- comment -%}
   홈. "지금 → 최근 → 전체" 순서로 읽힌다. 스타일은 assets/css/site.css "10. 홈", JS는 footer/custom.html
   (아카이브 탭 [data-split], last login).
-  순서: 소개(+ 최신 글 3편 + 기록 고리) → 학습 여정(모듈 트랙 + GitHub 잔디) → 지난 기록(그 앞 7편 한 줄씩) → 아카이브(폴더 탭 + 선 그림 + 폴더 지도).
+  순서: 소개(+ 최신 글 3편 + 기록 고리) → 학습 여정(모듈 트랙 + GitHub 잔디) → 지난 기록(그 앞 8편 한 줄씩) → 아카이브(폴더 탭 + 선 그림 + 폴더 지도).
   기술 스택·태그, GitHub·방명록 링크는 왼쪽 프로필(_includes/sidebar-custom.html).
 {%- endcomment -%}
 
@@ -71,11 +71,11 @@ home_side: true
 {%- assign latest_note = cloud_daily_all | first -%}
 {%- assign loop_practice = site.posts | where: "type", "practice" -%}
 {%- comment -%}
-  최신 10편을 한 번 돌며 앞 3편은 첫 화면(latest), 나머지는 "지난 기록"(older) 줄로 만든다.
+  최신 11편을 한 번 돌며 앞 3편은 첫 화면(latest), 나머지는 "지난 기록"(older) 줄로 만든다.
   학습노트는 제목이 "[MN] N일차 · 주제"라 길어서, summary(한 문장)를 제목 자리에 쓰고 종류 자리에는 제목에서 "N일차"만 떼어 둔다
 {%- endcomment -%}
 {%- assign latest = "" -%}{%- assign older = "" -%}
-{%- for post in site.posts limit: 10 -%}
+{%- for post in site.posts limit: 11 -%}
 {%- assign cat = post.categories | first -%}
 {%- assign headline = post.title -%}
 {%- if post.type == "practice" -%}{%- assign kind = "PRACTICE" -%}{%- elsif cat == "Projects" -%}{%- assign kind = "PROJECT" -%}{%- else -%}{%- assign kind = "NOTE" -%}{%- if post.summary -%}{%- assign headline = post.summary -%}{%- assign kind = post.title | split: " · " | first | split: "] " | last -%}{%- endif -%}{%- endif -%}
@@ -178,7 +178,7 @@ home_side: true
 <div class="journey__log">
 <p class="journey__label"><span>GitHub</span><span>최근 21주</span></p>
 <a class="grass" href="https://github.com/paaaraaaeaaa" target="_blank" rel="noopener"><img src="https://ghchart.rshah.org/0F766E/paaaraaaeaaa" alt="GitHub 프로필, 최근 21주 기여 잔디" loading="lazy" /></a>
-<p class="journey__count"><span>기록한 날 <b>{{ log_seen.size }}</b>일</span><span>전체 글 <b>{{ site.posts.size }}</b>편</span></p>
+<p class="journey__count"><span>기록한 날 <b>{{ log_seen.size }}일</b></span><span>전체 글 <b>{{ site.posts.size }}편</b></span></p>
 </div>
 </div>
 <p class="journey__goal">목표 · 하루도 빠짐없이 기록하고, 막혔던 부분은 반드시 다시 정리하기</p>
