@@ -22,7 +22,7 @@ mermaid: true
 `/api/route-generate`는 Gemini에게 사용자가 고른 지역·일정·이동수단을 넘겨 여행 일정을 통째로 생성해달라고 요청하는 라우트였다. `/api/chat`은 지금 짜고 있는 경로를 컨텍스트로 넘겨 질문에 답하는 채팅형 도우미였다. 둘 다 겉으로는 잘 도는 것처럼 보였는데, 실제로 써보니 문제가 두 층위에서 나왔다.
 
 1. **생성된 일정 자체의 품질** — 같은 광역 지역을 고르면 매번 같은 도시만 추천되고, 화면에 나온 이동시간·거리는 직선거리로 추정한 값이었다.
-2. **배포 환경에서만 재현되는 문제** — Preview(로컬/미리보기)에서는 정상 동작하는 AI 도우미가 Vercel Production에서는 아예 열리지 않았다.
+2. **배포 환경에서만 재현되는 문제** — 로컬에서는 정상 동작하는 AI 도우미가 Vercel 배포에서는 아예 열리지 않았다.
 
 ## 1. "경기"를 고르면 항상 "수원"만 나왔다
 
@@ -71,7 +71,7 @@ flowchart LR
 
 ## 4. `/api/chat`이 로컬에선 되는데 배포하면 안 열렸다
 
-가장 오래 붙잡고 있던 문제였다. AI 도우미 FAB(플로팅 버튼)를 누르면 로컬/Preview 환경에서는 패널이 정상적으로 열렸는데, Vercel Production 배포에서만 버튼을 눌러도 아무 반응이 없었다.
+9월 15일, Next.js로 옮기기 전 프로토타입을 배포했을 때의 문제다. AI 도우미 FAB(플로팅 버튼)를 누르면 로컬에서는 패널이 정상적으로 열렸는데, Vercel 배포에서만 버튼을 눌러도 아무 반응이 없었다.
 
 겉보기엔 버튼 자체가 사라진 것처럼 보였다. 브라우저 콘솔을 직접 열어 확인해가며 원인을 좁혀갔다:
 
@@ -79,21 +79,21 @@ flowchart LR
 2. 버튼 자체의 표시 상태(`display: none`류 조건부 렌더링)를 의심해 관련 클래스·조건부 렌더링 로직(`aiPanelClass`, `aiFabDisplay`)을 하나씩 짚었다.
 3. AI 패널 자체가 DOM에 아예 존재하지 않는 상태인 걸 확인했다 — 클릭이 안 먹는 게 아니라, 열어야 할 패널이 애초에 렌더링되지 않고 있었다.
 4. 브라우저 콘솔에서 {% raw %}`{{ tripStart }}`, `{{ tripEnd }}`, `{{ routePolyline... }}`{% endraw %} 같은 **해석되지 않은 템플릿 문자열**이 그대로 노출되는 걸 발견했다 — `.dc.html` 프로토타입의 템플릿 문법이다.
-5. Preview와 Production의 렌더링 결과를 나란히 비교하면서, 두 환경에서 실제로 다르게 번들링/렌더링되는 지점을 좁혀갔다.
+5. 로컬과 배포 화면을 나란히 비교하면서, 두 환경에서 다르게 렌더링되는 지점을 좁혀갔다.
 
 ```mermaid
 flowchart TB
-    A["AI FAB 클릭"] --> B{"Preview 환경?"}
-    B -->|Yes| C["패널 정상 렌더"]
-    B -->|No, Production| D["패널이 DOM에 없음"]
+    A["AI FAB 클릭"] --> B{"어디서 열었나?"}
+    B -->|로컬| C["패널 정상 렌더"]
+    B -->|배포| D["패널이 DOM에 없음"]
     D --> E["콘솔에 미해석 템플릿 문자열 노출<br/>{% raw %}{{ tripStart }}{% endraw %} 등"]
-    E --> F["Preview/Production 렌더링 결과 비교로<br/>원인 지점 좁히기"]
+    E --> F["로컬과 배포 화면 비교로<br/>원인 지점 좁히기"]
     F --> G["플래너 화면을 Next.js로 이식<br/>템플릿 해석 단계 제거"]
 ```
 
 콘솔에서 본 `{% raw %}{{ tripStart }}{% endraw %}`와 `aiPanelClass`, `aiFabDisplay`는 모두 `.dc.html` 프로토타입에만 있는 이름이다. 프로토타입은 `support.js`가 브라우저에서 템플릿을 읽어 React 컴포넌트로 바꿔 주는 구조였다. 이 해석이 끝나야 AI 패널도 화면에 생긴다.
 
-깃로그를 다시 보니 버튼만 따로 고친 커밋은 없었다. 이 구조가 사라진 것은 플래너 화면을 통째로 Next.js로 옮긴 때다(09-15, 커밋 `85da581`). `{% raw %}{{ }}{% endraw %}` 템플릿은 JSX로, 클래스 이름 문자열은 상태에 따른 조건으로 바뀌었다.
+깃로그를 다시 보니 버튼만 따로 고친 커밋은 없었다. 이 구조가 사라진 것은 같은 날 저녁, 플래너 화면을 통째로 Next.js로 옮긴 때다(09-15 19:03, 커밋 `85da581`). `{% raw %}{{ }}{% endraw %}` 템플릿은 JSX로, 클래스 이름 문자열은 상태에 따른 조건으로 바뀌었다.
 
 | 항목 | 프로토타입 | Next.js 이식 후 |
 |---|---|---|
@@ -111,7 +111,7 @@ flowchart TB
 
 **추정한 숫자를 사실처럼 보여주면 안 된다.** 이동시간·거리처럼 사실성이 중요한 값은 실제 API 결과를 먼저 쓰고, 추정은 실패했을 때의 대안으로만 둬야 한다.
 
-**로컬에서 재현되지 않는 버그는 "환경 차이"부터 의심해야 한다.** Preview와 Production의 차이를 비교하는 방식으로 원인 범위를 좁혀간 것이, 처음부터 코드 로직만 붙잡고 있었을 때보다 훨씬 빨랐다.
+**로컬에서 재현되지 않는 버그는 "환경 차이"부터 의심해야 한다.** 같은 버튼을 로컬과 배포 화면에서 나란히 비교하자, 클릭이 아니라 패널이 그려지지 않는 것이 문제라는 데까지 범위를 좁힐 수 있었다.
 
 **증상이 나온 버튼보다 화면을 만드는 구조를 봐야 할 때가 있다.** 버튼과 클래스를 하나씩 짚는 것만으로는 끝나지 않았고, 템플릿을 브라우저에서 해석하는 단계를 없애자 같은 종류의 오류가 생길 자리도 사라졌다.
 
@@ -125,5 +125,4 @@ flowchart TB
 - [Google AI - Gemini API 문서](https://ai.google.dev/gemini-api/docs)
 - [Google AI - 구조화된 출력(Structured Output)](https://ai.google.dev/gemini-api/docs/structured-output)
 - [Google AI - 프롬프트 설계 전략](https://ai.google.dev/gemini-api/docs/prompting-strategies)
-- [Next.js 공식 문서 - Preview Deployments](https://nextjs.org/docs/app/building-your-application/deploying#preview-deployments)
 - [Vercel 공식 문서 - Environments](https://vercel.com/docs/deployments/environments)
