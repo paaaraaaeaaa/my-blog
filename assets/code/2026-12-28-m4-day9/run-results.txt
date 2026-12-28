@@ -1,0 +1,105 @@
+2026-12-28 실행 결과
+---------------------------------------------------------------------
+수업 폴더(lms-architecture-answer)의 복사본에서 실행했다. 바꾼 것은 DB(MySQL -> 메모리 H2, MySQL 모드)와 포트(8080 -> 8094)뿐이고 Java 코드는 그대로다.
+수업 시간에는 MySQL 에 sql 을 실행한 뒤 .http 를 한 줄씩 호출했다. 아래는 그때의 기록이 아니라 복사본에서 다시 돌린 결과다.
+
+---------------------------------------------------------------------
+[A] 테스트 : 19개 모두 통과
+---------------------------------------------------------------------
+ArchitectureTest 10 (2.12초) / CourseTest 3 (0.164초) / EnrollmentTest 2 (0.013초) / PaymentTest 4 (0.032초)
+
+---------------------------------------------------------------------
+[B] http/enrollment.http
+---------------------------------------------------------------------
+[enrollment.http]
+1 | GET /courses 
+  -> 200 (5ms) [{"courseId":1,"title":"Spring 핵심 원리","price":50000,"capacity":30,"remainingSeats":30},{"courseId":2,"title":"JPA 실전","price":70000,"capacity":2,"remainingSeats":2},{"courseId":3,"title":"Clean Architecture","price":90000,"capacity":30,"remainingSeats":30},{"courseId":4,"title":"AI 엔지니어 부트캠프","price":1500000,"capacity":30,"remainingSeats":30}]
+2 | POST /enrollments {"studentId": 1, "courseId": 2}
+  -> 201 (309ms) {"enrollmentId":1}
+2-1 | POST /enrollments {"studentId": 2, "courseId": 2}
+  -> 201 (8ms) {"enrollmentId":2}
+2-2 | POST /enrollments {"studentId": 3, "courseId": 2}
+  -> 409 (18ms) {"detail":"정원이 찼습니다. (정원 2명)","status":409,"title":"Conflict"}
+2-3 | POST /enrollments {"studentId": 1, "courseId": 99}
+  -> 404 (10ms) {"detail":"강좌가 없습니다. courseId=99","status":404,"title":"Not Found"}
+2-4 | POST /enrollments {"studentId": 1}
+  -> 400 (48ms) {"timestamp":"2026-12-28T02:18:13.101Z","status":400,"error":"Bad Request","path":"/enrollments"}
+3 | GET /enrollments?studentId=1 
+  -> 200 (44ms) [{"enrollmentId":1,"courseId":2,"courseTitle":"JPA 실전","price":70000,"status":"APPLIED","statusLabel":"신청","appliedAt":"2026-12-28T02:18:12.984915Z"}]
+4 | GET /courses 
+  -> 200 (7ms) [{"courseId":1,"title":"Spring 핵심 원리","price":50000,"capacity":30,"remainingSeats":30},{"courseId":2,"title":"JPA 실전","price":70000,"capacity":2,"remainingSeats":0},{"courseId":3,"title":"Clean Architecture","price":90000,"capacity":30,"remainingSeats":30},{"courseId":4,"title":"AI 엔지니어 부트캠프","price":1500000,"capacity":30,"remainingSeats":30}]
+
+2번 요청의 SQL 순서
+11:18:12.976 [nio-8094-exec-3] SQL                            : select cje1_0.course_id,cje1_0.capacity,cje1_0.enrolled_count,cje1_0.price,cje1_0.title from arch_course cje1_0 where cje1_0.course_id=? for update
+11:18:12.995 [nio-8094-exec-3] SQL                            : insert into arch_enrollment (applied_at,course_id,status,student_id,enrollment_id) values (?,?,?,?,default)
+11:18:13.014 [nio-8094-exec-3] SQL                            : update arch_course set capacity=?,enrolled_count=?,price=?,title=? where course_id=?
+
+---------------------------------------------------------------------
+[C] http/payment.http ("3 직후 강좌" 는 자리가 줄었는지 보려고 추가한 호출이다)
+---------------------------------------------------------------------
+[payment.http]
+1 | POST /enrollments {"studentId": 1, "courseId": 3}
+  -> 201 (298ms) {"enrollmentId":1}
+2 | POST /payments {"enrollmentId": 1}
+  -> 202 (23ms) {"paymentId":1}
+2-1 (바로) | GET /payments/1 
+  -> 200 (12ms) {"paymentId":1,"enrollmentId":1,"amount":90000,"status":"STARTED","statusLabel":"결제 중","failureReason":null}
+2-1 (2초 뒤) | GET /payments/1 
+  -> 200 (6ms) {"paymentId":1,"enrollmentId":1,"amount":90000,"status":"COMPLETED","statusLabel":"결제 완료","failureReason":null}
+2-2 | GET /enrollments?studentId=1 
+  -> 200 (21ms) [{"enrollmentId":1,"courseId":3,"courseTitle":"Clean Architecture","price":90000,"status":"APPROVED","statusLabel":"승인","appliedAt":"2026-12-28T02:18:18.830994Z"}]
+2-3 | POST /payments {"enrollmentId": 1}
+  -> 409 (18ms) {"detail":"신청 상태의 수강만 결제할 수 있습니다.","status":409,"title":"Conflict"}
+3 | POST /enrollments {"studentId": 1, "courseId": 4}
+  -> 201 (8ms) {"enrollmentId":2}
+3 직후 강좌 | GET /courses 
+  -> 200 (7ms) [{"courseId":1,"title":"Spring 핵심 원리","price":50000,"capacity":30,"remainingSeats":30},{"courseId":2,"title":"JPA 실전","price":70000,"capacity":2,"remainingSeats":2},{"courseId":3,"title":"Clean Architecture","price":90000,"capacity":30,"remainingSeats":29},{"courseId":4,"title":"AI 엔지니어 부트캠프","price":1500000,"capacity":30,"remainingSeats":29}]
+3-1 | POST /payments {"enrollmentId": 2}
+  -> 202 (9ms) {"paymentId":2}
+3-2 | GET /payments/2 
+  -> 200 (5ms) {"paymentId":2,"enrollmentId":2,"amount":1500000,"status":"FAILED","statusLabel":"결제 실패","failureReason":"한도 초과 (100만 원)"}
+3-3 | GET /enrollments?studentId=1 
+  -> 200 (7ms) [{"enrollmentId":2,"courseId":4,"courseTitle":"AI 엔지니어 부트캠프","price":1500000,"status":"REJECTED","statusLabel":"거부","appliedAt":"2026-12-28T02:18:21.554408Z"},{"enrollmentId":1,"courseId":3,"courseTitle":"Clean Architecture","price":90000,"status":"APPROVED","statusLabel":"승인","appliedAt":"2026-12-28T02:18:18.830994Z"}]
+3-3 | GET /courses 
+  -> 200 (5ms) [{"courseId":1,"title":"Spring 핵심 원리","price":50000,"capacity":30,"remainingSeats":30},{"courseId":2,"title":"JPA 실전","price":70000,"capacity":2,"remainingSeats":2},{"courseId":3,"title":"Clean Architecture","price":90000,"capacity":30,"remainingSeats":29},{"courseId":4,"title":"AI 엔지니어 부트캠프","price":1500000,"capacity":30,"remainingSeats":30}]
+4 | POST /enrollments {"studentId": 1, "courseId": 1}
+  -> 201 (7ms) {"enrollmentId":3}
+4-1 | POST /payments {"enrollmentId": 3}
+  -> 202 (10ms) {"paymentId":3}
+4-2 | POST /payments {"enrollmentId": 3}
+  -> 409 (15ms) {"detail":"이미 처리된 요청입니다. (이 수강은 이미 결제를 시작했습니다.)","status":409,"title":"Conflict"}
+5 | POST /payments {"enrollmentId": 999}
+  -> 404 (5ms) {"detail":"수강이 없습니다. enrollmentId=999","status":404,"title":"Not Found"}
+
+이벤트 처리 스레드 로그
+11:18:18.889 [lms-async-1    ] PaymentStartedEventHandler     : [결제] 결제 시작됨을 받았다 -> 결제 시스템 호출 (enrollmentId=1)
+11:18:18.900 [lms-async-1    ] FakePaymentGatewayAdapter      : [결제 시스템] 결제 요청 - paymentId=1, amount=90000 (2초 걸린다)
+11:18:20.907 [lms-async-1    ] FakePaymentGatewayAdapter      : [결제 시스템] 승인 - paymentId=1
+11:18:20.911 [lms-async-2    ] PaymentResultListener          : [수강] 결제 완료됨을 받았다 -> 수강 승인하기 (enrollmentId=1)
+11:18:21.573 [lms-async-3    ] PaymentStartedEventHandler     : [결제] 결제 시작됨을 받았다 -> 결제 시스템 호출 (enrollmentId=2)
+11:18:21.574 [lms-async-3    ] FakePaymentGatewayAdapter      : [결제 시스템] 결제 요청 - paymentId=2, amount=1500000 (2초 걸린다)
+11:18:23.575 [lms-async-3    ] FakePaymentGatewayAdapter      : [결제 시스템] 거절 - paymentId=2 (한도 초과)
+11:18:23.580 [lms-async-4    ] PaymentResultListener          : [수강] 결제 실패됨을 받았다 -> 수강 거부하기 (enrollmentId=2, 사유=한도 초과 (100만 원))
+11:18:24.207 [lms-async-5    ] PaymentStartedEventHandler     : [결제] 결제 시작됨을 받았다 -> 결제 시스템 호출 (enrollmentId=3)
+11:18:24.207 [lms-async-5    ] FakePaymentGatewayAdapter      : [결제 시스템] 결제 요청 - paymentId=3, amount=50000 (2초 걸린다)
+11:18:26.221 [lms-async-5    ] FakePaymentGatewayAdapter      : [결제 시스템] 승인 - paymentId=3
+11:18:26.223 [lms-async-6    ] PaymentResultListener          : [수강] 결제 완료됨을 받았다 -> 수강 승인하기 (enrollmentId=3)
+
+---------------------------------------------------------------------
+[D] 규칙을 일부러 깨 보기 (각각 다른 복사본, ArchitectureTest 만 실행)
+---------------------------------------------------------------------
+[1] EnrollmentCommandService 에 강좌의 CourseRepository 를 주입했다 -> 10개 중 2개 실패, BUILD FAILED
+    ArchitectureTest > 수강의_안쪽은_다른_컨텍스트를_모른다 FAILED
+    ArchitectureTest > 수강은_강좌의_공개_UseCase_만_안다 FAILED
+[2] Course 에 @Entity 를 붙였다 -> 10개 중 1개 실패, BUILD FAILED
+    ArchitectureTest > 도메인은_Spring_과_JPA_를_모른다 FAILED
+    Class <com.wanted.lms.course.domain.model.Course> is annotated with <jakarta.persistence.Entity>
+
+---------------------------------------------------------------------
+[E] 저장소 어댑터 바꿔 끼우기 (example/InMemoryEnrollmentRepository.java)
+---------------------------------------------------------------------
+지운 파일 : enrollment/infrastructure/persistence 의 EnrollmentJpaEntity, EnrollmentRepositoryAdapter, SpringDataEnrollmentRepository
+더한 파일 : 같은 폴더의 InMemoryEnrollmentRepository
+그 밖의 src 파일 차이 : 0개
+테스트 : 모두 통과, http/payment.http 응답 16건 : [C] 와 같음 (시각 appliedAt 과 응답 시간 제외)
+arch_enrollment 테이블에 나간 SQL : 0줄

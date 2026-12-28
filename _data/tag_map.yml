@@ -46,7 +46,7 @@
     - name: API 설계
       tags: [rest-api, http-status, postman, swagger]
     - name: 이벤트·도메인
-      tags: [ddd, event-storming, msa, spring-event, 도메인경계]
+      tags: [ddd, clean-architecture, archunit, event-storming, msa, spring-event, 도메인경계]
     - name: 비동기·캐시·지표
       tags: [spring-async, completablefuture, retry, cache, caffeine, distributed-cache, actuator, micrometer]
 

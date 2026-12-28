@@ -1,0 +1,104 @@
+### =====================================================================
+### 수강 관리 + 결제 - 두 컨텍스트가 이어지는 것을 본다.
+### - 실행 전 sql/lms-architecture-script.sql 로 초기화한다. (enrollmentId, paymentId 가 1 부터 시작해야 아래 번호가 맞는다.)
+### - 콘솔을 나란히 띄운다. 스레드 이름 : 요청 스레드 http-nio-8080-exec-N, 이벤트 처리 스레드 lms-async-N
+### =====================================================================
+@api = http://localhost:8080
+
+### 1. 수강 신청하기 : 수강생 1 이 Clean Architecture(9만 원)에 신청
+# 기대 결과 : 201, { "enrollmentId": 1 }
+POST {{api}}/enrollments
+Content-Type: application/json
+
+{ "studentId": 1, "courseId": 3 }
+
+### 2. [CUD] 결제하기 : 결제 -> (EnrollmentPort) -> 수강 관리 "이 수강을 얼마에 결제하나?" -> 결제 시작됨
+# 기대 결과 : 202 Accepted, { "paymentId": 1 } - 2초 걸리는 결제 시스템을 기다리지 않고 바로 답한다.
+#            TODO 8 ~ 10 전이면 { "paymentId": null }
+# 콘솔 (lms-async-1) : [결제] 결제 시작됨을 받았다 -> [결제 시스템] 결제 요청 ... 2초 ... [결제 시스템] 승인
+#      (lms-async-2) : [수강] 결제 완료됨을 받았다 -> 수강 승인하기
+POST {{api}}/payments
+Content-Type: application/json
+
+{ "enrollmentId": 1 }
+
+### 2-1. [조회] 결제 결과 : 바로 실행하면 결제 중, 2초 뒤 다시 실행하면 결제 완료
+# 기대 결과 : status = STARTED (결제 중) -> COMPLETED (결제 완료)
+#            TODO 11 · 12 전이면 계속 STARTED 다. (11 : 결제 시작됨을 듣는 쪽이 없다. 12 : 들어도 결제 시스템을 부르지 않는다.)
+GET {{api}}/payments/1
+
+### 2-2. 내 수강 : 결제 완료됨 -> 수강 승인됨 (이벤트로 이어졌다.)
+# 기대 결과 : status = APPROVED (승인)
+#            TODO 13 (PaymentResultListener) 전이면 결제는 완료인데 수강은 계속 APPLIED 다. 결제의 소식을 듣는 쪽이 없다.
+GET {{api}}/enrollments?studentId=1
+
+### 2-3. 승인된 수강을 또 결제
+# 기대 결과 : 409, "신청 상태의 수강만 결제할 수 있습니다." - 수강 관리가 준 사실(payable = false)로 결제가 막았다.
+POST {{api}}/payments
+Content-Type: application/json
+
+{ "enrollmentId": 1 }
+
+### =====================================================================
+### 결제 실패됨 -> 수강 거부됨
+### =====================================================================
+
+### 3. AI 엔지니어 부트캠프(150만 원)에 신청
+# 기대 결과 : 201, { "enrollmentId": 2 }
+POST {{api}}/enrollments
+Content-Type: application/json
+
+{ "studentId": 1, "courseId": 4 }
+
+### 3-1. 결제하기 -> 결제 시스템이 한도 초과(100만 원)로 거절한다.
+# 기대 결과 : 202, { "paymentId": 2 }
+# 콘솔 : [결제 시스템] 거절 - paymentId=2 (한도 초과) -> [수강] 결제 실패됨을 받았다 -> 수강 거부하기
+POST {{api}}/payments
+Content-Type: application/json
+
+{ "enrollmentId": 2 }
+
+### 3-2. 2초 뒤 결제 결과
+# 기대 결과 : status = FAILED, failureReason = "한도 초과 (100만 원)"
+GET {{api}}/payments/2
+
+### 3-3. 내 수강과 강좌 목록
+# 기대 결과 : AI 엔지니어 부트캠프 = REJECTED (거부)
+#            강좌 목록의 AI 엔지니어 부트캠프 remainingSeats = 30 (거부되면서 자리를 돌려받았다. TODO 14)
+GET {{api}}/enrollments?studentId=1
+
+###
+GET {{api}}/courses
+
+### =====================================================================
+### 결제 버튼을 두 번 누르면?
+### =====================================================================
+
+### 4. Spring 핵심 원리에 신청
+# 기대 결과 : 201, { "enrollmentId": 3 }
+POST {{api}}/enrollments
+Content-Type: application/json
+
+{ "studentId": 1, "courseId": 1 }
+
+### 4-1. 결제하기 (첫 번째)
+# 기대 결과 : 202, { "paymentId": 3 }
+POST {{api}}/payments
+Content-Type: application/json
+
+{ "enrollmentId": 3 }
+
+### 4-2. 2초 안에 한 번 더 (두 번째)
+# 기대 결과 : 409, "이미 처리된 요청입니다." - 아직 수강이 신청 상태라 결제가 막지 못했지만, DB 의 UNIQUE 제약(수강 한 건에 결제 하나)이 막았다.
+# 콘솔 : Duplicate entry '3' for key 'arch_payment.uk_arch_payment_enrollment' (DB 가 막았다는 기록이다.)
+POST {{api}}/payments
+Content-Type: application/json
+
+{ "enrollmentId": 3 }
+
+### 5. 없는 수강을 결제
+# 기대 결과 : 404, "수강이 없습니다. enrollmentId=999" - 수강 관리의 404 가 결제를 거쳐 그대로 나온다.
+POST {{api}}/payments
+Content-Type: application/json
+
+{ "enrollmentId": 999 }
