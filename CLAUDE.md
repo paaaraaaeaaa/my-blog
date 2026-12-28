@@ -289,8 +289,8 @@ mermaid: true
 | `title` | 필수 | 글 제목. 콜론(`:`) 등 특수문자 포함 시 반드시 따옴표로 감싼다. **학습노트(type: daily)는 `[MN] N일차 · 주제` 형식**으로 쓴다(검색·이전/다음 글에는 제목만 보이므로 모듈과 일차를 함께 적는다) |
 | `date` | 필수 | 파일명 날짜와 일치, `YYYY-MM-DD` 하이픈 표기 (기존 점 표기 글은 그대로 둬도 된다) |
 | `categories` | 필수 | `Cloud` 또는 `Projects` 하나. Database 페이지는 글이 아니라 `_data/database_links.yml`로 채운다 |
-| `module` | 필수 | 모듈 번호 1~5. 없으면 Cloud 달력·Projects 타임라인·모듈 진척에서 빠진다 |
-| `excerpt` | 필수 | 한두 문장. 목록·달력 칸·검색 미리보기에 그대로 보인다 |
+| `module` | 필수 | 모듈 번호 1~5. 없으면 Cloud 주차 목록·Projects 결과물·모듈 진척에서 빠진다 |
+| `excerpt` | 필수 | 한두 문장. 글 제목 아래·검색 미리보기에 보이고, `summary`가 없는 학습노트는 Cloud 목록에도 보인다 |
 | `type` | 권장 | 글의 분류 유형 (아래 설명 참고) |
 | `tags` | 권장 | 3~5개, 소문자 |
 | `mermaid` | 조건 | Mermaid 다이어그램을 사용하는 글에만 `true` 추가 |
@@ -307,7 +307,7 @@ mermaid: true
 | `practice` | 문제 풀이(Cloud) · 연동기(Projects) | "Lv1 · 태그 하나로 화면 만들기", "구글 로그인 서명 검증" |
 | (없음) | Projects 결과물 | 모듈마다 하나 |
 
-`type: practice` 글은 `topic`과 `level_order`가 필수다. Cloud 문제풀이는 `topic`으로 Database 페이지 문제 카드에, Projects 연동기는 같은 `module`의 결과물 카드에 붙는다.
+`type: practice` 글은 `topic`과 `level_order`가 필수다. Cloud 문제풀이는 `topic`으로 Database 페이지의 해당 문제 옆에, Projects 연동기는 같은 `module`의 결과물 아래 목록에 붙는다.
 
 **동작 방식 (자동):**
 - 글을 게시하면, Jekyll은 같은 `categories` + 같은 `type` 안에서 날짜순(오래된 글 → 최신 글)으로 정렬한다.
@@ -485,11 +485,12 @@ mermaid: true
 | 스타일 위치 | 컴포넌트 스타일은 `assets/css/site.css`에만 추가한다. 페이지·글 파일에 `<style>`을 넣지 않는다 |
 | 두 테마 | 다크·라이트 두 테마가 있다. 디자인을 바꿀 때는 `/design` 스킬로 작업하고 `design-guard`로 검사한다 |
 | 글자 크기 | 게시글에서 `.page__content { font-size: ... }` 같은 크기 조절 금지. 모든 글은 같은 크기로 읽힌다 |
-| 재사용 우선 | 새 목록·카드가 필요하면 `DESIGN.md` 4장 컴포넌트(`.row`, `.group`, `.panel`, `.chip` 등)를 먼저 조합한다 |
+| 글꼴 | 제목과 한글 문장은 `--font-sans`, 날짜·숫자·태그·메뉴·명령·코드만 `--font-ui`(고정폭). 제목 앞에 `##`를 붙이지 않는다 |
+| 재사용 우선 | 새 목록이 필요하면 `DESIGN.md` 4장 컴포넌트(`.sheet`, `.row`, `.steps`, `.group` 등)를 먼저 조합한다 |
 | 새 컴포넌트 | 꼭 필요할 때만 `site.css`에 추가하고, `DESIGN.md` 4장 표에 한 줄 기록한다 |
 | 제목 이모지 | `##`, `###` 제목에 이모지를 넣지 않는다. 이모지는 콜아웃 표시용 |
 | 외부 위젯 색 | 뱃지·통계 이미지 URL의 색은 `DESIGN.md` 6장 표의 값을 쓴다 |
-| module 필드 | Cloud·Projects의 **모든 글**(학습노트, 문제풀이, 결과물, 연동기)에 `module: N`을 넣는다. 없으면 Cloud 달력·Projects 타임라인에 나타나지 않는다 |
+| module 필드 | Cloud·Projects의 **모든 글**(학습노트, 문제풀이, 결과물, 연동기)에 `module: N`을 넣는다. 없으면 Cloud 주차 목록·Projects 결과물에 나타나지 않는다 |
 | 문제풀이 연결 | 새 문제를 풀면 `_data/database_links.yml`의 해당 문제 항목 `topics`에 풀이 글의 `topic` 값을 추가한다 |
 | 결과물 글 | Projects 결과물에는 `project_name`(짧은 이름), `banner_emoji`, `live_url`을 넣는다 |
 | Database 새 분류 | `database_links.yml`에 새 `category`를 쓰면 `_data/database_sections.yml`에도 `name`·`emoji`·`tone`·`desc`를 추가한다 |
@@ -509,7 +510,7 @@ mermaid: true
 |------|---------|------------------|
 | `/learn` | 질문으로 배우기 (답 대신 한 걸음씩) | 없음 |
 | `/note` | 일차 학습노트 (`C:\Lecture`를 같이 쓰라고 하면 `assets/code/lecture/` 원본 코드도 갱신) | `_posts/Cloud/학습노트/`, (`assets/code/lecture/`, `_data/lecture_sources.yml`) |
-| `/practice <링크>` | 문제풀이 devlog + 문제 카드 연결 | `_posts/Cloud/문제풀이/`, `_data/database_links.yml` |
+| `/practice <링크>` | 문제풀이 devlog + Database 문제 연결 | `_posts/Cloud/문제풀이/`, `_data/database_links.yml` |
 | `/project` | 모듈 결과물 회고 | `_posts/Projects/` |
 | `/series` | 결과물의 연동기 한 편 | `_posts/Projects/` (`type: practice`) |
 | `/resource <링크>` | 게임·아티팩트 등 자료 추가 | `_data/database_links.yml`, `_data/database_sections.yml` |
