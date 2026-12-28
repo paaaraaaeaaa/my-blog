@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Spring Event / Async / Cache 수업용 DB Script
--- - 스키마 : menudb (JPA 수업과 같은 스키마, 계정 wanted / wanted)
+-- - 스키마 : menudb (JPA 수업과 같은 스키마, 계정 ********)
 -- - 이벤트 스토밍 수업의 LMS 보드 중 "수강 신청·결제" 흐름만 테이블로 만든다.
 --     강좌(tbl_course) - 수강(tbl_enrollment) - 결제(tbl_course_payment)
 -- - menudb 의 기존 테이블(tbl_menu, tbl_payment 등)은 건드리지 않는다.

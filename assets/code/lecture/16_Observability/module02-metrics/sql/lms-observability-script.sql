@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Spring Actuator · 관측 수업용 DB Script
--- - 스키마 : menudb (계정 wanted / wanted)
+-- - 스키마 : menudb (계정 ********)
 -- - 테이블은 지난 수업(Spring Event / Async / Cache)과 같다. (이번 수업은 핵심 흐름만 쓰므로 상태 값이 줄었다.)
 --     강좌(tbl_course) - 수강(tbl_enrollment) - 결제(tbl_course_payment)
 -- - 지난 수업 데이터(1 ~ 5번 강좌, 수강 7건)에 부하 테스트(k6)용 강좌(6 ~ 10번)를 더했다.

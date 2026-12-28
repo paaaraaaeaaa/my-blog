@@ -5,7 +5,7 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/menudb
-    username: wanted
+    username: ********
     password: ********
   jpa:
     show-sql: false   # k6 로 트래픽을 계속 보내므로 SQL 은 콘솔에 찍지 않는다.

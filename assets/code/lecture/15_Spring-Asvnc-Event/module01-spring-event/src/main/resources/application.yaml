@@ -4,7 +4,7 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/menudb
-    username: wanted
+    username: ********
     password: ********
   jpa:
     # JPA 가 실행하는 SQL 을 콘솔에 출력한다. (리스너가 언제 DB 에 접근하는지 확인하는 용도)

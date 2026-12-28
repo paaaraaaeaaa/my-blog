@@ -23,7 +23,6 @@ public class MemberService {
 
     // 메서드 실행 시 begin()
     // 메서드 종료 시 - 정상 종료 : commit() , 예외 발생 : rollback();
-    // 블로그 작성 키워드 (중요!)
     // 1. Checked 예외 / UnChecked 예외의 Transactional 동작 방식
     // 2. Transactional 의 전파
     @Transactional

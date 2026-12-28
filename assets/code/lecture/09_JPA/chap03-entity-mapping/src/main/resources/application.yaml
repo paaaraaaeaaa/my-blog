@@ -4,7 +4,7 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/menudb
-    username: wanted
+    username: ********
     password: ********
   jpa:
     # jpa 가 알아서 생성해주는 sql 구문 보는 설정

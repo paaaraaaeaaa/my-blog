@@ -7,8 +7,10 @@
 # - 복사하는 것: 아래 $ext 확장자의 파일. 이미지·jar·바이너리는 복사하지 않는다.
 # - 건너뛰는 폴더: .git .idea .gradle .claude .github out build node_modules target .next (경로 어디에 있든)
 #   (13_Next 의 document 폴더는 수업 그림·실행 결과를 담은 폴더라 복사하지 않는다. .env 는 확장자 목록에 없어 복사되지 않는다.)
-# - .properties·.yaml·.yml 의 password/secret/token 줄은 값을 ******** 로 가려서 복사한다. 공개 저장소이므로.
+# - .properties·.yaml·.yml 의 username/password/secret/token 줄은 값을 ******** 로 가려서 복사한다. 공개 저장소이므로.
 #   (.java 안에 적힌 수업용 로컬 DB 계정은 가리지 않는다. 8일차 글에도 이미 공개된 값이다.)
+# - 주석의 "계정 아이디 / 비밀번호" 표기도 ******** 로 가린다.
+# - 블로그 메모: 주석 안에서 "블로그"를 언급한 메모(괄호, // 주석, <!-- --> 주석)만 지우고 나머지 필기는 남긴다. 지운 파일은 화면에 알린다.
 # - 복사하지 않는 파일: $skipFiles 에 적은 파일(수업 파일 안에 "블로그에 넣지 않을 것"이라고 적힌 것).
 # - 개인정보: 복사한 텍스트 파일 안의 본인 이메일은 예시 주소로 바꾸고, user.js 의 본인 이름도 예시 이름으로 바꾼다.
 # - 안전장치: 원본 폴더가 하나도 없으면 아무것도 지우지 않고 멈춘다. 먼저 임시 폴더에 복사하고,
@@ -25,6 +27,7 @@ $skipDirs = '.git', '.idea', '.gradle', '.claude', '.github', 'out', 'build', 'n
 $skipFiles = '12_React\data-fetch-app-skeleton\result.txt'
 $maxBytes = 300KB
 $utf8 = New-Object System.Text.UTF8Encoding($false)
+$accountPattern = '(계정[ \t]*:?[ \t]*)[A-Za-z0-9_]+[ \t]*/[ \t]*(?!\*)[^\s)]+'
 
 # 1) 지울 위치가 저장소 안의 assets\code\lecture 가 맞는지 확인
 $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -60,7 +63,7 @@ try {
       New-Item -ItemType Directory -Path (Split-Path $to) -Force | Out-Null
       if (@('.properties', '.yaml', '.yml') -contains $_.Extension.ToLower()) {
         $text = [System.IO.File]::ReadAllText($_.FullName, $utf8)
-        $new = [regex]::Replace($text, '(?im)^(\s*[\w.\-]*(?:password|passwd|pwd|secret|token)[\w.\-]*\s*[=:]\s*)[^\r\n]*', '${1}********')
+        $new = [regex]::Replace($text, '(?im)^(\s*[\w.\-]*(?:username|password|passwd|pwd|secret|token)[\w.\-]*\s*[=:]\s*)[^\r\n]*', '${1}********')
         if ($new -ne $text) { $masked++ }
         [System.IO.File]::WriteAllText($to, $new, $utf8)
       } elseif ($_.Extension.ToLower() -eq '.java') {
@@ -85,6 +88,15 @@ try {
           $myName = [string]::Concat([char]0xAE40, [char]0xC608, [char]0xB9B0)
           $new = $new.Replace($myName, ([string]::Concat([char]0xD64D, [char]0xAE38, [char]0xB3D9)))
         }
+        # 주석의 "계정 wanted / wanted" 같은 표기를 가린다
+        $new = [regex]::Replace($new, $accountPattern, '${1}********')
+        # 블로그 메모: 주석 속 괄호 -> // 만 있는 줄 -> 줄 끝 // -> <!-- --> 순서로 지운다 (주소의 :// 는 건드리지 않는다)
+        $before = $new
+        $new = [regex]::Replace($new, '(?m)(^[ \t]*\*[^\r\n]*?|(?<!:)//[^\r\n]*?|/\*[^\r\n]*?)[ \t]*\([^()\r\n]*블로그[^()\r\n]*\)', '$1')
+        $new = [regex]::Replace($new, '(?m)^[ \t]*//[^\r\n]*블로그[^\r\n]*(\r?\n|\z)', '')
+        $new = [regex]::Replace($new, '[ \t]*(?<!:)//[^\r\n]*블로그[^\r\n]*', '')
+        $new = [regex]::Replace($new, '[ \t]*<!--(?:(?!-->)[^\r\n])*블로그(?:(?!-->)[^\r\n])*-->', '')
+        if ($new -ne $before) { Write-Host "  blog memo removed: $c\$rel" }
         if ($new -ne $text) { [System.IO.File]::WriteAllText($to, $new, $utf8) }
       }
       $count++
@@ -96,9 +108,10 @@ try {
     Write-Host ("{0,-11} {1,4} files copied (passwords masked in {2})" -f $c, $count, $masked)
   }
 
-  # 4) 사후 점검: .properties·.yaml·.yml 에 가려지지 않은 비밀번호 줄이 남았으면 교체하지 않고 실패한다
-  $leak = Get-ChildItem -LiteralPath $tmp -Recurse -File | Where-Object { @('.properties', '.yaml', '.yml') -contains $_.Extension.ToLower() } | Select-String -Pattern '(?i)^\s*[\w.\-]*(password|passwd|pwd|secret|token)[\w.\-]*\s*[=:]\s*(?!\*{8}\s*$)\S'
-  if ($leak) { $leak | ForEach-Object { Write-Host "  not masked: $($_.Path):$($_.LineNumber)" }; throw 'Unmasked secret found. Dest was not changed.' }
+  # 4) 사후 점검: .properties·.yaml·.yml 의 가려지지 않은 계정 줄이나 계정 표기·블로그 메모가 남았으면 교체하지 않고 실패한다
+  $leak = Get-ChildItem -LiteralPath $tmp -Recurse -File | Where-Object { @('.properties', '.yaml', '.yml') -contains $_.Extension.ToLower() } | Select-String -Pattern '(?i)^\s*[\w.\-]*(username|password|passwd|pwd|secret|token)[\w.\-]*\s*[=:]\s*(?!\*{8}\s*$)\S'
+  $leak = @($leak) + @(Get-ChildItem -LiteralPath $tmp -Recurse -File | Select-String -Encoding UTF8 -Pattern $accountPattern, '(?<!:)//.*블로그', '<!--.*블로그') | Where-Object { $_ }
+  if ($leak) { $leak | ForEach-Object { Write-Host "  not masked: $($_.Path):$($_.LineNumber)" }; throw 'Unmasked secret or blog memo found. Dest was not changed.' }
   if ($total -eq 0) { throw 'Copied 0 files. Dest was not changed.' }
 
   # 5) 통째로 교체

@@ -4,7 +4,7 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/menudb
-    username: wanted
+    username: ********
     password: ********
   jpa:
     # 캐시 수업에서는 "SQL 이 실행되었는가?" 로 캐시 적중(hit)과 미스(miss)를 확인한다.

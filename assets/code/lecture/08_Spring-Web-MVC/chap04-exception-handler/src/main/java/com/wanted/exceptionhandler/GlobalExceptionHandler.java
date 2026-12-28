@@ -18,7 +18,6 @@ public class GlobalExceptionHandler {
     * */
     @ExceptionHandler(NullPointerException.class)
     public String nullHandler(Model model, NullPointerException e) {
-        // 블로그에 질문글로 넣을 것. 전역/지역 변수? 처리? 의 차이점이나 더 크게 작용하는 것들 설명 바람.
         System.out.println("전역 예외처리 핸들러 동작!!");
         model.addAttribute("key", e.getMessage());
 
