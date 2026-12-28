@@ -1,8 +1,8 @@
 {%- comment -%}
   [my-blog] 테마 page__meta를 덮어씀.
-  게시글 제목 바로 아래에: 모듈 · 날짜 · 읽는 시간 · 태그 (A)
+  게시글 제목 바로 아래에: 요약(본문에 # 부제목이 없는 글만) · 모듈 · 날짜 · 읽는 시간 · 시리즈 · 태그 (A)
   본문에 # 부제목이 있으면 태그는 footer/custom.html이 그 아래로 옮긴다
-  풀이·연동기 글이면: 시리즈 진행 표시 (B)
+  풀이·연동기 글이면: 시리즈 진행 표시 (B). 여기서는 series_bar 변수에 담기만 하고, 본문 아래 post_pagination.html이 그린다
   게시글이 아닌 곳(홈·섹션 페이지, 목록)에서는 아무것도 그리지 않는다.
   스타일: site.css "17. 글 머리"
 {%- endcomment -%}
@@ -13,47 +13,46 @@
 {%- assign mkey = document.module | append: "" -%}
 {%- assign chars = document.content | strip_html | strip_newlines | size -%}
 {%- assign minutes = chars | divided_by: 500 | plus: 1 -%}
+{%- assign series_bar = "" -%}{%- assign idx = 0 -%}
+{%- if document.type == "practice" and document.topic -%}
+{%- assign siblings = site.posts | where: "topic", document.topic | sort: "date" | sort: "level_order" -%}
+{%- for s in siblings -%}{%- if s.url == document.url -%}{%- assign idx = forloop.index -%}{%- endif -%}{%- endfor -%}
+{%- endif -%}
+{%- unless document.content contains "<h1" -%}<p class="post-lead">{{ document.excerpt | strip_html | strip }}</p>{%- endunless -%}
 <div class="post-meta is-{{ cat_key }}">
   {%- if document.module -%}
   <a class="post-meta__module" href="{{ '/cloud/' | relative_url }}">모듈 {{ document.module }}{% if site.data.modules[mkey] %} · {{ site.data.modules[mkey] }}{% endif %}</a>
   {%- endif -%}
   <time class="post-meta__item" datetime="{{ document.date | date_to_xmlschema }}">{{ document.date | date: "%Y.%m.%d" }}</time>
   <span class="post-meta__item">읽는 데 {{ minutes }}분</span>
+  {%- if idx > 0 and siblings.size > 1 %}
+  <a class="post-meta__item post-meta__series" href="#series">{{ document.topic }} {{ idx }}/{{ siblings.size }}</a>
+  {%- endif -%}
   {%- if document.tags.size > 0 -%}
   <span class="post-meta__tags">{%- for t in document.tags limit: 5 -%}<a class="chip chip--btn" href="{{ '/tags/' | relative_url }}#{{ t | slugify }}">#{{ t }}</a>{%- endfor -%}</span>
   {%- endif -%}
 </div>
 
-{%- if document.type == "practice" and document.topic -%}
-{%- assign siblings = site.posts | where: "topic", document.topic | sort: "date" | sort: "level_order" -%}
-{%- if siblings.size > 1 -%}
-{%- assign idx = 0 -%}
-{%- for s in siblings -%}{%- if s.url == document.url -%}{%- assign idx = forloop.index -%}{%- endif -%}{%- endfor -%}
+{%- if idx > 0 and siblings.size > 1 -%}
 {%- assign problem = nil -%}
 {%- if cat == "Cloud" -%}
 {%- for item in site.data.database_links -%}{%- if item.topics contains document.topic -%}{%- assign problem = item -%}{%- endif -%}{%- endfor -%}
 {%- endif -%}
-<nav class="series-bar is-{{ cat_key }}" aria-label="{{ document.topic }} 시리즈">
-  <div class="series-bar__head">
-    <span class="series-bar__title">{{ document.topic }}</span>
-    <span class="series-bar__pos">[{{ idx }}/{{ siblings.size }}]</span>
-    {%- if problem and problem.url -%}<a class="series-bar__link" href="{{ problem.url }}" target="_blank" rel="noopener">문제 보기</a>{%- endif -%}
+{%- capture series_bar -%}
+<nav class="sheet series-bar is-{{ cat_key }}" id="series" aria-label="{{ document.topic }} 시리즈">
+  <div class="sheet__head">
+    <h2 class="sheet__name">{{ document.topic }}</h2>
+    <p class="sheet__meta">{{ idx }}/{{ siblings.size }}{%- if problem and problem.url %} · <a class="problem__open" href="{{ problem.url }}" target="_blank" rel="noopener">문제 열기 <span class="arr" aria-hidden="true">↗</span></a>{%- endif -%}</p>
   </div>
-  <ol class="series-bar__steps">
+  <ol class="steps sheet__body">
     {%- for s in siblings -%}
     {%- assign parts = s.title | split: " · " -%}
     {%- assign head2 = parts[0] | slice: 0, 2 -%}
     {%- if parts.size > 1 and head2 == "Lv" or parts.size > 1 and head2 == "Bo" -%}{%- assign lv = parts[0] -%}{%- assign step_title = s.title | remove_first: parts[0] | remove_first: " · " -%}{%- else -%}{%- assign lv = forloop.index | prepend: "#" -%}{%- assign step_title = s.title -%}{%- endif -%}
-    <li class="series-step{% if s.url == document.url %} is-here{% elsif forloop.index < idx %} is-past{% endif %}">
-      {%- if s.url == document.url -%}
-      <span class="series-step__dot" aria-current="page">{{ lv }}</span><span class="series-step__title">{{ step_title }}</span>
-      {%- else -%}
-      <a href="{{ s.url | relative_url }}" title="{{ s.title }}"><span class="series-step__dot">{{ lv }}</span><span class="series-step__title">{{ step_title }}</span></a>
-      {%- endif -%}
-    </li>
+    <li><a class="step" href="{{ s.url | relative_url }}"{% if s.url == document.url %} aria-current="page"{% endif %}><span class="step__lv">{{ lv }}</span><span class="step__title">{{ step_title }}</span></a></li>
     {%- endfor -%}
   </ol>
 </nav>
-{%- endif -%}
+{%- endcapture -%}
 {%- endif -%}
 {%- endif -%}

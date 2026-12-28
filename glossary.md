@@ -26,7 +26,7 @@ classes: section-page
 {%- if pm == m -%}
 {%- comment -%} site.posts 의 content 는 이미 HTML 로 변환된 상태다. 개념 카드 = <li><strong>용어</strong> 바로 뒤에 <ul> {%- endcomment -%}
 {%- assign chunks = post.content | split: "<li><strong>" -%}
-{%- assign p_n = 0 -%}
+{%- assign p_n = 0 -%}{%- assign p_names = "" -%}
 {%- capture rows -%}
 {%- for chunk in chunks offset: 1 -%}
 {%- assign halves = chunk | split: "</strong>" -%}
@@ -36,7 +36,7 @@ classes: section-page
 {%- assign term = halves[0] | strip_html | strip -%}
 {%- if term != "" -%}
 {%- assign first_li = rest | split: "<li>" | slice: 1, 1 | first | split: "</li>" | first -%}
-{%- assign p_n = p_n | plus: 1 -%}
+{%- assign p_n = p_n | plus: 1 -%}{%- assign short = term | split: " (" | first -%}{%- if p_n > 1 -%}{%- assign p_names = p_names | append: " · " -%}{%- endif -%}{%- assign p_names = p_names | append: short -%}
 <li data-gloss-item><a class="row" href="{{ post.url | relative_url }}"><span class="row__main"><span class="row__title">{{ term }}</span><span class="row__sub">{{ first_li | strip_html | strip_newlines | strip | truncate: 120 }}</span></span></a></li>
 {%- endif -%}
 {%- endif -%}
@@ -44,7 +44,7 @@ classes: section-page
 {%- endcapture -%}
 {%- if p_n > 0 -%}
 {%- assign m_n = m_n | plus: p_n -%}
-<details class="fold" data-gloss-group><summary class="fold__head"><span class="fold__name">{{ post.title | strip_html }}</span>{% if post.summary %}<span class="fold__meta">{{ post.summary }}</span>{% endif %}<span class="fold__count">{{ p_n }}개</span></summary><div class="fold__body"><ul class="row-list">{{ rows }}</ul></div></details>
+<details class="fold" data-gloss-group><summary class="fold__head"><span class="fold__name">{{ post.title | strip_html | split: "] " | last }}</span><span class="fold__meta">{{ p_names }}</span><span class="fold__count">{{ p_n }}개</span></summary><div class="fold__body"><ul class="row-list">{{ rows }}</ul></div></details>
 {%- endif -%}
 {%- endif -%}
 {%- endfor -%}
@@ -55,14 +55,14 @@ classes: section-page
 {%- if m > 0 -%}{%- assign shown_m = mkey -%}{%- endif -%}
 <section class="module-panel" id="panel-m{{ m }}" data-panel="m{{ m }}" role="tabpanel" tabindex="0" aria-labelledby="tab-m{{ m }}" hidden>
 <h2 class="browse__title">{% if m > 0 %}{{ site.data.modules[mkey] | default: "모듈" }}{% else %}모듈 없음{% endif %}</h2>
-<div class="folds">{{ folds }}</div>
+<div class="folds folds--terms">{{ folds }}</div>
 </section>
 {%- endif -%}
 {%- endfor -%}
 {%- endcapture -%}
 
 <header class="page-intro is-signal">
-<p class="term__cmd">grep -rh "^- \*\*" _posts | sort</p>
+<p class="term__cmd">cd ~/glossary</p>
 <h1 class="page-intro__title">개념 용어집</h1>
 <p class="page-intro__desc">학습노트에서 정리한 용어입니다. 누르면 설명한 글로 이동합니다.</p>
 <p class="page-intro__stats"><span>용어 <b>{{ total }}</b>개</span></p>

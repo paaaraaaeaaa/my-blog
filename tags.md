@@ -37,7 +37,7 @@ classes: section-page
 {%- assign tag_rank = tag_rank | sort | reverse -%}
 
 <header class="page-intro is-signal">
-<p class="term__cmd">grep -h tags _posts/**/*.md | sort | uniq -c</p>
+<p class="term__cmd">cd ~/tags</p>
 <h1 class="page-intro__title">태그로 모아보기</h1>
 <p class="page-intro__desc">태그를 누르면 그 태그가 붙은 글만 보여요.</p>
 <p class="page-intro__stats"><span>태그 <b>{{ tag_rank.size }}</b>개</span><span>글 <b>{{ site.posts.size }}</b>편</span></p>
@@ -46,12 +46,12 @@ classes: section-page
 <div class="browse browse--single is-signal">
 <div class="browse__main" data-tag-view>
 <section class="module-panel" id="all-tags">
-<h2 class="browse__title">모든 태그</h2>
-<p class="browse__facts" data-tag-hint>비슷한 태그끼리 가지로 묶었어요.</p>
+<h2 class="browse__title visually-hidden">모든 태그</h2>
 <label class="gloss-find" for="tag-find-input">
 <span class="gloss-find__prompt" aria-hidden="true">$ grep -i</span>
 <input id="tag-find-input" class="gloss-find__input" type="search" placeholder="태그 찾기" aria-label="태그 찾기" autocomplete="off" data-tag-find>
 </label>
+<p class="browse__facts" data-tag-hint>비슷한 태그끼리 묶었어요.</p>
 <p class="jump-status" aria-live="polite" data-tag-status></p>
 <div class="tag-map" data-tag-map>
 {%- assign mapped = "|" -%}

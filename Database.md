@@ -9,8 +9,8 @@ classes: section-page
   Database = 자료 허브. 한 번에 한 섹션만 보인다(전체 보기 없음). 처음에는 첫 섹션(아티팩트)이 열린다.
   - 항목: _data/database_links.yml
   - 섹션 순서·톤·설명: _data/database_sections.yml (이름이 "문제"인 항목이 문제와 풀이 섹션의 자리)
-  - "문제" 항목의 topics 값과 같은 topic을 가진 풀이 글(Cloud, type: practice)이 문제 카드 아래에 자동 연결된다
-  - 어떤 문제에도 연결되지 않은 풀이 topic은 "문제 링크 미등록" 카드로 표시된다
+  - "문제" 항목의 topics 값과 같은 topic을 가진 풀이 글(Cloud, type: practice)이 문제 이름 옆에 자동 연결된다
+  - 어떤 문제에도 연결되지 않은 풀이 topic은 topic 이름으로 한 묶음이 된다
   - 아티팩트와 문제와 풀이 섹션에는 모듈 칩(M1, M2 …)이 있다. 자료·문제에 module이 생기면 칩이 저절로 늘어난다.
     문제와 풀이는 /database/#problems-m2 로 그 모듈만 바로 열 수 있다
   스타일: assets/css/site.css "12. Database"
@@ -114,14 +114,14 @@ classes: section-page
 <h3 class="group__title">{% if m > 0 %}{{ site.data.modules[mkey] | default: "모듈" }}{% else %}모듈 없음{% endif %}</h3>
 </div>
 
-<div class="folds">
+<div class="sheets">
 {%- for pb in m_probs -%}
 {%- assign sols = empty_array -%}
 {%- for t in pb.topics -%}{%- assign found = practice_posts | where: "topic", t -%}{%- assign sols = sols | concat: found -%}{%- endfor -%}
 {%- assign sols = sols | sort: "date" | sort: "level_order" -%}
-<details class="fold">
-<summary class="fold__head"><span class="fold__name">{{ pb.title }}</span><span class="fold__count">{% if sols.size > 0 %}풀이 {{ sols.size }}편{% else %}풀이 없음{% endif %}</span></summary>
-<div class="fold__body">
+<section class="sheet">
+<div class="sheet__head"><h4 class="sheet__name">{{ pb.title }}</h4>{%- if pb.url -%}<p class="sheet__meta"><a class="problem__open" href="{{ pb.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ pb.title | escape }} 문제 열기">문제 열기 <span class="arr" aria-hidden="true">↗</span></a></p>{%- endif -%}</div>
+<div class="sheet__body">
 {%- if sols.size > 0 -%}
 <ol class="steps">
 {%- for post in sols -%}
@@ -136,11 +136,10 @@ classes: section-page
 {%- endfor -%}
 </ol>
 {%- else -%}
-<p class="fold__note">아직 올린 풀이가 없습니다.</p>
+<p class="sheet__note">아직 올린 풀이가 없습니다.</p>
 {%- endif -%}
-{%- if pb.url -%}<p class="fold__note"><a class="problem__open" href="{{ pb.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ pb.title | escape }} 문제 열기">문제 열기 <span class="arr" aria-hidden="true">↗</span></a></p>{%- endif -%}
 </div>
-</details>
+</section>
 {%- endfor -%}
 
 {%- for t in all_topics -%}
@@ -149,16 +148,16 @@ classes: section-page
 {%- assign sols = practice_posts | where: "topic", t | sort: "level_order" -%}
 {%- assign tm = sols.first.module | default: 0 -%}
 {%- if tm == m -%}
-<details class="fold">
-<summary class="fold__head"><span class="fold__name">{{ t }}</span><span class="fold__count">풀이 {{ sols.size }}편 · 링크 미등록</span></summary>
-<div class="fold__body">
+<section class="sheet">
+<div class="sheet__head"><h4 class="sheet__name">{{ t }}</h4></div>
+<div class="sheet__body">
 <ol class="steps">
 {%- for post in sols -%}
 <li><a class="step" href="{{ post.url | relative_url }}"><span class="step__lv">풀이 {{ forloop.index }}</span><span class="step__title">{{ post.title }}</span></a></li>
 {%- endfor -%}
 </ol>
 </div>
-</details>
+</section>
 {%- endif -%}
 {%- endunless -%}
 {%- endfor -%}
@@ -195,8 +194,7 @@ classes: section-page
 <p class="jump-status" aria-live="polite" data-series-status></p>
 {%- endif -%}
 {%- assign with_mod = items | where_exp: "i", "i.module" -%}
-{%- assign latest_m = with_mod | map: "module" | sort | last -%}
-{%- if with_mod.size > 0 -%}{%- assign glist = mod_list -%}{%- else -%}{%- assign glist = "-1" | split: "," -%}{%- endif -%}
+{%- if with_mod.size > 0 -%}{%- assign glist = "5,4,3,2,1,0" | split: "," -%}{%- else -%}{%- assign glist = "-1" | split: "," -%}{%- endif -%}
 {%- for gs in glist -%}
 {%- assign gm = gs | plus: 0 -%}
 {%- if gm == -1 -%}{%- assign gitems = items -%}
@@ -213,44 +211,44 @@ classes: section-page
 </div>
 {%- endif -%}
 {%- if has_series -%}
-{%- comment -%} 시리즈 묶음: 2개 이상이면 접는 <details>, 하나뿐이면 접지 않는 한 줄. 가장 최근 모듈의 시리즈만 펼쳐 둔다. 모듈 묶음 머리 없이 모듈은 M2 글자로만 표시 {%- endcomment -%}
+{%- comment -%} 시리즈 묶음: 왼쪽에 묶음 이름, 오른쪽에 자료. 최신 모듈이 위. 모듈은 이름 아래 M2 글자로만 표시 {%- endcomment -%}
 {%- assign sgroups = gitems | group_by: "series" -%}
-{%- comment -%} 폴더(2개 이상 묶음)를 먼저, 한 개짜리 자료는 맨 뒤 "단일 자료" 한 묶음으로 모은다. 폴더와 파일이 섞여 보이지 않게 {%- endcomment -%}
-<div class="folds">
+{%- comment -%} 폴더(2개 이상 묶음)를 먼저, 한 개짜리 자료는 맨 뒤 모듈 이름 묶음으로 모은다. 폴더와 파일이 섞여 보이지 않게 {%- endcomment -%}
+<div class="sheets">
 {%- assign loose_n = 0 -%}
 {%- for sg in sgroups -%}
 {%- if sg.items.size > 1 and sg.name and sg.name != "" -%}
 {%- assign smod = sg.items.first.module -%}
 {%- assign sg_num = sg.items | where_exp: "i", "i.num" -%}
-<details class="fold series" data-series="{{ sg.name }}" data-smod="{{ smod | default: 0 }}"{% if gm == -1 or gm == latest_m %} open{% endif %}>
-<summary class="fold__head"><span class="fold__name">{{ sg.name }}/</span>{% if smod %}<span class="fold__meta">M{{ smod }}</span>{% endif %}<span class="fold__count">{{ sg.items.size }}개</span></summary>
-<div class="fold__body">
+<section class="sheet series" data-series="{{ sg.name }}" data-smod="{{ smod | default: 0 }}">
+<div class="sheet__head"><h3 class="sheet__name">{{ sg.name }}</h3><p class="sheet__meta">{% if smod %}M{{ smod }} · {% endif %}{{ sg.items.size }}개</p></div>
+<div class="sheet__body">
 <ul class="row-list row-list--series">
 {%- for item in sg.items -%}
-<li data-series-item><a class="row{% if sg_num.size > 0 %} row--numbered{% endif %}"{% if item.description %} title="{{ item.description | strip_html | escape }}"{% endif %} href="{% if item.url %}{{ item.url }}{% else %}{{ item.file | relative_url }}{% endif %}" target="_blank" rel="noopener noreferrer">{% if sg_num.size > 0 %}<span class="row__num{% unless item.num %} row__num--none{% endunless %}"{% unless item.num %} aria-hidden="true"{% endunless %}>{% if item.num %}{{ item.num }}{% else %}-{% endif %}</span>{% endif %}<span class="row__main"><span class="row__title">{{ item.short | default: item.title }}</span>{% if item.description %}<span class="row__sub" data-desc hidden>{{ item.description }}</span>{% endif %}</span><span class="row__aside" aria-hidden="true">open ↗</span></a></li>
+<li data-series-item><a class="row{% if sg_num.size > 0 %} row--numbered{% endif %}"{% if item.description %} title="{{ item.description | strip_html | escape }}"{% endif %} href="{% if item.url %}{{ item.url }}{% else %}{{ item.file | relative_url }}{% endif %}" target="_blank" rel="noopener noreferrer">{% if sg_num.size > 0 %}<span class="row__num{% unless item.num %} row__num--none{% endunless %}"{% unless item.num %} aria-hidden="true"{% endunless %}>{% if item.num %}{{ item.num }}{% else %}-{% endif %}</span>{% endif %}<span class="row__main"><span class="row__title">{{ item.short | default: item.title }}</span>{% if item.description %}<span class="row__sub" data-desc hidden>{{ item.description }}</span>{% endif %}</span><span class="row__aside" aria-hidden="true">↗</span></a></li>
 {%- endfor -%}
 </ul>
 </div>
-</details>
+</section>
 {%- else -%}
 {%- assign loose_n = loose_n | plus: sg.items.size -%}
 {%- endif -%}
 {%- endfor -%}
 {%- if loose_n > 0 -%}
-<details class="fold series" data-series="" data-smod="{{ gm | at_least: 0 }}"{% if gm == -1 or gm == latest_m %} open{% endif %}>
-<summary class="fold__head"><span class="fold__name">단일 자료</span>{% if gm > 0 %}<span class="fold__meta">M{{ gm }}</span>{% endif %}<span class="fold__count">{{ loose_n }}개</span></summary>
-<div class="fold__body">
+<section class="sheet series" data-series="" data-smod="{{ gm | at_least: 0 }}">
+<div class="sheet__head">{%- assign loose_key = gm | append: "" -%}<h3 class="sheet__name">{% if gm > 0 %}{{ site.data.modules[loose_key] | default: "모듈 자료" }}{% else %}그 밖의 자료{% endif %}</h3><p class="sheet__meta">{% if gm > 0 %}M{{ gm }} · {% endif %}{{ loose_n }}개</p></div>
+<div class="sheet__body">
 <ul class="row-list row-list--series">
 {%- for sg in sgroups -%}
 {%- unless sg.items.size > 1 and sg.name and sg.name != "" -%}
 {%- for item in sg.items -%}
-<li data-series-item data-smod="{{ item.module | default: 0 }}"><a class="row"{% if item.description %} title="{{ item.description | strip_html | escape }}"{% endif %} href="{% if item.url %}{{ item.url }}{% else %}{{ item.file | relative_url }}{% endif %}" target="_blank" rel="noopener noreferrer"><span class="row__main"><span class="row__title">{{ item.short | default: item.title }}</span>{% if item.description %}<span class="row__sub" data-desc hidden>{{ item.description }}</span>{% endif %}</span><span class="row__aside" aria-hidden="true">open ↗</span></a></li>
+<li data-series-item data-smod="{{ item.module | default: 0 }}"><a class="row"{% if item.description %} title="{{ item.description | strip_html | escape }}"{% endif %} href="{% if item.url %}{{ item.url }}{% else %}{{ item.file | relative_url }}{% endif %}" target="_blank" rel="noopener noreferrer"><span class="row__main"><span class="row__title">{{ item.short | default: item.title }}</span>{% if item.description %}<span class="row__sub" data-desc hidden>{{ item.description }}</span>{% endif %}</span><span class="row__aside" aria-hidden="true">↗</span></a></li>
 {%- endfor -%}
 {%- endunless -%}
 {%- endfor -%}
 </ul>
 </div>
-</details>
+</section>
 {%- endif -%}
 </div>
 {%- else -%}
@@ -344,7 +342,7 @@ classes: section-page
     if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'start' });
   }
 })();
-/* 시리즈가 있는 자료 섹션(아티팩트): 모듈 칩 하나 + 걸러 보기 입력줄. 거르는 동안 맞는 시리즈는 펼치고, 풀면 원래 접힘 상태로 돌린다 */
+/* 시리즈가 있는 자료 섹션(아티팩트): 모듈 칩 하나 + 걸러 보기 입력줄. */
 (function () {
   document.querySelectorAll('[data-series-sec]').forEach(function (sec) {
     var chips = sec.querySelectorAll('[data-smod-chip]');
@@ -352,18 +350,14 @@ classes: section-page
     var status = sec.querySelector('[data-series-status]');
     var blocks = sec.querySelectorAll('.series');
     var activeMod = null;
-    var filtering = false;
     function run() {
       var q = input ? input.value.trim().toLowerCase() : '';
       var now = activeMod !== null || q !== '';
-      if (now && !filtering) {
-        blocks.forEach(function (b) { if (b.tagName === 'DETAILS') b.setAttribute('data-was-open', b.open ? '1' : '0'); });
-      }
       var total = 0;
       blocks.forEach(function (b) {
         var shown = 0;
         b.querySelectorAll('[data-series-item]').forEach(function (li) {
-          var scope = activeMod === null || (li.getAttribute('data-smod') || b.getAttribute('data-smod')) === activeMod;   /* 단일 자료 묶음은 자료마다 모듈이 달라서 줄마다 본다 */
+          var scope = activeMod === null || (li.getAttribute('data-smod') || b.getAttribute('data-smod')) === activeMod;   /* 모듈 이름 묶음은 자료마다 모듈이 달라서 줄마다 본다 */
           var t = li.querySelector('.row__title');
           var d = li.querySelector('[data-desc]');
           if (d) d.hidden = q === '';   /* 낱말로 거르는 동안만 설명을 보여 준다: 왜 걸렸는지 알 수 있게 */
@@ -374,12 +368,7 @@ classes: section-page
         });
         b.hidden = shown === 0;
         total += shown;
-        if (b.tagName === 'DETAILS') {
-          if (now) b.open = shown > 0;
-          else if (filtering) b.open = b.getAttribute('data-was-open') === '1';
-        }
       });
-      filtering = now;
       if (status) {
         status.textContent = !now ? '' : (total ? (activeMod !== null ? 'M' + activeMod + ' ' : '') + total + '개 보는 중이에요.' : '맞는 자료가 없어요.');
       }

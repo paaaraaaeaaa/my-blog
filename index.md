@@ -9,8 +9,8 @@ home_side: true
 {%- comment -%}
   홈. "지금 → 최근 → 전체" 순서로 읽힌다. 스타일은 assets/css/site.css "10. 홈", JS는 footer/custom.html
   (아카이브 탭 [data-split], last login).
-  순서: 소개(+ 기록 고리) → 학습 여정(모듈 트랙 + GitHub 잔디) → 최근 기록(최신 1편 크게 + 5편 한 줄씩) → 아카이브(폴더 탭 + 선 그림 + 폴더 지도).
-  기술 스택·태그·용어집, GitHub·방명록 링크는 왼쪽 프로필(_includes/sidebar-custom.html).
+  순서: 소개(+ 최신 글 3편 + 기록 고리) → 학습 여정(모듈 트랙 + GitHub 잔디) → 지난 기록(그 앞 7편 한 줄씩) → 아카이브(폴더 탭 + 선 그림 + 폴더 지도).
+  기술 스택·태그, GitHub·방명록 링크는 왼쪽 프로필(_includes/sidebar-custom.html).
 {%- endcomment -%}
 
 {%- comment -%}
@@ -70,13 +70,33 @@ home_side: true
 
 {%- assign latest_note = cloud_daily_all | first -%}
 {%- assign loop_practice = site.posts | where: "type", "practice" -%}
+{%- comment -%}
+  최신 10편을 한 번 돌며 앞 3편은 첫 화면(latest), 나머지는 "지난 기록"(older) 줄로 만든다.
+  학습노트는 제목이 "[MN] N일차 · 주제"라 길어서, summary(한 문장)를 제목 자리에 쓰고 종류 자리에는 제목에서 "N일차"만 떼어 둔다
+{%- endcomment -%}
+{%- assign latest = "" -%}{%- assign older = "" -%}
+{%- for post in site.posts limit: 10 -%}
+{%- assign cat = post.categories | first -%}
+{%- assign headline = post.title -%}
+{%- if post.type == "practice" -%}{%- assign kind = "PRACTICE" -%}{%- elsif cat == "Projects" -%}{%- assign kind = "PROJECT" -%}{%- else -%}{%- assign kind = "NOTE" -%}{%- if post.summary -%}{%- assign headline = post.summary -%}{%- assign kind = post.title | split: " · " | first | split: "] " | last -%}{%- endif -%}{%- endif -%}
+{%- if forloop.index <= 3 -%}
+{%- capture latest -%}{{ latest }}<li><a href="{{ post.url | relative_url }}"><span class="latest__meta"><span>{{ post.date | date: "%Y.%m.%d" }}</span><span>{{ kind }}</span></span><span class="latest__title">{{ headline }}</span></a></li>{%- endcapture -%}
+{%- else -%}
+{%- capture older -%}{{ older }}<li><a class="row" href="{{ post.url | relative_url }}"><span class="row__date">{{ post.date | date: "%m.%d" }}</span><span class="row__title"><span class="recent__text">{{ headline }}</span></span><span class="row__kind">{{ kind }}</span></a></li>{%- endcapture -%}
+{%- endif -%}
+{%- endfor -%}
 <section class="home-intro" aria-label="소개">
 <div class="home-intro__text">
 <p class="term__cmd home-intro__cmd">cat ~/README.md</p>
 <p class="home-intro__lead">배우고, 직접 만들어보고, 해결한 과정을 기록합니다.</p>
 <p class="home-intro__sub">174일 클라우드 부트캠프를 하루 단위로 정리하는 개인 기술 블로그입니다.</p>
 <p class="home-intro__meta"><span class="home-intro__status">{{ site.data.now.status | default: "공부 기록 중" }}</span><span data-last-login>last login: --</span></p>
-<p class="home-intro__links"><a class="btn-line" href="https://paaaraaaeaaa.github.io/my-portfolio/" target="_blank" rel="noopener">./portfolio <span class="arr" aria-hidden="true">↗</span></a><a class="btn-line" href="https://github.com/paaaraaaeaaa" target="_blank" rel="noopener">github <span class="arr" aria-hidden="true">↗</span></a></p>
+<p class="home-intro__links"><a class="btn-line" href="https://paaaraaaeaaa.github.io/my-portfolio/" target="_blank" rel="noopener">portfolio <span class="arr" aria-hidden="true">↗</span></a><a class="btn-line" href="https://github.com/paaaraaaeaaa" target="_blank" rel="noopener">github <span class="arr" aria-hidden="true">↗</span></a></p>
+</div>
+<div class="home-now">
+<div>
+<h2>최신 글</h2>
+<ol class="latest">{{ latest }}</ol>
 </div>
 {%- comment -%} 기록 고리: 배우고(Cloud 노트) → 만들고(Projects 결과물) → 막힌 곳을 풀고(문제풀이·연동기) → 기록한다(전체 글) → 다시 배운다. 가운데는 지금. 숫자는 실제 글 수, 칸은 그 폴더로 간다 {%- endcomment -%}
 <nav class="loop" aria-label="기록 고리">
@@ -91,6 +111,7 @@ home_side: true
 <a class="loop__node loop__node--4" href="{{ '/tags/' | relative_url }}"><span class="loop__key">DOCUMENT</span><span class="loop__cmd">~/tags</span><span class="loop__n"><b>{{ site.posts.size }}</b> posts</span></a>
 <span class="loop__edge loop__edge--left" aria-hidden="true">↑</span>
 </nav>
+</div>
 </section>
 
 {%- comment -%}
@@ -142,7 +163,7 @@ home_side: true
 <div class="section-head"><h2 id="h-journey">학습 여정</h2><span class="section-head__aside">2026.08.26 → 2027.02.16</span></div>
 <div class="journey">
 <div class="journey__track track" data-track>
-<p class="journey__label"><span>~/progress</span><b>{{ day_number }}일차 · {{ percent }}% · D-{{ remaining_days }}</b></p>
+<p class="journey__label"><span>진행</span><b>{{ day_number }}일차 · {{ percent }}% · D-{{ remaining_days }}</b></p>
 <div class="track__wrap">
 <ol class="track__mods" aria-label="모듈 5개, {{ mp_done }}개 완료">{{ tr_mods }}</ol>
 <span class="track__now" style="left: {{ percent }}%;" aria-hidden="true"></span>
@@ -155,45 +176,20 @@ home_side: true
 {%- for d in log_days -%}{%- assign dd = d | slice: 0, 10 -%}{%- assign log_seen = log_seen | push: dd -%}{%- endfor -%}
 {%- assign log_seen = log_seen | uniq -%}
 <div class="journey__log">
-<p class="journey__label"><span>~/github</span><span>최근 21주</span></p>
+<p class="journey__label"><span>GitHub</span><span>최근 21주</span></p>
 <a class="grass" href="https://github.com/paaaraaaeaaa" target="_blank" rel="noopener"><img src="https://ghchart.rshah.org/0F766E/paaaraaaeaaa" alt="GitHub 프로필, 최근 21주 기여 잔디" loading="lazy" /></a>
 <p class="journey__count"><span>기록한 날 <b>{{ log_seen.size }}</b>일</span><span>전체 글 <b>{{ site.posts.size }}</b>편</span></p>
 </div>
 </div>
-<p class="journey__goal">goal · 하루도 빠짐없이 기록하고, 막혔던 부분은 반드시 다시 정리하기</p>
+<p class="journey__goal">목표 · 하루도 빠짐없이 기록하고, 막혔던 부분은 반드시 다시 정리하기</p>
 </section>
 
+{%- if older != "" -%}
 <section class="home-sec" aria-labelledby="h-recent">
-<div class="section-head"><h2 id="h-recent">최근 기록</h2><span class="section-head__aside">git log -6</span></div>
-{%- comment -%}
-  왼쪽은 최신 글 하나(제목 + 요약 + 태그), 오른쪽은 그 앞 5편을 날짜 | 제목 | 종류 한 줄씩.
-  학습노트는 제목이 "[MN] N일차 · 주제"라 길어서, summary(한 문장)를 제목 자리에 쓰고 종류 자리에는 제목에서 "N일차"만 떼어 둔다
-{%- endcomment -%}
-{% assign recent_posts = site.posts | slice: 0, 6 %}
-{% if recent_posts.size > 0 %}
-<div class="recent">
-{%- for post in recent_posts -%}
-{%- assign cat = post.categories | first -%}
-{%- assign headline = post.title -%}
-{%- if post.type == "practice" -%}{%- assign kind = "PRACTICE" -%}{%- elsif cat == "Projects" -%}{%- assign kind = "PROJECT" -%}{%- else -%}{%- assign kind = "NOTE" -%}{%- if post.summary -%}{%- assign headline = post.summary -%}{%- assign kind = post.title | split: " · " | first | split: "] " | last -%}{%- endif -%}{%- endif -%}
-{%- if forloop.first %}
-<article class="recent__lead is-{{ cat | downcase }}">
-<p class="recent__meta"><span>{{ post.date | date: "%Y.%m.%d" }}</span><span>{{ kind }}</span><span class="cat-label">{{ cat | default: "글" }}</span></p>
-<h3 class="recent__title"><a href="{{ post.url | relative_url }}">{{ headline }}</a></h3>
-<p class="recent__desc">{{ post.excerpt | strip_html | strip_newlines | truncate: 160 }}</p>
-<p class="recent__tags">{% for tag in post.tags limit: 4 %}<a href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">#{{ tag }}</a>{% endfor %}</p>
-</article>
-<ul class="row-list recent__list">
-{%- else %}
-<li><a class="row" href="{{ post.url | relative_url }}"><span class="row__date">{{ post.date | date: "%m.%d" }}</span><span class="row__title"><span class="recent__text">{{ headline }}</span></span><span class="row__kind">{{ kind }}</span></a></li>
-{%- endif -%}
-{%- endfor %}
-</ul>
-</div>
-{% else %}
-<p class="empty-note">아직 작성된 글이 없습니다.</p>
-{% endif %}
+<div class="section-head"><h2 id="h-recent">지난 기록</h2></div>
+<ul class="row-list recent__list">{{ older }}</ul>
 </section>
+{%- endif %}
 
 {% assign empty_array = "" | split: "," %}
 {% assign cloud_all = site.categories.Cloud | default: empty_array %}
@@ -203,10 +199,10 @@ home_side: true
 {% assign db_problems = db_items | where: "category", "문제" %}
 
 <section class="home-sec" aria-labelledby="h-archive">
-<div class="section-head"><h2 id="h-archive">아카이브</h2><span class="section-head__aside">ls -l ~/</span></div>
+<div class="section-head"><h2 id="h-archive">아카이브</h2></div>
 {%- comment -%}
-  스플릿: 왼쪽 폴더 탭, 오른쪽 패널 = 선 그림 → 설명 → 폴더 지도(모듈별 노트 · 섹션별 자료 · 모듈별 결과물) → cd 링크.
-  최근 글은 "최근 기록"이 맡으므로 여기서는 폴더의 구조를 보여준다. 탭은 페이지를 이동하지 않는다(JS [data-split])
+  스플릿: 왼쪽 폴더 탭, 오른쪽 패널 = 선 그림 → 설명 → 폴더 지도(모듈별 노트 · 섹션별 자료 · 모듈별 결과물) → 전체 보기 링크.
+  최근 글은 "최신 글"과 "지난 기록"이 맡으므로 여기서는 폴더의 구조를 보여준다. 탭은 페이지를 이동하지 않는다(JS [data-split])
 {%- endcomment -%}
 <div class="split" data-split>
 <ul class="split__nav" role="tablist" aria-label="폴더">
@@ -219,19 +215,19 @@ home_side: true
 {% include folder-art.html key="cloud" pane=true on=true %}
 <p class="folder__desc">클라우드 학습과 실습 기록 · 모듈별 일차 노트</p>
 <ul class="folder__list">{% for i in (1..5) %}{% assign key = i | append: "" %}{% assign n = mp_daily | where_exp: "p", "p.module == i" | size %}<li{% if n == 0 %} class="is-empty"{% endif %}><a href="{{ '/cloud/' | relative_url }}#m{{ i }}"><span class="folder__date">M{{ i }}</span><span class="folder__title">{{ site.data.modules[key] }}</span><span class="folder__n">{{ n }}편</span></a></li>{% endfor %}</ul>
-<a class="split__more" href="{{ '/cloud/' | relative_url }}">cd ~/cloud <span class="arr" aria-hidden="true">↗</span></a>
+<a class="split__more" href="{{ '/cloud/' | relative_url }}">Cloud 전체 보기 <span class="arr" aria-hidden="true">↗</span></a>
 </section>
 <section class="split__pane is-database" id="pane-database" role="tabpanel" aria-labelledby="tab-database" data-pane="database">
 {% include folder-art.html key="database" pane=true %}
 <p class="folder__desc">문제 풀이와 학습 자료 모음</p>
 <ul class="folder__list">{% for def in site.data.database_sections %}{% if def.name == "문제" %}{% assign n = db_problems.size %}{% assign href = '/database/#problems' %}{% assign nm = "문제와 풀이" %}{% else %}{% assign n = db_items | where: "category", def.name | size %}{% capture href %}/database/#sec-{{ forloop.index }}{% endcapture %}{% assign nm = def.name %}{% endif %}{% if n > 0 %}<li><a href="{{ href | relative_url }}"><span class="folder__date">{{ forloop.index | prepend: "0" }}</span><span class="folder__title">{{ nm }}</span><span class="folder__n">{{ n }}개</span></a></li>{% endif %}{% endfor %}</ul>
-<a class="split__more" href="{{ '/database/' | relative_url }}">cd ~/database <span class="arr" aria-hidden="true">↗</span></a>
+<a class="split__more" href="{{ '/database/' | relative_url }}">Database 전체 보기 <span class="arr" aria-hidden="true">↗</span></a>
 </section>
 <section class="split__pane is-projects" id="pane-projects" role="tabpanel" aria-labelledby="tab-projects" data-pane="projects">
 {% include folder-art.html key="projects" pane=true %}
 <p class="folder__desc">실제 프로젝트 개발과 회고 · 모듈별 결과물</p>
 <ul class="folder__list">{% assign proj_results = mp_proj | sort: "module" %}{% for p in proj_results %}<li><a href="{{ p.url | relative_url }}"><span class="folder__date">M{{ p.module }}</span><span class="folder__title">{{ p.project_name | default: p.title }}</span><span class="folder__n">{{ p.date | date: "%m.%d" }}</span></a></li>{% endfor %}</ul>
-<a class="split__more" href="{{ '/projects/' | relative_url }}">cd ~/projects <span class="arr" aria-hidden="true">↗</span></a>
+<a class="split__more" href="{{ '/projects/' | relative_url }}">Projects 전체 보기 <span class="arr" aria-hidden="true">↗</span></a>
 </section>
 </div>
 </div>

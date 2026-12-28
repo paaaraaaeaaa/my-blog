@@ -17,22 +17,20 @@
 {%- endfor -%}
 {%- if rel_rank.size > 0 -%}
 {%- assign rel_rank = rel_rank | sort | reverse -%}
-<div class="related-posts">
-<div class="section-head"><h2>관련 글</h2><span class="section-head__aside">같은 태그</span></div>
-<ul class="row-list">
+<section class="sheet related-posts">
+<div class="sheet__head"><h2 class="sheet__name">관련 글</h2><p class="sheet__meta">같은 태그를 쓴 글</p></div>
+<ul class="row-list sheet__body">
 {%- for e in rel_rank limit: 3 -%}
 {%- assign rp = e | split: "|" -%}
 {%- assign rel_idx = rp[2] | plus: 0 -%}
 {%- assign other = site.posts[rel_idx] -%}
 {%- assign cat = other.categories | first -%}
-{%- capture rel_tags -%}{%- for t in other.tags -%}{%- if page.tags contains t -%}{%- unless site.data.tag_rules.hidden_in_ranking contains t -%}#{{ t }} {% endunless -%}{%- endif -%}{%- endfor -%}{%- endcapture -%}
 <li><a class="row is-{{ cat | downcase }}" href="{{ other.url | relative_url }}">
-<span class="row__date">{{ other.date | date: "%Y.%m.%d" }}</span>
-<span class="row__main"><span class="row__title">{{ other.title }}</span><span class="row__sub">{{ other.excerpt | strip_html | strip_newlines | truncate: 90 }}</span></span>
-<span class="row__aside"><span class="cat-label">{{ rel_tags | strip | truncate: 24 }}</span></span>
+<span class="row__date">{{ other.date | date: "%m.%d" }}</span>
+<span class="row__main"><span class="row__title">{{ other.title }}</span></span>
 </a></li>
 {%- endfor -%}
 </ul>
-</div>
+</section>
 {%- endif -%}
 {%- endif -%}

@@ -31,7 +31,7 @@ classes: section-page
 {% include folder-art.html key="projects" %}
 </header>
 
-{%- comment -%} 결과물을 최신순으로 한 번에 보여준다: 화면 사진 | 이름 · 한 줄 소개 · 역할 · 기간 · 기술. 연동기는 접어 둔다.
+{%- comment -%} 결과물을 최신순으로 한 번에 보여준다: 화면 사진 | 이름 · 한 줄 소개 · 역할 · 기간 · 기술. 연동기는 그 아래 목록으로 편다.
   글 앞머리: tagline(없으면 excerpt) role period team stack(없으면 tags) thumb(화면 사진, 장식이라 대체 글 없음) {%- endcomment -%}
 <div class="works is-projects">
 {%- assign works = main_posts | sort: "module" | reverse -%}
@@ -53,19 +53,19 @@ classes: section-page
 {% if project.live_url %}<a class="btn-line" href="{{ project.live_url }}" target="_blank" rel="noopener"><span class="visually-hidden">{{ project.project_name }} </span>라이브 사이트 <span class="arr" aria-hidden="true">↗</span></a>{% endif %}
 {% if project.repo_url %}<a class="btn-line" href="{{ project.repo_url }}" target="_blank" rel="noopener"><span class="visually-hidden">{{ project.project_name }} </span>GitHub <span class="arr" aria-hidden="true">↗</span></a>{% endif %}
 </div>
+</div>
 {%- if chapters.size > 0 -%}
-<details class="fold">
-<summary class="fold__head"><span class="fold__name">연동기</span><span class="fold__meta">만들며 막혔던 문제</span><span class="fold__count">{{ chapters.size }}편</span></summary>
-<div class="fold__body">
+<section class="sheet work__series">
+<div class="sheet__head"><h3 class="sheet__name">연동기</h3><p class="sheet__meta">만들며 막혔던 문제 {{ chapters.size }}편</p></div>
+<div class="sheet__body">
 <ul class="row-list">
 {%- for post in chapters -%}
-<li><a class="row" href="{{ post.url | relative_url }}"><span class="row__main"><span class="row__title">{{ post.title }}</span></span></a></li>
+<li><a class="row" href="{{ post.url | relative_url }}"><span class="row__date">{{ post.date | date: "%m.%d" }}</span><span class="row__main"><span class="row__title">{{ post.title }}</span></span></a></li>
 {%- endfor -%}
 </ul>
 </div>
-</details>
+</section>
 {%- endif -%}
-</div>
 </article>
 {%- endfor -%}
 </div>

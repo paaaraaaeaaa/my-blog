@@ -55,7 +55,7 @@ classes: section-page
 <p class="browse__facts"><span>{{ mod_posts.first.date | date: "%-m.%-d" }} – {{ mod_posts.last.date | date: "%-m.%-d" }}</span>{% if mod_practice.size > 0 %}<a class="is-database" href="{{ '/database/' | relative_url }}#problems-m{{ i }}">문제풀이 {{ mod_practice.size }}편 <span class="arr" aria-hidden="true">↗</span></a>{% endif %}{% if mod_project %}<a class="is-projects" href="{{ '/projects/' | relative_url }}#m{{ i }}">{{ mod_project.project_name | default: "결과물" }} <span class="arr" aria-hidden="true">↗</span></a>{% endif %}</p>
 {%- assign weeks = mod_posts | group_by_exp: "p", "p.date | date: '%G-%V'" -%}
 {%- assign latest_url = mod_posts.last.url -%}
-<div class="folds">
+{%- assign sheets = "" -%}
 {%- comment -%} 첫 글의 주(월요일)부터 오늘이 속한 주까지 돈다. 글이 있는 주, 또는 프로젝트 기간(_data/project_periods.yml)이 걸린 주만 그린다 {%- endcomment -%}
 {%- assign first_ts = mod_posts.first.date | date: "%s" | plus: 0 -%}
 {%- assign first_back = mod_posts.first.date | date: "%u" | plus: 0 | minus: 1 | times: 86400 -%}
@@ -76,8 +76,7 @@ classes: section-page
 {%- assign shown = shown | plus: 1 -%}
 {%- assign fri_ts = mon_ts | plus: 345600 -%}
 {%- comment -%} 글이 없는 평일은 줄로 만들지 않고 끝에 한 줄(휴일 · 프로젝트 기간)로 모은다 {%- endcomment -%}
-{%- assign note = "" -%}{%- assign pj_a = nil -%}{%- assign pj_b = nil -%}{%- assign has_latest = false -%}
-{%- for p in w.items -%}{%- if p.url == latest_url -%}{%- assign has_latest = true -%}{%- endif -%}{%- endfor -%}
+{%- assign note = "" -%}{%- assign pj_a = nil -%}{%- assign pj_b = nil -%}
 {%- for d in (1..5) -%}
 {%- assign cell_off = d | minus: 1 | times: 86400 -%}
 {%- assign cell_ts = mon_ts | plus: cell_off -%}
@@ -92,30 +91,34 @@ classes: section-page
 {%- endunless -%}
 {%- endfor -%}
 {%- if pj_a -%}{%- capture note -%}{{ note }}<span>{{ pj_a | date: "%-m.%-d" }}{% if pj_a != pj_b %}–{{ pj_b | date: "%-m.%-d" }}{% endif %} 프로젝트 기간</span>{%- endcapture -%}{%- endif -%}
+{%- comment -%} 최신 주가 위로 오게 새 주를 앞에 붙인다. 주 안의 글도 최신순 {%- endcomment -%}
+{%- assign w_items = w.items | reverse -%}
+{%- capture sheet -%}
+<section class="sheet">
+<div class="sheet__head"><h3 class="sheet__name">{{ shown }}주차</h3><p class="sheet__meta">{{ mon_ts | date: "%-m.%-d" }} – {{ fri_ts | date: "%-m.%-d" }}</p></div>
+<div class="sheet__body">
 {%- if w -%}
-<details class="fold"{% if has_latest %} open{% endif %}>
-<summary class="fold__head"><span class="fold__name">{{ shown }}주차</span><span class="fold__meta">{{ mon_ts | date: "%-m.%-d" }} – {{ fri_ts | date: "%-m.%-d" }}</span><span class="fold__count">{{ w.items.size }}편</span></summary>
-<div class="fold__body">
-{%- for p in w.items -%}
-<a class="row" href="{{ p.url | relative_url }}"><span class="row__date">{{ p.title | split: " · " | first | split: "] " | last }}</span><span class="row__main"><span class="row__title">{% if p.summary %}{{ p.summary }}{% else %}{{ p.excerpt | strip_html | strip_newlines | truncate: 64 }}{% endif %}</span></span><span class="row__aside">{% if p.url == latest_url %}<b>latest</b> {% endif %}{{ p.date | date: "%-m.%-d" }}</span></a>
+<ul class="row-list">
+{%- for p in w_items -%}
+<li><a class="row" href="{{ p.url | relative_url }}"><span class="row__date">{{ p.date | date: "%m.%d" }}</span><span class="row__main"><span class="row__title">{% if p.summary %}{{ p.summary }}{% else %}{{ p.excerpt | strip_html | strip_newlines | truncate: 64 }}{% endif %}</span></span><span class="row__aside">{% if i == current and p.url == latest_url %}<b>latest</b> {% endif %}{{ p.title | split: " · " | first | split: "] " | last }}</span></a></li>
 {%- endfor -%}
-{%- if note != "" -%}<p class="fold__note">{{ note }}</p>{%- endif -%}
-</div>
-</details>
-{%- else -%}
-<div class="fold fold--static"><div class="fold__head"><span class="fold__name">{{ shown }}주차</span><span class="fold__meta">{{ mon_ts | date: "%-m.%-d" }} – {{ fri_ts | date: "%-m.%-d" }}</span><span class="fold__count">프로젝트 기간</span></div></div>
+</ul>
 {%- endif -%}
+{%- if note != "" -%}<p class="sheet__note">{{ note }}</p>{%- endif -%}
+</div>
+</section>
+{%- endcapture -%}
+{%- assign sheets = sheet | append: sheets -%}
 {%- endif -%}
 {%- endfor -%}
-</div>
+<div class="sheets">{{ sheets }}</div>
 {%- endif -%}
 {%- comment -%} 원본 코드: _data/lecture_sources.yml 에서 이 모듈 것을 모아 행 목록으로. 버튼은 코드 팝업(code-popup.html, trigger=false 로 데이터만)을 연다 {%- endcomment -%}
 {%- assign srcs = site.data.lecture_sources | default: empty_array | where: "module", i -%}
 {%- if srcs.size > 0 -%}
-<div class="src-links">
-<details class="fold">
-<summary class="fold__head"><span class="fold__name">원본 코드</span><span class="fold__meta">수업 폴더</span><span class="fold__count">{{ srcs.size }}개</span></summary>
-<div class="fold__body">
+<section class="sheet src-links">
+<div class="sheet__head"><h3 class="sheet__name">원본 코드</h3><p class="sheet__meta">수업 폴더 {{ srcs.size }}개</p></div>
+<div class="sheet__body">
 <ul class="row-list">
 {%- for s in srcs -%}
 {%- assign s_prefix = "/assets/code/lecture/" | append: s.dir | append: "/" -%}
@@ -125,12 +128,11 @@ classes: section-page
 {%- endfor -%}
 </ul>
 </div>
-</details>
 {%- for s in srcs -%}
 {%- assign s_dir = "lecture/" | append: s.dir -%}
 {%- include code-popup.html dir=s_dir trigger=false -%}
 {%- endfor -%}
-</div>
+</section>
 {%- endif -%}
 </section>
 {%- endfor -%}
