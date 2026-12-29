@@ -22,7 +22,7 @@
     - name: TypeScript
       tags: [typescript, union, type-alias]
     - name: React
-      tags: [react, React State, 상태관리, state, props, jsx, component, virtual-dom, vite, spa, csr, ssr, 로컬스토리지]
+      tags: [react, React State, 상태관리, state, props, jsx, component, virtual-dom, vite, spa, csr, ssr, 로컬스토리지, react-query, fsd]
     - name: Next.js
       tags: [Next.js, nextjs, app-router, routing]
 

@@ -1,0 +1,46 @@
+실행 환경: 수업 폴더 밖 복사본, 프론트 3010 포트(next start), 백엔드 완성본 8094 포트(MySQL 대신 메모리 H2). 모두 1회 실행.
+
+[1] 받은 그대로 검사
+npm run fsd        -> No problems found!
+npm run typecheck  -> 오류 없음
+npm run lint       -> 오류 없음
+next build         -> 성공, /courses 와 /my/enrollments 는 Static(미리 렌더링)
+
+[2] 규칙을 일부러 깬 결과 (한 가지씩 바꾸고 되돌림)
+메시지마다 파일:줄:칸 위치가 함께 나옴. 예: src\entities\course\ui\course-card.tsx:1:37
+course-card.tsx 가 @/features/enroll-course 를 import
+  -> Forbidden import from higher layer "features".
+course-card.tsx 가 @/entities/enrollment 를 import
+  -> Forbidden cross-import from slice "enrollment".
+course-catalog.tsx 가 @/entities/course/model/course 를 import
+  -> Forbidden sidestep of public API when importing from "@/entities/course/model/course".
+steiger.config.mjs 에서 insignificant-slice 를 끄는 줄을 삭제
+  -> 5건: payment, enroll-course, pay-enrollment, course-catalog, my-enrollment-list
+     "This slice has only one reference in slice ... Consider merging them."
+
+[3] 수강 신청 (브라우저가 보낸 요청)
+Clean Architecture 신청   POST /api/enrollments -> 201, 이어서 GET /api/courses -> 200
+                          남은 자리 30 -> 29, 버튼 "신청 완료"
+JPA 실전 (정원 2명)       다른 수강생 2명이 먼저 신청한 뒤, 새로 고치지 않은 화면에서 신청
+                          POST /api/enrollments -> 409 "정원이 찼습니다. (정원 2명)"
+                          화면의 남은 자리는 2 / 2 그대로. 새로 고치면 0 / 2 (마감)
+
+[4] 결제 두 건을 동시에 요청 (9만 원, 150만 원). 시각은 기록을 시작한 뒤의 초
+4.34s  POST /api/payments   -> 202 (두 건)
+4.38s  GET  /api/payments/1 -> STARTED     GET /api/payments/2 -> STARTED
+5.41s  GET  /api/payments/1 -> STARTED     GET /api/payments/2 -> STARTED
+6.43s  GET  /api/payments/1 -> COMPLETED   GET /api/payments/2 -> FAILED 한도 초과 (100만 원)
+6.77s  GET  /api/enrollments?studentId=1   -> 승인 / 거부 로 바뀜
+버튼을 누른 때부터 승인·거부 표시까지 2.54초
+이후 강좌 목록: 거부된 강좌의 남은 자리 29 -> 30
+
+[5] 결제 조회 실패 (브라우저에서 조회 응답 한 번을 503 으로 바꿔치기)
+POST 202 -> GET 200 -> GET 503 -> 조회 멈춤, "결제 결과 다시 조회" 버튼 표시
+버튼 클릭 -> GET 200 -> 승인 / 결제 완료. POST /api/payments 는 처음 한 번뿐
+
+[6] 결제 중에 새로 고침
+"결제하기" 버튼이 다시 나타남 -> 클릭 -> "이미 처리된 요청입니다. (이 수강은 이미 결제를 시작했습니다.)"
+약 4초 뒤에도 화면은 "신청". 같은 시각 서버의 상태는 APPROVED
+
+[7] 백엔드를 끈 상태
+GET http://localhost:3010/api/courses -> 500 Internal Server Error (JSON 이 아닌 글자)
