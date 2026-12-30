@@ -94,3 +94,7 @@
   module: 4
   title: "Clean Architecture"
   desc: "lms-architecture(실습용)·lms-architecture-answer(완성본, 필기 주석 포함) — LMS 강좌·수강·결제: 컨텍스트마다 presentation·application·domain·infrastructure 4계층, 순수 Java 도메인 모델과 JPA 엔티티 분리, Port/Adapter(CoursePort·EnrollmentPort·PaymentGatewayPort), 결제 완료·실패 이벤트로 수강 승인·거부, 비관적 락으로 정원 확인, ArchUnit으로 의존 규칙 검사, .http 파일로 호출 확인 / lms-fsd(프론트엔드) — FSD 6개 레이어, 공개 API(index.ts), Steiger 검사"
+- dir: "18_Docker-AWS"
+  module: 4
+  title: "Docker / AWS"
+  desc: "01_Docker(게시판 Next.js + Spring + MySQL): backend·frontend Dockerfile 멀티 스테이지 빌드(JDK로 jar 빌드 → JRE로 실행, node:24-alpine standalone), .dockerignore, USER로 root가 아닌 사용자 실행, docker network로 컨테이너 이름 접속(mysql:3306), docker-entrypoint-initdb.d로 schema·data 초기화, 이름 있는 볼륨(mysql-data·uploads), compose.yaml(nginx 리버스 프록시·healthcheck·depends_on)과 nginx.conf"

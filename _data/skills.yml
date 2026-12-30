@@ -56,3 +56,5 @@
   always: true
 - id: postman
   aliases: [postman]
+- id: docker
+  aliases: [docker, dockerfile, docker-network, docker-compose, container]

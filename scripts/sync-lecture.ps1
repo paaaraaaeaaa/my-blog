@@ -4,7 +4,7 @@
 # 사용법 (저장소 루트에서):
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sync-lecture.ps1
 #
-# - 복사하는 것: 아래 $ext 확장자의 파일. 이미지·jar·바이너리는 복사하지 않는다.
+# - 복사하는 것: 아래 $ext 확장자의 파일과 $names 이름의 파일(Dockerfile). 이미지·jar·바이너리는 복사하지 않는다.
 # - 건너뛰는 폴더: .git .idea .gradle .claude .github out build node_modules target .next (경로 어디에 있든)
 #   (13_Next 의 document 폴더는 수업 그림·실행 결과를 담은 폴더라 복사하지 않는다. .env 는 확장자 목록에 없어 복사되지 않는다.)
 # - .properties·.yaml·.yml 의 username/password/secret/token 줄은 값을 ******** 로 가려서 복사한다. 공개 저장소이므로.
@@ -21,8 +21,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-$courses  = '01_Git', '01_HTML', '02_CSS', '03_JAVA', '04_MySQL', '05_JDBC', '06_Servlet', '07_Spring-Core', '08_Spring-Web-MVC', '09_JPA', '10_Spring-Security', '11_JavaScript', '12_React', '13_Next', '14_RestAPI', '15_Spring-Asvnc-Event', '16_Observability', '17_Architecture'
-$ext      = '.java', '.html', '.css', '.sql', '.md', '.xml', '.gradle', '.jsp', '.js', '.txt', '.properties', '.yaml', '.yml', '.ts', '.tsx', '.http'
+$courses  = '01_Git', '01_HTML', '02_CSS', '03_JAVA', '04_MySQL', '05_JDBC', '06_Servlet', '07_Spring-Core', '08_Spring-Web-MVC', '09_JPA', '10_Spring-Security', '11_JavaScript', '12_React', '13_Next', '14_RestAPI', '15_Spring-Asvnc-Event', '16_Observability', '17_Architecture', '18_Docker-AWS'
+$ext      = '.java', '.html', '.css', '.sql', '.md', '.xml', '.gradle', '.jsp', '.js', '.txt', '.properties', '.yaml', '.yml', '.ts', '.tsx', '.http', '.mjs', '.conf'
+$names    = 'Dockerfile'   # 확장자 없는 파일은 이름으로 고른다
 $skipDirs = '.git', '.idea', '.gradle', '.claude', '.github', 'out', 'build', 'node_modules', 'target', '.next'
 $skipFiles = '12_React\data-fetch-app-skeleton\result.txt'
 $maxBytes = 300KB
@@ -56,7 +57,7 @@ try {
       $dirs = if ($parts.Length -gt 1) { $parts[0..($parts.Length - 2)] } else { @() }
       if ($dirs | Where-Object { $skipDirs -contains $_ }) { return }
       if ($c -eq '13_Next' -and $dirs -contains 'document') { return }
-      if ($ext -notcontains $_.Extension.ToLower()) { return }
+      if (($ext -notcontains $_.Extension.ToLower()) -and ($names -notcontains $_.Name)) { return }
       if ($skipFiles -contains "$c\$rel") { Write-Host "  excluded: $c\$rel"; return }
       if ($_.Length -gt $maxBytes) { Write-Host "  too large, skipped: $c\$rel"; return }
       $to = Join-Path (Join-Path $tmp $c) $rel
