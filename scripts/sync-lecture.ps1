@@ -22,10 +22,10 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $courses  = '01_Git', '01_HTML', '02_CSS', '03_JAVA', '04_MySQL', '05_JDBC', '06_Servlet', '07_Spring-Core', '08_Spring-Web-MVC', '09_JPA', '10_Spring-Security', '11_JavaScript', '12_React', '13_Next', '14_RestAPI', '15_Spring-Asvnc-Event', '16_Observability', '17_Architecture', '18_Docker-AWS'
-$ext      = '.java', '.html', '.css', '.sql', '.md', '.xml', '.gradle', '.jsp', '.js', '.txt', '.properties', '.yaml', '.yml', '.ts', '.tsx', '.http', '.mjs', '.conf'
+$ext      = '.java', '.html', '.css', '.sql', '.md', '.xml', '.gradle', '.jsp', '.js', '.txt', '.properties', '.yaml', '.yml', '.ts', '.tsx', '.http', '.mjs', '.conf', '.sh'
 $names    = 'Dockerfile'   # 확장자 없는 파일은 이름으로 고른다
 $skipDirs = '.git', '.idea', '.gradle', '.claude', '.github', 'out', 'build', 'node_modules', 'target', '.next'
-$skipFiles = '12_React\data-fetch-app-skeleton\result.txt'
+$skipFiles = '12_React\data-fetch-app-skeleton\result.txt', '18_Docker-AWS\02_AWS\backend\bin\main\application.yaml'
 $maxBytes = 300KB
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $accountPattern = '(계정[ \t]*:?[ \t]*)[A-Za-z0-9_]+[ \t]*/[ \t]*(?!\*)[^\s)]+'
