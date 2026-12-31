@@ -58,3 +58,7 @@
   aliases: [postman]
 - id: docker
   aliases: [docker, dockerfile, docker-network, docker-compose, container]
+- id: aws
+  aliases: [aws, s3]
+- id: githubactions
+  aliases: [github-actions, ci-cd]
